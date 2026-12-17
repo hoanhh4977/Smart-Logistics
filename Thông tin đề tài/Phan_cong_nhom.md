@@ -53,11 +53,11 @@
 
 **Dữ liệu** (đặc tả mục 4)
 - Tải LaDe-D của Thượng Hải và Hàng Châu từ Hugging Face; chuẩn hóa tên cột; làm sạch.
-- Kiểm tra giả thuyết "mỗi `region_id` là một trạm"; chọn 3–5 trạm chính ở Thượng Hải.
-- Chốt quy tắc hạn giao trên tập train (cùng L2), gắn nhãn trễ.
+- Kiểm tra giả thuyết "mỗi `region_id` là một trạm"; chọn trạm chính ở Thượng Hải (đã chốt 17/12: 42, 45, 87, 29, 8).
+- Quy tắc hạn giao đã chốt 17/12: giao trong 3 giờ kể từ lúc nhận (đặc tả mục 4.3); gắn nhãn trễ.
 - Ước lượng từ dữ liệu: vị trí trạm, số shipper mỗi ngày, các đợt giao, `v`, `t_dv`, `Q` (đặc tả mục 4.4).
 - Thống kê hiện trạng gửi L1: số đơn mỗi ngày, tỷ lệ trễ theo trạm, AOI, giờ nhận; tải từng shipper; quan hệ giữa tải và trễ.
-- Chia train (tháng 1–4), validation (tháng 5), test (tháng 6).
+- Chia train (01/06–31/08), validation (tháng 9), test (tháng 10); bỏ tháng 5 vì gần như không có đơn.
 
 **Thuật toán và mô hình**
 
@@ -151,7 +151,7 @@
 ### L2 (Logistics): Mục tiêu, hạn giao, kết quả
 - **1.3** Cơ chế Smart Logistics: **Tối ưu hóa động** (trọng tâm), **Dự báo dựa trên AI** (đầu vào ưu tiên), **Tự động hóa** (ngoại lệ, lập lại phương án).
 - **1.5** Mục tiêu (nghiệp vụ, chức năng, tiêu chí chấp nhận) và chỉ số (công thức, đơn vị, chiều cải thiện).
-- **Căn cứ cho quy tắc hạn giao** (đặc tả mục 4.3): cam kết giao hàng trong ngày của Cainiao hoặc các hãng tương tự, giờ cắt nhận đơn, khung giờ giao; kèm nguồn tài liệu. Bàn giao cho TN.
+- **Căn cứ cho quy tắc hạn giao** (đặc tả mục 4.3): cam kết giao nhanh trong vài giờ của Cainiao hoặc các hãng tương tự cho quy tắc đã chốt "giao trong 3 giờ kể từ lúc nhận"; kèm nguồn tài liệu, đưa vào mục 1.5.
 - **Đối chiếu tham số** TN ước lượng (tốc độ, thời gian giao mỗi điểm, số đơn mỗi shipper) với số liệu trong tài liệu, nêu chỗ khớp và chỗ lệch.
 - **4.4** Phân tích kết quả và giới hạn; **Kết luận và hướng phát triển**.
 - **Slide** tổng; mỗi người gửi slide phần mình.

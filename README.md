@@ -10,11 +10,11 @@
 
 Đối chứng là **cách làm thật của Cainiao** ghi trong dữ liệu (khu giao thật, cách chia đơn thật). Nhóm không sinh dữ liệu giả.
 
-**Tài liệu** (thư mục [Smart_Logistics/](Smart_Logistics/)):
-- [Đặc tả bài toán](Smart_Logistics/De_tai_LaDe_Logistics.md)
-- [Phân công nhóm](Smart_Logistics/Phan_cong_nhom.md)
-- [Deadline từng ngày](Smart_Logistics/Deadline.md) · [File theo dõi Excel](Smart_Logistics/Theo_doi_deadline.xlsx)
-- [Yêu cầu của thầy](Smart_Logistics/Yeu_cau_cua_thay.md)
+**Tài liệu** (thư mục [Thông tin đề tài/](<Thông tin đề tài/>)):
+- [Đặc tả bài toán](<Thông tin đề tài/De_tai_LaDe_Logistics.md>)
+- [Phân công nhóm](<Thông tin đề tài/Phan_cong_nhom.md>)
+- [Deadline từng ngày](<Thông tin đề tài/Deadline.md>) · [File theo dõi Excel](<Thông tin đề tài/Theo_doi_deadline.xlsx>)
+- [Yêu cầu của thầy](<Thông tin đề tài/Yeu_cau_cua_thay.md>)
 
 ---
 
@@ -69,7 +69,7 @@ Kịch bản (`--kich-ban`): `KB1`–`KB6`, xem mục 7.2 của đặc tả.
 Smart-Logistics/
 ├── main.py                  # W2   Điểm vào chạy toàn bộ
 ├── requirements.txt
-├── Smart_Logistics/         #      Tài liệu: đặc tả, phân công, deadline
+├── Thông tin đề tài/        #      Tài liệu: đặc tả, phân công, deadline
 ├── data/
 │   ├── raw/                 #      File gốc LaDe (tự tải, không đẩy lên git)
 │   ├── processed/           # TN   Dữ liệu sạch, nhãn trễ, train/validation/test (không đẩy lên git)
@@ -111,7 +111,7 @@ Bốn hàm cốt lõi khai báo trong [src/interfaces.py](src/interfaces.py): `p
 - Commit nhỏ, thông điệp rõ, có mã người làm: `W2: thêm vòng lặp đợt giao`.
 
 ### Bàn giao và tiến độ
-- Lịch từng ngày và hạn chót của từng người: [Deadline.md](Smart_Logistics/Deadline.md), [Theo_doi_deadline.xlsx](Smart_Logistics/Theo_doi_deadline.xlsx).
+- Lịch từng ngày và hạn chót của từng người: [Deadline.md](<Thông tin đề tài/Deadline.md>), [Theo_doi_deadline.xlsx](<Thông tin đề tài/Theo_doi_deadline.xlsx>).
 - Mỗi tuần 1 chương: **nộp thứ Sáu**, thứ Bảy và Chủ nhật sửa, **báo cáo thầy thứ Hai**.
 - Xong việc thì đẩy lên repo và nhắn nhóm chat: đã xong gì, nằm ở đâu, lưu ý gì. Người nhận trả lời "đã nhận" trong ngày.
 
@@ -127,7 +127,7 @@ Bốn hàm cốt lõi khai báo trong [src/interfaces.py](src/interfaces.py): `p
 | **LT1, LT2, LT3** | Cơ sở lý thuyết, đặc tả, mã giả, hình minh họa |
 | **L1, L2** | Nghiệp vụ logistics, quy tắc hạn giao, phân tích kết quả, ghép báo cáo, slide |
 
-Họ tên từng người: xem [Phân công nhóm](Smart_Logistics/Phan_cong_nhom.md).
+Họ tên từng người: xem [Phân công nhóm](<Thông tin đề tài/Phan_cong_nhom.md>).
 
 ---
 

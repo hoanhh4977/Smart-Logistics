@@ -45,7 +45,7 @@ Khác với dữ liệu không có shipper, LaDe **ghi lại cách làm thật**
 | 4. Giao hàng | Shipper | Thứ tự giao thật theo `delivery_time` | Đơn nhận muộn trong ngày dễ bị giao trễ |
 | 5. Ghi nhận | Hệ thống | `delivery_time` so với hạn giao (mục 4.3) | Chỉ biết trễ sau khi đã trễ |
 
-**Bằng chứng vấn đề** (TN thống kê, L1 đưa vào mục 1.2): tỷ lệ trễ theo trạm, AOI, giờ nhận, ngày trong tuần; phân bố số đơn mỗi shipper mỗi ngày; độ lệch tải giữa các shipper cùng trạm; quan hệ giữa tải của shipper và tỷ lệ trễ.
+**Bằng chứng vấn đề** (TN thống kê, L1 đưa vào mục 1.2): tỷ lệ trễ theo trạm, AOI, giờ nhận; phân bố số đơn mỗi shipper mỗi ngày; độ lệch tải giữa các shipper cùng trạm; quan hệ giữa tải của shipper và tỷ lệ trễ.
 
 ### 2.2. Quy trình đề xuất (TO-BE)
 
@@ -150,7 +150,7 @@ Thành phần dự báo chạy ngay khi trạm nhận đơn và trả `p_o` cho 
 
 | Thành phần | Nội dung |
 |---|---|
-| **Đầu vào** | Đơn cần giao của khu; shipper có mặt; tham số `Q, H_w, v, t_dv` (ước lượng từ dữ liệu). Đơn hợp lệ khi có `package_id`, tọa độ, `accept_time` |
+| **Đầu vào** | Đơn cần giao của khu; shipper có mặt; tham số `Q, H_w, v, t_dv` (ước lượng từ dữ liệu). Đơn hợp lệ khi có `order_id`, tọa độ, `accept_time` |
 | **Trạng thái** | Danh sách đơn tồn và số lần đã bị dời của mỗi đơn; shipper có mặt hôm nay |
 | **Điều kiện kích hoạt** | Đầu mỗi đợt; hoặc có sự kiện giữa đợt: shipper nghỉ đột xuất |
 | **Đầu ra** | Danh sách đơn và thứ tự giao của từng shipper; đơn bị dời và lý do; chỉ số của đợt |
@@ -166,20 +166,22 @@ Thành phần dự báo chạy ngay khi trạm nhận đơn và trả `p_o` cho 
 
 **LaDe** (Last-mile Delivery dataset) do Cainiao công bố năm 2023: khoảng 10,7 triệu kiện hàng, khoảng 21 nghìn shipper, 6 tháng, 5 thành phố (Thượng Hải, Hàng Châu, Trùng Khánh, Cát Lâm, Yên Đài). Gồm hai phần: LaDe-P (lấy hàng) và **LaDe-D (giao hàng)**. Đề tài dùng **LaDe-D**.
 
-- **Tải về:** https://huggingface.co/datasets/Cainiao-AI/LaDe (định dạng CSV, tổng khoảng 2,9 GB; chỉ cần `delivery/delivery_sh.csv` và `delivery/delivery_hz.csv`, tên file chính xác TN kiểm tra khi tải).
+- **Tải về:** https://huggingface.co/datasets/Cainiao-AI/LaDe (định dạng CSV; chỉ cần `delivery/delivery_sh.csv` (228 MB) và `delivery/delivery_hz.csv` (287 MB); tải bằng `python -m src.download --city sh`).
 - **Bài báo:** https://arxiv.org/abs/2306.10675
 - **Giấy phép:** dùng phi thương mại (bài báo ghi CC BY-NC 4.0); phù hợp đồ án.
 
 | Trường (LaDe-D) | Ý nghĩa | Dùng để |
 |---|---|---|
-| `package_id` | Mã kiện hàng (ẩn danh) | Định danh đơn |
+| `order_id` | Mã đơn (ẩn danh) | Định danh đơn |
 | `courier_id` | Mã shipper (ẩn danh) | Khu giao thật, cách chia đơn thật, số shipper thật mỗi ngày |
 | `region_id` | Mã vùng | Vùng phục vụ của trạm |
 | `aoi_id`, `aoi_type` | Mã và loại khu (khu dân cư, văn phòng, trường học...) | Đơn vị không gian của bài toán A; đặc trưng dự báo |
 | `lng`, `lat` | Tọa độ điểm giao | Vị trí đơn, tâm AOI |
 | `accept_time`, `accept_gps_lng/lat` | Thời điểm và vị trí shipper nhận hàng tại trạm | Thời điểm đơn về trạm; vị trí trạm |
 | `delivery_time`, `delivery_gps_lng/lat` | Thời điểm và vị trí giao thật | Nhãn trễ; thứ tự giao thật; ước lượng tốc độ |
-| `ds` | Ngày | Chia dữ liệu theo thời gian |
+| `ds` | Ngày, dạng `MMDD` | Chia dữ liệu theo thời gian |
+
+Thời gian có dạng `MM-DD HH:MM:SS`, **không có năm**, nên không xác định được thứ trong tuần.
 
 Bộ dữ liệu còn có mạng đường (`road-network/roads.csv`) và quỹ đạo GPS của shipper (20 giây một điểm), dùng ở phần "nếu kịp".
 
@@ -191,7 +193,7 @@ Bộ dữ liệu còn có mạng đường (`road-network/roads.csv`) và quỹ 
 |---|---|---|---|
 | **Dự báo** | Mọi đơn của thành phố trong 6 tháng | Nhãn: `delivery_time` so với `h_o`. Đặc trưng: `aoi_id`, `aoi_type`, `region_id`, `accept_time`, tọa độ, tải của trạm | **Quy tắc hạn giao** `h_o` (mục 4.3) |
 | **Bài toán A** | AOI và số đơn thật mỗi AOI mỗi ngày; khu giao thật của từng shipper làm đối chứng | `aoi_id`, `lng`, `lat`, `ds`, `courier_id` | **Không có** |
-| **Bài toán B** | Đơn thật trong tập test: vị trí, thời điểm về trạm, `p_o`; shipper có mặt thật mỗi ngày | `package_id`, `lng`, `lat`, `accept_time`, `courier_id`, `ds` | **Không có tham số tự đặt**; `v`, `t_dv`, `Q`, `H_w` ước lượng từ dữ liệu (mục 4.4) |
+| **Bài toán B** | Đơn thật trong tập test: vị trí, thời điểm về trạm, `p_o`; shipper có mặt thật mỗi ngày | `order_id`, `lng`, `lat`, `accept_time`, `courier_id`, `ds` | **Không có tham số tự đặt**; `v`, `t_dv`, `Q`, `H_w` ước lượng từ dữ liệu (mục 4.4) |
 
 **Đánh giá trên dữ liệu thật hoàn toàn:**
 - Chất lượng dự báo (PR-AUC, Brier) so với nhãn trễ thật.
@@ -202,13 +204,23 @@ Bộ dữ liệu còn có mạng đường (`road-network/roads.csv`) và quỹ 
 
 ### 4.3. Hạn giao và định nghĩa đơn trễ
 
-LaDe-D **không có trường hạn giao**. Nhóm dùng một quy tắc nghiệp vụ, chốt trước khi xem tập test:
+LaDe-D **không có trường hạn giao**. Nhóm dùng một quy tắc nghiệp vụ, **đã chốt ngày 17/12/2026** (trước khi xem tập test):
 
-- **Quy tắc mặc định (giao trong ngày):** đơn nhận trước giờ cắt `G` (mặc định 16:00) phải giao trước 21:00 cùng ngày; đơn nhận sau `G` phải giao trước 21:00 ngày hôm sau.
+- **Quy tắc: giao trong 3 giờ kể từ lúc trạm nhận đơn**, tức `h_o = accept_time + 3 giờ`.
 - **Đơn trễ:** `delivery_time > h_o`.
-- TN kiểm tra trên tập train: tỷ lệ trễ thật theo quy tắc này phải nằm trong khoảng hợp lý (khoảng 5–30%). Nếu không, chỉnh `G` hoặc giờ hạn **chỉ trên tập train**, ghi rõ lý do.
-- L2 tìm căn cứ cho quy tắc (cam kết giao hàng của Cainiao, các bài báo về giao hàng trong ngày) và đưa vào mục 1.5.
-- **Phân tích độ nhạy:** thay `G` và giờ hạn (±2 giờ), kiểm tra thứ hạng giữa đề xuất và đối chứng có đổi không.
+- **Lý do chọn** (số liệu từ `notebooks/01_EDA_LaDe.ipynb`, Thượng Hải, toàn bộ 6 tháng): 99,6% đơn được giao trong ngày nhận và trung vị thời gian giao là 1,2 giờ, nên quy tắc "giao trong ngày" (nhận trước 16:00, giao trước 21:00) chỉ cho tỷ lệ trễ khoảng 1%, không còn gì để cải thiện. Quy tắc theo số giờ cho tỷ lệ trễ:
+
+  | Quy tắc | Tỷ lệ trễ |
+  |---|---|
+  | Giao trong ngày (16:00 / 21:00) | 1,1% |
+  | Giao trong 2 giờ | 24,5% |
+  | **Giao trong 3 giờ (chọn)** | **12,8%** |
+  | Giao trong 4 giờ | 8,1% |
+  | Giao trong 5 giờ | 5,6% |
+
+  Với 3 giờ, tỷ lệ trễ nằm trong khoảng hợp lý (5–30%) và khác biệt rõ giữa các trạm (trạm 42 khoảng 3%, trạm 45 khoảng 40%).
+- L2 tìm căn cứ cho quy tắc (cam kết giao nhanh trong vài giờ của Cainiao và các hãng giao hàng đô thị, các bài báo về giao hàng trong ngày) và đưa vào mục 1.5.
+- **Phân tích độ nhạy:** chạy lại với 2 giờ và 4 giờ, kiểm tra thứ hạng giữa đề xuất và đối chứng có đổi không.
 - **Phương án dự phòng:** nếu quy tắc trên không cho nhãn hợp lý, chuyển sang LaDe-P, nơi mỗi đơn có khung giờ bắt buộc thật (`time_window_start`, `time_window_end`). Toàn bộ pipeline giữ nguyên, chỉ đổi "giao" thành "lấy hàng".
 
 ### 4.4. Tham số vận hành: ước lượng từ dữ liệu thật
@@ -228,7 +240,17 @@ Mọi kết luận kèm **phân tích độ nhạy**: thay `v`, `t_dv`, `Q` ±20
 
 ### 4.5. Quy mô
 
-Đơn vị nghiên cứu là **trạm** (`region_id`). TN chọn **3–5 trạm** của Thượng Hải có nhiều đơn và nhiều shipper nhất làm phạm vi chính (để thời gian giải hợp lý), rồi chạy lại trên vài trạm của Hàng Châu để kiểm tra khái quát. Không nhân đơn, không bớt đơn.
+Đơn vị nghiên cứu là **trạm** (`region_id`). Phạm vi chính là **5 trạm nhiều đơn nhất của Thượng Hải** (chốt 17/12/2026), sau đó chạy lại trên vài trạm của Hàng Châu để kiểm tra khái quát. Không nhân đơn, không bớt đơn.
+
+| Trạm (`region_id`) | Tổng đơn (6 tháng) | Số shipper | Số AOI | Tỷ lệ trễ (3 giờ) |
+|---|---|---|---|---|
+| 42 | 65.045 | 43 | 283 | khoảng 3% |
+| 45 | 57.148 | 33 | 565 | khoảng 40% |
+| 87 | 54.824 | 67 | 504 | khoảng 11% |
+| 29 | 51.744 | 51 | 296 | khoảng 4% |
+| 8 | 49.212 | 39 | 278 | khoảng 9% |
+
+Năm trạm có mức trễ khác nhau rõ, đủ để xem phương pháp có tác dụng ở cả trạm đang làm tốt lẫn trạm đang trễ nhiều. Khoảng 89% shipper chỉ làm ở một trạm, nên mỗi trạm được giải độc lập.
 
 ### 4.6. Ví dụ đầu vào
 
@@ -242,13 +264,13 @@ Bài toán B, một đơn cần giao:
 
 ```json
 {
-  "package_id": "p_8812031",
+  "order_id": "8812031",
   "tram": "region_42",
   "khu": 3,
   "aoi_id": "aoi_1532",
   "accept_time": "06-14 08:12",
-  "han_giao": "06-14 21:00",
-  "do_gap_gio": 9.3,
+  "han_giao": "06-14 11:12",
+  "do_gap_gio": 1.8,
   "nguy_co_tre": 0.27,
   "lat": 31.2311, "lng": 121.4742,
   "so_lan_bi_doi": 0
@@ -266,7 +288,7 @@ Bài toán B, một đơn cần giao:
 ```json
 {
   "tram": "region_42",
-  "phien_ban_vung": "thang_5",
+  "phien_ban_vung": "train_06_08",
   "trang_thai": "OK",
   "so_khu": 6,
   "tong_shipper": 18,
@@ -292,7 +314,7 @@ Bài toán B, một đơn cần giao:
       "gio_lam": 3.6, "so_don": 41 }
   ],
   "don_doi_dot": [
-    { "package_id": "p91", "do_gap_gio": 11.5, "ly_do": "Vượt thời lượng đợt, còn 11,5 giờ đến hạn" }
+    { "order_id": "91", "do_gap_gio": 2.5, "ly_do": "Vượt thời lượng đợt, còn 2,5 giờ đến hạn" }
   ],
   "chi_so": { "so_don_tre": 2, "tong_km": 61.8, "do_lech_tai_CV": 0.11 }
 }
@@ -338,13 +360,15 @@ Mỗi kết quả được ghi vào nhật ký (`outputs/logs/`) để truy vế
 
 ### 6.2. Chia dữ liệu theo thời gian
 
-LaDe-D có 6 tháng liên tiếp (TN ghi lại ngày bắt đầu và kết thúc thật sau khi tải).
+Dữ liệu Thượng Hải kéo dài từ 01/05 đến 31/10 (184 ngày). **Tháng 5 gần như trống** (khoảng 675 đơn/ngày, so với 6.100 ở tháng 6 và 12.100 ở tháng 10), có lẽ do Cainiao đưa dần các trạm vào hệ thống, nên **không dùng tháng 5**.
 
 | Tập | Khoảng thời gian | Dùng để |
 |---|---|---|
-| Train | Tháng 1 – 4 | Nhu cầu AOI cho bài toán A; ước lượng tham số vận hành; huấn luyện dự báo; chốt quy tắc hạn giao |
-| Validation | Tháng 5 | Chọn `Z`, `β`, `λ`; chọn tham số và hiệu chỉnh xác suất của mô hình dự báo; đo sai số bộ đánh giá |
-| Test | Tháng 6 | Đánh giá cuối, chỉ chạy một lần |
+| Train | 01/06 – 31/08 | Nhu cầu AOI cho bài toán A; ước lượng tham số vận hành; huấn luyện dự báo |
+| Validation | 01/09 – 30/09 | Chọn `Z`, `β`, `λ`; chọn tham số và hiệu chỉnh xác suất của mô hình dự báo; đo sai số bộ đánh giá |
+| Test | 01/10 – 31/10 | Đánh giá cuối, chỉ chạy một lần |
+
+Số đơn tăng dần từ tháng 6 đến tháng 10, nên nhu cầu ở tập test cao hơn tập train; khi báo kết quả cần ghi rõ điều này.
 
 Bài toán A chỉ dùng nhu cầu quá khứ; bài toán B mỗi đợt chỉ biết các đơn đã về trạm đến lúc đó.
 
@@ -562,16 +586,18 @@ KB3 chọn ngẫu nhiên nên chạy 5 seed, báo cáo trung bình và độ l�
 
 **Thành viên nhóm**
 
-| STT | Mã | Họ tên | Ngành | Email | MSSV |
-|---|---|---|---|---|---|
-| 1 | **TN** (nhóm trưởng) | Nguyễn Hoàng Anh | Smart Logistics | anhnh6917@ut.edu.vn | 066306006917 |
-| 2 | **W1** | Nguyễn Quách Nguyên Khang | Smart Logistics | khangnqn0439@ut.edu.vn | 072206000439 |
-| 3 | **W2** | Nguyễn Quang Trung Kiên | Smart Logistics | kiennqt7742@ut.edu.vn | 080206007742 |
-| 4 | **LT1** | Huỳnh Nguyễn Mỹ Huyền | Công nghệ thông tin (Smart Logistics) | huyenhnm7649@ut.edu.vn | 079305007649 |
-| 5 | **LT2** | Đỗ Hữu Huân | Smart Logistics | dhh20012006@gmail.com | 056206004807 |
-| 6 | **LT3** | Đinh Hồ Thống Nhất | Smart Logistics | nhatthong1242006@gmail.com | 052206007499 |
-| 7 | **L1** | Châu Trung Hiếu | Logistics và quản lý chuỗi cung ứng | hieuct752958@ut.edu.vn | 075207002958 |
-| 8 | **L2** | Huỳnh Phạm Thảo Ngọc | Logistics và quản lý chuỗi cung ứng | ngochpt794958@ut.edu.vn | 079307034958 |
+| STT | Mã | Họ tên | Ngành |
+|---|---|---|---|
+| 1 | **TN** (nhóm trưởng) | Nguyễn Hoàng Anh | Smart Logistics |
+| 2 | **W1** | Nguyễn Quách Nguyên Khang | Smart Logistics |
+| 3 | **W2** | Nguyễn Quang Trung Kiên | Smart Logistics |
+| 4 | **LT1** | Huỳnh Nguyễn Mỹ Huyền | Công nghệ thông tin (Smart Logistics) |
+| 5 | **LT2** | Đỗ Hữu Huân | Smart Logistics |
+| 6 | **LT3** | Đinh Hồ Thống Nhất | Smart Logistics |
+| 7 | **L1** | Châu Trung Hiếu | Logistics và quản lý chuỗi cung ứng |
+| 8 | **L2** | Huỳnh Phạm Thảo Ngọc | Logistics và quản lý chuỗi cung ứng |
+
+MSSV và email: xem file `Thanh_vien_nhom.md` ở thư mục gốc (chỉ lưu trên máy, không đẩy lên GitHub).
 
 **Vai trò**
 
