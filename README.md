@@ -1,61 +1,20 @@
-# Smart Logistics: Cảnh báo sớm nguy cơ giao hàng trễ hạn theo giai đoạn đơn hàng
+# Smart Logistics: Phân vùng và điều phối shipper chặng cuối kết hợp dự báo nguy cơ giao trễ
 
-Đề tài: *Xây dựng mô hình trí tuệ nhân tạo cảnh báo sớm nguy cơ giao hàng trễ hạn theo giai đoạn đơn hàng trong logistics thương mại điện tử: trường hợp Olist.*
+Đề tài: *Phân vùng và điều phối shipper chặng cuối kết hợp dự báo nguy cơ giao trễ trong thương mại điện tử*, dữ liệu thật **LaDe** của Cainiao (Alibaba).
 
-Hệ thống dự báo xác suất một đơn hàng bị giao trễ tại 3 mốc:
-
-| Mốc | Thời điểm | Thông tin có thêm |
+| Thành phần | Làm gì | Tần suất |
 |---|---|---|
-| T0 | Khách đặt đơn | Đơn hàng, sản phẩm, địa lý, ngày hẹn, lịch sử người bán |
-| T1 | Đơn được duyệt | Thời gian duyệt |
-| T2 | Người bán giao cho đơn vị vận chuyển | Thời gian người bán xử lý, có giao trễ so với hạn không |
+| **Bài toán A** | Chia vùng phục vụ của một trạm giao hàng thành các khu cân bằng tải, phân số shipper cho từng khu | Theo tháng |
+| **Dự báo** | Ước lượng xác suất trễ `p_o` của mỗi đơn ngay khi trạm nhận đơn | Mỗi đơn |
+| **Bài toán B** | Mỗi đợt giao, chia đơn trong khu cho shipper (ưu tiên đơn gấp, đơn nguy cơ cao), xếp thứ tự giao bằng OR-Tools | Mỗi đợt giao |
 
-Khi nguy cơ vượt ngưỡng, hệ thống tạo cảnh báo (xanh, vàng, đỏ), kèm lý do và gợi ý can thiệp.
+Đối chứng là **cách làm thật của Cainiao** ghi trong dữ liệu (khu giao thật, cách chia đơn thật). Nhóm không sinh dữ liệu giả.
 
----
-
-## Cấu trúc thư mục
-
-```
-smart-logistics/
-├── main.py                     # IT4  Điểm vào chương trình
-├── requirements.txt
-├── data/
-│   ├── raw/                    #      Dữ liệu gốc Olist (tự tải, không đẩy lên git)
-│   ├── processed/              # IT6  Dữ liệu sạch, đã chia train / val / test
-│   └── features/               # IT2  Đặc trưng theo mốc T0, T1, T2
-├── src/
-│   ├── config.py               # IT6  Đường dẫn, mốc chia thời gian, seed
-│   ├── data.py                 # IT6  Đọc, làm sạch, chia dữ liệu
-│   ├── features.py             # IT2  Tạo đặc trưng theo mốc, kiểm tra rò rỉ
-│   ├── evaluation.py           # IT3  Hàm đánh giá chung, lưu dự đoán
-│   ├── explain.py              # IT2  SHAP, lý do cảnh báo từng đơn
-│   ├── alert.py                # IT5  Hiệu chỉnh, ngưỡng, quy tắc cảnh báo
-│   ├── replay.py               # IT1  Phát lại sự kiện, kịch bản đánh giá
-│   └── models/
-│       ├── rule_baseline.py        # IT1  Quy tắc theo tuyến (đối chứng)
-│       ├── logistic_model.py       # IT1  Logistic Regression
-│       ├── stacking_model.py       # IT1  Stacking
-│       ├── lightgbm_model.py       # IT2  LightGBM
-│       ├── random_forest_model.py  # IT3  Random Forest
-│       ├── xgboost_model.py        # IT3  XGBoost
-│       ├── automl_model.py         # IT3  AutoML (mức trần)
-│       ├── catboost_model.py       # IT5  CatBoost
-│       ├── catboost_chi_phi_model.py # IT5  CatBoost học có chi phí
-│       ├── survival_model.py       # IT6  Phân tích sống sót
-│       └── ebm_model.py            # IT6  EBM
-├── app/
-│   └── streamlit_app.py        # IT4  Web demo
-├── tests/                      #      Mỗi người viết ca kiểm thử cho phần mình
-├── notebooks/                  #      Notebook thử nghiệm cá nhân (đặt tên: <ma>_<noi_dung>.ipynb)
-├── models/                     #      Mô hình đã train (không đẩy lên git)
-├── outputs/
-│   ├── predictions/            #      Xác suất dự đoán của từng mô hình
-│   ├── results/                #      Bảng chỉ số, biểu đồ
-│   └── logs/                   #      Nhật ký cảnh báo
-└── docs/
-    └── ca_kiem_thu.md          # IT4  Bảng ca kiểm thử (mục 3.5)
-```
+**Tài liệu** (thư mục [Smart_Logistics/](Smart_Logistics/)):
+- [Đặc tả bài toán](Smart_Logistics/De_tai_LaDe_Logistics.md)
+- [Phân công nhóm](Smart_Logistics/Phan_cong_nhom.md)
+- [Deadline từng ngày](Smart_Logistics/Deadline.md) · [File theo dõi Excel](Smart_Logistics/Theo_doi_deadline.xlsx)
+- [Yêu cầu của thầy](Smart_Logistics/Yeu_cau_cua_thay.md)
 
 ---
 
@@ -64,6 +23,9 @@ smart-logistics/
 Yêu cầu Python 3.10 trở lên.
 
 ```bash
+git clone https://github.com/hoanhh4977/Smart-Logistics.git
+cd Smart-Logistics
+
 python -m venv .venv
 # Windows
 .venv\Scripts\activate
@@ -73,70 +35,100 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Chuẩn bị dữ liệu
+## Tải dữ liệu
 
-1. Tải bộ **Brazilian E-Commerce Public Dataset by Olist** trên Kaggle.
-2. Giải nén 9 file CSV vào `data/raw/`.
-3. Chạy làm sạch (IT6):
+Dữ liệu **không** nằm trên GitHub (khoảng 2,9 GB, giấy phép phi thương mại). Mỗi người tự tải:
 
 ```bash
-python main.py clean
+python -m src.download --city sh     # Thượng Hải: delivery/delivery_sh.csv (bắt buộc)
+python -m src.download --city hz     # Hàng Châu: dùng cho kịch bản KB6
+python -m src.download --list        # xem mọi file trong bộ dữ liệu
 ```
 
-Dữ liệu gốc thuộc Olist, phát hành trên Kaggle. Không đẩy dữ liệu lên git.
+File được lưu vào `data/raw/`. Chi tiết: [data/README.md](data/README.md). Nguồn: https://huggingface.co/datasets/Cainiao-AI/LaDe
 
 ## Chạy chương trình
 
-```bash
-python main.py clean                       # IT6: làm sạch, chia train / val / test
-python main.py features                    # IT2: tạo đặc trưng T0, T1, T2
-python main.py train --model lightgbm      # Train một mô hình trên cả 3 mốc
-python main.py train --model all           # Train tất cả mô hình
-python main.py evaluate                    # So sánh mọi mô hình trên tập test
-python main.py replay --kich-ban KB1       # Chạy kịch bản đánh giá
-streamlit run app/streamlit_app.py         # Mở web demo
-```
-
-Tên mô hình hợp lệ: xem `MODELS` trong [src/models/__init__.py](src/models/__init__.py).
-
-## Chạy kiểm thử
+> Đang xây dựng. Các lệnh dưới đây là đích cần đạt, W2 cập nhật khi hoàn thiện.
 
 ```bash
-pytest
+python main.py --tram <region_id> --phuong-an de_xuat --kich-ban KB1   # chạy lại một kịch bản
+python main.py --tram <region_id> --phuong-an thuc_te --kich-ban KB1   # cách làm thật (đối chứng)
+streamlit run app/streamlit_app.py                                     # web demo
+pytest                                                                  # kiểm thử
 ```
+
+Phương án (`--phuong-an`): `thuc_te`, `xoay_vong`, `khong_do_gap`, `khong_p_o`, `de_xuat`, `muc_tran`.
+Kịch bản (`--kich-ban`): `KB1`–`KB6`, xem mục 7.2 của đặc tả.
+
+---
+
+## Cấu trúc thư mục
+
+```
+Smart-Logistics/
+├── main.py                  # W2   Điểm vào chạy toàn bộ
+├── requirements.txt
+├── Smart_Logistics/         #      Tài liệu: đặc tả, phân công, deadline
+├── data/
+│   ├── raw/                 #      File gốc LaDe (tự tải, không đẩy lên git)
+│   ├── processed/           # TN   Dữ liệu sạch, nhãn trễ, train/validation/test (không đẩy lên git)
+│   └── sample/              # TN   Dữ liệu mẫu nhỏ cho W1, W2 (có trên git)
+├── src/
+│   ├── download.py          #      Tải LaDe-D từ Hugging Face
+│   ├── interfaces.py        # TN, W2  Giao diện 4 hàm cốt lõi (chốt 17/12)
+│   ├── data.py              # TN   Đọc, làm sạch, gắn nhãn trễ, ước lượng tham số
+│   ├── zoning.py            # TN   Bài toán A: phan_vung
+│   ├── forecast.py          # TN   Dự báo: du_bao
+│   ├── dispatch.py          # TN   Bài toán B: chia_don
+│   ├── evaluator.py         # TN   Bộ đánh giá: tinh_gio_giao
+│   └── replay.py            # W2   Khung chạy lại theo đợt, ngoại lệ, nhật ký
+├── app/
+│   └── streamlit_app.py     # W1   Web demo bản đồ
+├── tests/                   # W2   Ca kiểm thử (TN gửi ca cho phần thuật toán)
+├── notebooks/               #      Notebook cá nhân, đặt tên <ma>_<noi_dung>.ipynb
+└── outputs/                 #      Kết quả, biểu đồ, nhật ký (không đẩy lên git)
+```
+
+Các file `data.py`, `zoning.py`, `forecast.py`, `dispatch.py`, `evaluator.py` sẽ được tạo khi bắt đầu viết.
 
 ---
 
 ## Quy ước chung
 
-### Giao diện mô hình
-Mỗi file trong `src/models/` phải có:
-
-```python
-NAME = "ten_mo_hinh"
-
-def train(X_train, y_train, X_val=None, y_val=None):
-    ...
-    return model
-
-def predict_proba(model, X):
-    ...
-    return xac_suat  # mảng 1 chiều, giá trị trong [0, 1], cùng thứ tự với X
-```
+### Giao diện hàm
+Bốn hàm cốt lõi khai báo trong [src/interfaces.py](src/interfaces.py): `phan_vung`, `du_bao`, `chia_don`, `tinh_gio_giao`. Sau khi TN và W2 chốt, **không đổi tên, tham số hay khóa trả về** nếu chưa báo cả tổ IT. Mọi kết quả trả về có khóa `trang_thai` thuộc: `OK`, `THIEU_TOA_DO`, `NGOAI_KHU`, `THIEU_NANG_LUC`, `PHUONG_AN_DU_PHONG`.
 
 ### Dữ liệu
-- **Chỉ IT6 làm sạch và sửa dữ liệu.** Thấy lỗi thì báo IT6.
-- Đặc trưng do IT2 xuất ra. Mỗi đặc trưng phải ghi rõ biết được tại mốc nào.
-- Tập test **chỉ dùng cho đánh giá cuối**. Chọn tham số và ngưỡng trên tập val.
-
-### Lưu dự đoán
-Dùng `evaluation.save_predictions(...)`. File `outputs/predictions/<ten_mo_hinh>.csv` có các cột: `order_id`, `split`, `moc`, `xac_suat`.
+- **Chỉ TN làm sạch, sửa dữ liệu và chạy thực nghiệm.** Cần số liệu thì nhắn TN.
+- Tập test (tháng thứ 6) **chỉ dùng cho đánh giá cuối**. Chọn tham số trên tập validation.
+- Ghi rõ mỗi con số là **lấy thẳng từ dữ liệu**, **ước lượng từ dữ liệu**, hay **quy tắc nhóm đặt** (chỉ có hạn giao).
 
 ### Git
-- Mỗi người làm trên nhánh riêng, đặt tên theo mã: `it1-doi-chung`, `it2-dac-trung`, ...
-- Mở pull request vào `main`. **IT6 duyệt** trước khi gộp.
-- Không đẩy lên git: dữ liệu, mô hình đã train, file `.env`.
-- Commit nhỏ, thông điệp rõ: `IT2: thêm đặc trưng khoảng cách Haversine`.
+- Mỗi người làm trên **nhánh riêng**, đặt tên theo mã: `tn-du-lieu`, `w1-demo`, `w2-replay`, ...
+- Mở **pull request** vào `main`; **TN duyệt** trước khi gộp. Không đẩy thẳng lên `main`.
+- Không đẩy lên git: dữ liệu, mô hình đã train, `outputs/`, file `.env`.
+- Commit nhỏ, thông điệp rõ, có mã người làm: `W2: thêm vòng lặp đợt giao`.
 
-### Bàn giao
-Đẩy lên repo, nhắn nhóm chat: đã xong gì, nằm ở đâu, lưu ý gì. Người nhận trả lời "đã nhận" trong ngày.
+### Bàn giao và tiến độ
+- Lịch từng ngày và hạn chót của từng người: [Deadline.md](Smart_Logistics/Deadline.md), [Theo_doi_deadline.xlsx](Smart_Logistics/Theo_doi_deadline.xlsx).
+- Mỗi tuần 1 chương: **nộp thứ Sáu**, thứ Bảy và Chủ nhật sửa, **báo cáo thầy thứ Hai**.
+- Xong việc thì đẩy lên repo và nhắn nhóm chat: đã xong gì, nằm ở đâu, lưu ý gì. Người nhận trả lời "đã nhận" trong ngày.
+
+---
+
+## Thành viên
+
+| Mã | Vai trò |
+|---|---|
+| **TN** | Nhóm trưởng; dữ liệu, bài toán A và B, dự báo, bộ đánh giá, thực nghiệm |
+| **W1** | Web demo bản đồ; định dạng tiểu luận |
+| **W2** | Khung chạy lại, ngoại lệ, tích hợp, kiểm thử, README |
+| **LT1, LT2, LT3** | Cơ sở lý thuyết, đặc tả, mã giả, hình minh họa |
+| **L1, L2** | Nghiệp vụ logistics, quy tắc hạn giao, phân tích kết quả, ghép báo cáo, slide |
+
+Họ tên từng người: xem [Phân công nhóm](Smart_Logistics/Phan_cong_nhom.md).
+
+---
+
+Dữ liệu: Wu, L., Wen, H., Hu, H., et al. (2023). *LaDe: The First Comprehensive Last-mile Delivery Dataset from Industry.* arXiv:2306.10675. Dùng theo giấy phép phi thương mại.
