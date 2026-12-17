@@ -101,8 +101,23 @@ Bốn hàm cốt lõi khai báo trong [src/interfaces.py](src/interfaces.py): `p
 
 ### Dữ liệu
 - **Chỉ TN làm sạch, sửa dữ liệu và chạy thực nghiệm.** Cần số liệu thì nhắn TN.
-- Tập test (tháng thứ 6) **chỉ dùng cho đánh giá cuối**. Chọn tham số trên tập validation.
+- Tập test (tháng 10) **chỉ dùng cho đánh giá cuối**. Chọn tham số trên tập validation (tháng 9).
 - Ghi rõ mỗi con số là **lấy thẳng từ dữ liệu**, **ước lượng từ dữ liệu**, hay **quy tắc nhóm đặt** (chỉ có hạn giao).
+
+### Dùng AI viết code
+Được dùng AI, nhưng **đoạn code nào do AI sinh thì ghi ngay phía trên nó prompt đã dùng**:
+
+```python
+# [AI] Prompt: "Viết hàm tính khoảng cách (km) giữa hai toạ độ theo công thức haversine.
+#              Tính khoảng cách từ mỗi đơn đến trung vị toạ độ cả thành phố."
+def km(lat1, lng1, lat2, lng2):
+    ...
+```
+
+- Notebook: dòng `# [AI] Prompt:` ở đầu mỗi ô code.
+- File `.py`: đầu file ghi công cụ, ngày, người yêu cầu và prompt; hàm nào sinh bằng prompt riêng thì ghi prompt ngay trên hàm đó.
+- Code tự viết hoặc đã sửa nhiều thì không cần ghi; sửa một phần thì thêm `# Sửa tay: ...`.
+- PR có code AI mà thiếu prompt thì TN không duyệt.
 
 ### Git
 - Mỗi người làm trên **nhánh riêng**, đặt tên theo mã: `tn-du-lieu`, `w1-demo`, `w2-replay`, ...

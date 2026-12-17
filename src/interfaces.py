@@ -1,6 +1,11 @@
+# [AI] Code do AI sinh (Claude Code, mô hình Claude Opus 5.5, 17/12/2026, người yêu cầu: TN).
+# [AI] Prompt: "Viết bản nháp giao diện 4 hàm cốt lõi phan_vung, du_bao, chia_don, tinh_gio_giao theo mục 5 của đặc
+#              tả: khai báo kiểu kết quả bằng TypedDict, mỗi hàm chỉ có docstring mô tả đầu vào, đầu ra và raise
+#              NotImplementedError. Kết quả luôn có khóa trang_thai thuộc OK, THIEU_TOA_DO, NGOAI_KHU,
+#              THIEU_NANG_LUC, PHUONG_AN_DU_PHONG."
 """BẢN NHÁP giao diện 4 hàm cốt lõi. TN và W2 chốt trong ngày 17/12, sau đó không đổi tên, tham số, khóa trả về.
 
-Định dạng đầu ra bám mục 5 của Smart_Logistics/De_tai_LaDe_Logistics.md.
+Định dạng đầu ra bám mục 5 của Thông tin đề tài/De_tai_LaDe_Logistics.md.
 Mọi hàm trả về dict có khóa "trang_thai" thuộc:
     OK, THIEU_TOA_DO, NGOAI_KHU, THIEU_NANG_LUC, PHUONG_AN_DU_PHONG
 """

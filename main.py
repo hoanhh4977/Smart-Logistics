@@ -1,3 +1,7 @@
+# [AI] Code do AI sinh (Claude Code, mô hình Claude Opus 5.5, 17/12/2026, người yêu cầu: TN).
+# [AI] Prompt: "Viết main.py dùng argparse với các tham số --tram (region_id), --phuong-an (thuc_te, xoay_vong,
+#              khong_do_gap, khong_p_o, de_xuat, muc_tran), --kich-ban (KB1 đến KB6), --seed; tạm thời chỉ in cấu
+#              hình đã chọn."
 """Điểm vào chạy toàn bộ (W2 hoàn thiện).
 
     python main.py --tram <region_id> --phuong-an de_xuat --kich-ban KB1
