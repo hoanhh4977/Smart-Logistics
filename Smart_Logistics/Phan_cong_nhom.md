@@ -34,16 +34,16 @@
 
 | Mã | Họ tên | Ngành | Vai trò | Mục báo cáo chính |
 |---|---|---|---|---|
-| **TN** | | IT | **Nhóm trưởng.** Dữ liệu, thuật toán A và B, mô hình dự báo, bộ đánh giá, toàn bộ thực nghiệm; quản lý repo | 3.3, 3.4 |
-| **W1** | | IT | Web demo bản đồ (Streamlit); định dạng tiểu luận, phụ lục | 4.2 |
-| **W2** | | IT | Khung chạy lại theo đợt, xử lý ngoại lệ, ghi nhật ký, `main.py`; kiểm thử; README; ghép Chương 3 | 3.1, 3.2, 3.5 |
-| **LT1** | | IT | Lý thuyết bài toán phân vùng và đánh giá phản thực tế; đặc tả, thiết kế dữ liệu, đối chứng, kịch bản; hình pipeline | 2.1, 2.2, 2.4, 4.1 |
-| **LT2** | | IT | Lý thuyết phân cụm, bài toán gán có ràng buộc, TSP và OR-Tools; phương pháp xử lý; viết kết quả định lượng | 2.3, 4.3 |
-| **LT3** | | IT | Lý thuyết dự báo và hiệu chỉnh xác suất; chỉ số đánh giá; mã giả; hình luồng xử lý | 2.5 |
-| **L1** | | Logistics | Nghiệp vụ trạm giao hàng (trạm, AOI, shipper), quy trình AS-IS, sơ đồ AS-IS và TO-BE; tổng quan tài liệu; **ghép báo cáo** | 1.1, 1.2, 1.4 |
-| **L2** | | Logistics | Mục tiêu, chỉ số; **căn cứ cho quy tắc hạn giao**; đối chiếu tham số ước lượng với tài liệu; phân tích kết quả; kết luận; slide | 1.3, 1.5, 4.4, Kết luận |
+| **TN** | Nguyễn Hoàng Anh | IT | **Nhóm trưởng.** Dữ liệu, thuật toán A và B, mô hình dự báo, bộ đánh giá, toàn bộ thực nghiệm; quản lý repo | 3.3, 3.4 |
+| **W1** | Nguyễn Quách Nguyên Khang | IT | Web demo bản đồ (Streamlit); định dạng tiểu luận, phụ lục | 4.2 |
+| **W2** | Nguyễn Quang Trung Kiên | IT | Khung chạy lại theo đợt, xử lý ngoại lệ, ghi nhật ký, `main.py`; kiểm thử; README; ghép Chương 3 | 3.1, 3.2, 3.5 |
+| **LT1** | Huỳnh Nguyễn Mỹ Huyền | IT | Lý thuyết bài toán phân vùng và đánh giá phản thực tế; đặc tả, thiết kế dữ liệu, đối chứng, kịch bản; hình pipeline | 2.1, 2.2, 2.4, 4.1 |
+| **LT2** | Đỗ Hữu Huân | IT | Lý thuyết phân cụm, bài toán gán có ràng buộc, TSP và OR-Tools; phương pháp xử lý; viết kết quả định lượng | 2.3, 4.3 |
+| **LT3** | Đinh Hồ Thống Nhất | IT | Lý thuyết dự báo và hiệu chỉnh xác suất; chỉ số đánh giá; mã giả; hình luồng xử lý | 2.5 |
+| **L1** | Châu Trung Hiếu | Logistics | Nghiệp vụ trạm giao hàng (trạm, AOI, shipper), quy trình AS-IS, sơ đồ AS-IS và TO-BE; tổng quan tài liệu; **ghép báo cáo** | 1.1, 1.2, 1.4 |
+| **L2** | Huỳnh Phạm Thảo Ngọc | Logistics | Mục tiêu, chỉ số; **căn cứ cho quy tắc hạn giao**; đối chiếu tham số ước lượng với tài liệu; phân tích kết quả; kết luận; slide | 1.3, 1.5, 4.4, Kết luận |
 
-> Điền tên thật vào cột "Họ tên".
+> Email và thông tin liên hệ: xem mục 12 của [đặc tả](De_tai_LaDe_Logistics.md).
 
 ---
 
@@ -84,7 +84,7 @@
   5. *(Nếu kịp)* Bảng so sánh chỉ số giữa đề xuất và cách làm thật.
 - Đến 28/12 làm trên dữ liệu mẫu có định dạng đầu ra như mục 5 của đặc tả. Từ 29/12 chuyển sang kết quả thật qua hàm do W2 cung cấp.
 - Viết **4.2** (trình diễn chương trình), kèm ảnh chụp màn hình.
-- Từ 08/01: **định dạng toàn bộ tiểu luận** (mẫu trình bày, mục lục, đánh số hình và bảng, tài liệu tham khảo) và **phụ lục** (link repo, bảng ca kiểm thử, ảnh demo).
+- Từ 07/01: **định dạng toàn bộ tiểu luận** (mẫu trình bày, mục lục, đánh số hình và bảng, tài liệu tham khảo) và **phụ lục** (link repo, bảng ca kiểm thử, ảnh demo).
 
 ### W2: Khung chạy lại, tích hợp, kiểm thử
 - Hiện thực **khung chạy lại theo đợt** (`src/replay.py`):
@@ -208,15 +208,15 @@ Người trước làm xong thì bàn giao. Người sau xác nhận "đã nhậ
 | 2 | TN | Dữ liệu mẫu: vài ngày đơn của một trạm, có tọa độ, có vài ca lỗi | W1, W2 | 16/12 |
 | 3 | TN, W2 | Thống nhất giao diện các hàm `phan_vung`, `chia_don`, `du_bao`, `tinh_gio_giao` và định dạng đầu ra | Cả tổ IT | 17/12 |
 | 4 | L2 | Quy tắc hạn giao có nguồn | TN, LT1 | 17/12 |
-| 5 | TN | Dữ liệu sạch, nhãn trễ và thống kê hiện trạng | L1 | 18/12 |
+| 5 | TN | Dữ liệu sạch, nhãn trễ và thống kê hiện trạng | L1 | 17/12 |
 | 6 | TN | Danh sách cột dữ liệu sạch, tham số ước lượng | LT1, L2 | 21/12 |
-| 7 | TN | Thuật toán và mô hình đã chạy thật, cấu hình (`Z`, `β`, `λ`, mô hình dự báo được chọn), sai số bộ đánh giá (cấu hình sơ bộ; tham số chốt trên validation 28/12) | LT2, LT3 | 26/12 |
+| 7 | TN | Thuật toán và mô hình đã chạy thật, cấu hình (`Z`, `β`, `λ`, mô hình dự báo được chọn), sai số bộ đánh giá (cấu hình sơ bộ; tham số chốt trên validation 26/12) | LT2, LT3 | 24/12 |
 | 8 | W2 | Khung chạy lại với thuật toán giả | W1, LT3 | 23/12 |
-| 9 | TN | Hàm thật của A, B, dự báo và bộ đánh giá | W2 | 29/12 |
-| 10 | TN | Bảng kết quả, biểu đồ, kết quả các kịch bản (sơ bộ 04/01) | LT2, L1, L2 | 06/01 |
-| 11 | W2 | Hệ thống tích hợp hoàn chỉnh, README | Cả nhóm | 02/01 |
-| 12 | Cả nhóm | Phần viết của mình: Chương 1 trước 19/12, Chương 2 trước 26/12, Chương 3 trước 02/01, Chương 4 trước 08/01 | L1 (Chương 1, 2, 4), W2 (Chương 3) | theo chương |
-| 13 | L1, W2 | Bản ghép toàn bài | W1 (định dạng) | 09/01 |
+| 9 | TN | Hàm thật của A, B, dự báo và bộ đánh giá | W2 | 28/12 |
+| 10 | TN | Bảng kết quả, biểu đồ, kết quả các kịch bản (sơ bộ 04/01, đầy đủ 05/01) | LT2, L1, L2 | 05/01 |
+| 11 | W2 | Hệ thống tích hợp hoàn chỉnh, README | Cả nhóm | 31/12 |
+| 12 | Cả nhóm | Phần viết của mình: gửi người ghép trước hạn nộp chương (Chương 1: 18/12, Chương 2: 24/12, Chương 3: 31/12, Chương 4: 07/01) | L1 (Chương 1, 2, 4), W2 (Chương 3) | theo chương |
+| 13 | L1 | Bản ghép toàn bài | W1 (định dạng) | 08/01 |
 
 **Cách bàn giao:** đẩy lên repo hoặc thư mục Drive chung, nhắn vào nhóm chat: đã xong gì, nằm ở đâu, lưu ý gì.
 
@@ -247,11 +247,11 @@ Xem [Deadline.md](Deadline.md): kế hoạch 4 tuần theo từng ngày, các m�
 - **Mỗi việc chỉ có 1 người chịu trách nhiệm**; người cung cấp đầu vào không cùng viết.
 - **Chỉ TN làm sạch, sửa dữ liệu và chạy thực nghiệm.** Ai cần số liệu thì nhắn TN, không tự chạy riêng.
 - **Phân biệt rõ ba loại thông tin:** lấy thẳng từ dữ liệu, ước lượng từ dữ liệu, quy tắc nhóm đặt (chỉ có hạn giao). Mọi bảng, hình, đoạn viết phải ghi rõ loại.
-- **Lý thuyết bám cấu hình thật:** LT1–LT3 chỉ viết chi tiết những phương pháp TN xác nhận có chạy (xác nhận 26/12).
+- **Lý thuyết bám cấu hình thật:** LT1–LT3 chỉ viết chi tiết những phương pháp TN xác nhận có chạy (xác nhận 23–24/12).
 - **Hình vẽ thống nhất:** cùng công cụ (draw.io), cùng bảng màu, cùng tên gọi (Bài toán A, Bài toán B, dự báo, `p_o`, trạm, khu, AOI, đợt). LT1 dựng mẫu trước 22/12.
 - **Họp nhanh hằng ngày** 15 phút, online, TN chủ trì: đã làm gì, sẽ làm gì, đang vướng gì.
 - **Báo cáo viết chung** trên Google Docs theo mục lục 4 chương từ 15/12; mỗi mục ghi tên người phụ trách.
 - **Code:** mỗi người làm trên nhánh riêng; TN duyệt trước khi gộp.
-- **Mỗi tuần xong 1 chương, báo cáo thầy vào thứ Hai** (21/12, 28/12, 04/01, 11/01); chốt chương vào Chủ nhật (xem [Deadline.md](Deadline.md)).
+- **Mỗi tuần 1 chương: nộp thứ Sáu** (18/12, 25/12, 01/01, 08/01), **thứ Bảy, Chủ nhật sửa, thứ Hai báo cáo thầy** (21/12, 28/12, 04/01, 11/01). Lịch từng ngày: [Deadline.md](Deadline.md), [Theo_doi_deadline.xlsx](Theo_doi_deadline.xlsx).
 - **Trễ hạn:** báo ngay cho TN trong ngày.
 - **Thuyết trình:** mỗi người trình bày phần mình phụ trách.

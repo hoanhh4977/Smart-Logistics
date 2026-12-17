@@ -560,6 +560,21 @@ KB3 chọn ngẫu nhiên nên chạy 5 seed, báo cáo trung bình và độ l�
 
 ## 12. Phân công tóm tắt
 
+**Thành viên nhóm**
+
+| STT | Mã | Họ tên | Ngành | Email | MSSV |
+|---|---|---|---|---|---|
+| 1 | **TN** (nhóm trưởng) | Nguyễn Hoàng Anh | Smart Logistics | anhnh6917@ut.edu.vn | 066306006917 |
+| 2 | **W1** | Nguyễn Quách Nguyên Khang | Smart Logistics | khangnqn0439@ut.edu.vn | 072206000439 |
+| 3 | **W2** | Nguyễn Quang Trung Kiên | Smart Logistics | kiennqt7742@ut.edu.vn | 080206007742 |
+| 4 | **LT1** | Huỳnh Nguyễn Mỹ Huyền | Công nghệ thông tin (Smart Logistics) | huyenhnm7649@ut.edu.vn | 079305007649 |
+| 5 | **LT2** | Đỗ Hữu Huân | Smart Logistics | dhh20012006@gmail.com | 056206004807 |
+| 6 | **LT3** | Đinh Hồ Thống Nhất | Smart Logistics | nhatthong1242006@gmail.com | 052206007499 |
+| 7 | **L1** | Châu Trung Hiếu | Logistics và quản lý chuỗi cung ứng | hieuct752958@ut.edu.vn | 075207002958 |
+| 8 | **L2** | Huỳnh Phạm Thảo Ngọc | Logistics và quản lý chuỗi cung ứng | ngochpt794958@ut.edu.vn | 079307034958 |
+
+**Vai trò**
+
 | Thành viên | Phụ trách chính |
 |---|---|
 | TN (nhóm trưởng, IT) | Dữ liệu LaDe, hạn giao, ước lượng tham số vận hành; mô hình dự báo; bộ chạy lại và bộ đánh giá; bài toán A, B và toàn bộ thực nghiệm (RQ1–RQ5) |

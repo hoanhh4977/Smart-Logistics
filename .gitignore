@@ -1,0 +1,30 @@
+# Dữ liệu LaDe: lớn (~2,9 GB) và có giấy phép riêng -> KHÔNG đẩy lên GitHub
+data/raw/
+data/processed/
+*.csv
+*.parquet
+*.pkl
+*.pkl.xz
+# Dữ liệu mẫu nhỏ thì được đẩy lên
+!data/sample/*.csv
+
+# Kết quả chạy
+outputs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Hệ điều hành, IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# File tạm của Office
+~$*
