@@ -58,7 +58,7 @@ streamlit run app/streamlit_app.py                                     # web dem
 pytest                                                                  # kiểm thử
 ```
 
-Phương án (`--phuong-an`): `thuc_te`, `xoay_vong`, `khong_do_gap`, `khong_p_o`, `de_xuat`, `muc_tran`.
+Phương án (`--phuong-an`): `thuc_te`, `xoay_vong`, `tiet_kiem` (Clarke–Wright), `khong_do_gap`, `khong_p_o`, `de_xuat`, `muc_tran`.
 Kịch bản (`--kich-ban`): `KB1`–`KB6`, xem mục 7.2 của đặc tả.
 
 ---

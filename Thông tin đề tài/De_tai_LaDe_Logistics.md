@@ -23,7 +23,7 @@
 | **Phạm vi** | Thành phố chính: **Thượng Hải** (LaDe-D). Kiểm tra khái quát: **Hàng Châu**. Nhóm đóng vai bộ phận điều phối của trạm giao hàng |
 | **Đầu ra** | A: bản đồ các khu và số shipper mỗi khu. B: danh sách đơn và thứ tự giao của từng shipper trong mỗi đợt, các đơn dời sang đợt sau |
 | **Cách giải** | A: phân cụm có trọng số nhu cầu kết hợp bài toán gán có ràng buộc cân bằng tải. B: phân cụm có ràng buộc sức chứa, ưu tiên theo hạn giao và `p_o`, xếp thứ tự giao bằng OR-Tools. Dự báo: phân loại nhị phân (mô hình cây kết hợp), hiệu chỉnh xác suất |
-| **Đối chứng** | **Cách làm thật của Cainiao** ghi trong dữ liệu: khu giao thật của từng shipper (A) và cách chia đơn, thứ tự giao thật (B). Thêm đối chứng theo quy tắc: chia xoay vòng |
+| **Đối chứng** | **Cách làm thật của Cainiao** ghi trong dữ liệu: khu giao thật của từng shipper (A) và cách chia đơn, thứ tự giao thật (B). Thêm đối chứng theo quy tắc: chia xoay vòng; và phương pháp định tuyến kinh điển: thuật toán tiết kiệm Clarke–Wright (B) |
 | **Chỉ số chính** | Tỷ lệ đơn giao trễ; chỉ số phụ: tổng km, độ lệch tải giữa các shipper, số đơn tồn |
 | **Dữ liệu** | LaDe (Cainiao), phần giao hàng LaDe-D, 6 tháng, dữ liệu thật đã ẩn danh. Hugging Face `Cainiao-AI/LaDe` |
 
@@ -222,6 +222,7 @@ LaDe-D **không có trường hạn giao**. Nhóm dùng một quy tắc nghiệp
 - L2 tìm căn cứ cho quy tắc (cam kết giao nhanh trong vài giờ của Cainiao và các hãng giao hàng đô thị, các bài báo về giao hàng trong ngày) và đưa vào mục 1.5.
 - **Phân tích độ nhạy:** chạy lại với 2 giờ và 4 giờ, kiểm tra thứ hạng giữa đề xuất và đối chứng có đổi không.
 - **Phương án dự phòng:** nếu quy tắc trên không cho nhãn hợp lý, chuyển sang LaDe-P, nơi mỗi đơn có khung giờ bắt buộc thật (`time_window_start`, `time_window_end`). Toàn bộ pipeline giữ nguyên, chỉ đổi "giao" thành "lấy hàng".
+  - **Hạn chế đã kiểm tra (18/12/2026, LaDe-P Thượng Hải, 01/06–31/08):** khung giờ phần lớn rộng 2 giờ, nhưng chỉ **2,7%** đơn lấy hàng sau khung giờ, tức cùng vấn đề với quy tắc "giao trong ngày" (quá ít đơn trễ để cải thiện). Ngoài ra mã shipper của LaDe-P và LaDe-D không khớp nhau (shipper trùng mã lại lấy hàng ở trạm khác), nên không ghép được hai phần theo shipper. Phương án dự phòng này chỉ dùng khi bắt buộc.
 
 ### 4.4. Tham số vận hành: ước lượng từ dữ liệu thật
 
@@ -235,8 +236,11 @@ LaDe-D **không có trường hạn giao**. Nhóm dùng một quy tắc nghiệp
 | Hệ số đường vòng | `ρ` | Quãng đường theo quỹ đạo GPS so với đường chim bay (nếu không dùng quỹ đạo, gộp vào `v`) |
 | Sức chứa mỗi đợt | `Q` | Phân vị 95 số đơn thật một shipper giao trong một đợt |
 | Thời lượng đợt | `H_w` | Từ giờ bắt đầu đợt `w` đến giờ bắt đầu đợt sau (đợt cuối: đến 21:00) |
+| Khoảng chờ trước khi xuất phát | `t_cho(trạm, w)` | Theo từng trạm và từng đợt, trên tập train: trung vị của (giờ giao đơn đầu tiên của chuyến − giờ nhận muộn nhất của chuyến − thời gian chặng đầu theo mô hình `khoảng_cách / v + t_dv`). Thay cho `t_cb` chung (thời gian chuẩn bị đầu chuyến), không giới hạn trên |
 
-Mọi kết luận kèm **phân tích độ nhạy**: thay `v`, `t_dv`, `Q` ±20%, kiểm tra thứ hạng giữa các phương án có đổi không.
+**Vì sao cần `t_cho`:** shipper không đi giao ngay sau khi nhận hàng xong, và khoảng chờ khác nhau theo trạm và theo giờ. Trên tập train (`notebooks/03_tham_so.ipynb` mục 6b, `notebooks/04_phan_tich_tre.ipynb` mục 6), `t_cho` ở đợt 1 khoảng 10 phút (trạm 42), 22 (trạm 8), 29 (trạm 87), 30 (trạm 71), 37 phút (trạm 45); về chiều gần 0. Dữ liệu không cho biết shipper làm gì trong khoảng này. Nếu bộ đánh giá cho shipper xuất phát ngay đầu đợt với một thời gian chuẩn bị chung, các phương án mới sẽ giảm trễ buổi sáng **chỉ nhờ giả định**. Kiểm chứng trên val: dùng `t_cho` thay `t_cb` chung làm lệch tỷ lệ trễ theo trạm giảm từ 4,4 xuống 3,9 điểm %. Vì vậy `t_cho` được giữ nguyên như thực tế và **áp dụng như nhau cho mọi phương án**, kể cả cách làm thật khi tính lại; đề tài chỉ cải thiện phần chia đơn và xếp lộ trình. TN ước lượng lại `t_cho` trong `notebooks/03_tham_so.ipynb` và lưu vào `tham_so.json`.
+
+Mọi kết luận kèm **phân tích độ nhạy**: thay `v`, `t_dv`, `Q`, `t_cho` ±20%, kiểm tra thứ hạng giữa các phương án có đổi không.
 
 ### 4.5. Quy mô
 
@@ -412,23 +416,35 @@ Bài toán A chỉ dùng nhu cầu quá khứ; bài toán B mỗi đợt chỉ b
 | 2. Phân cụm có sức chứa | Chọn `|S_z|` tâm bằng k-means++ trên các đơn đã chọn; giải **bài toán gán có sức chứa** (MIP hoặc tham lam theo độ gấp + tìm kiếm cục bộ đổi đơn giữa các cụm) |
 | 3. Xếp thứ tự giao | Mỗi cụm là một bài toán người du lịch (TSP) từ trạm: OR-Tools, giới hạn thời gian giải; dự phòng bằng láng giềng gần nhất + 2-opt |
 | 4. Kiểm tra thời lượng | Nếu `T_k > H_w`, bỏ dần đơn có độ gấp lớn nhất của shipper đó sang danh sách dời, tính lại lộ trình |
-| 5. Tính thời điểm giao | Đi theo lộ trình từ `t_w`: mỗi điểm cộng thời gian di chuyển (`v`, `ρ`) và `t_dv`; so với `h_o` để biết trễ |
+| 5. Tính thời điểm giao | Shipper xuất phát lúc `t_w + t_cho(trạm, w)` (mục 4.4); đi theo lộ trình, mỗi điểm cộng thời gian di chuyển (`v`, `ρ`) và `t_dv`; so với `h_o` để biết trễ |
 | 6. Cập nhật | Đơn dời: tăng `so_lan_bi_doi`, đưa vào đơn tồn đợt sau |
 | Biến động trong đợt | Shipper nghỉ đột xuất: chia lại các đơn của shipper đó cho shipper còn lại trong khu, nếu không đủ thì mượn shipper từ khu kề có tải thấp nhất |
 
-**Kiểm định bộ đánh giá (làm trên validation, trước mọi so sánh):** lấy cách chia đơn thật và thứ tự giao thật của Cainiao, tính lại thời điểm giao bằng bước 5, rồi so với `delivery_time` thật: sai số tuyệt đối trung bình (phút) và chênh lệch tỷ lệ trễ. Sai số này được báo cáo cùng mọi kết quả.
+**Kiểm định bộ đánh giá (làm trên validation, trước mọi so sánh):** lấy cách chia đơn thật và thứ tự giao thật của Cainiao, tính lại thời điểm giao bằng bước 5 (có `t_cho`), rồi so với `delivery_time` thật: sai số tuyệt đối trung bình (phút) và chênh lệch tỷ lệ trễ. Sai số này được báo cáo cùng mọi kết quả.
 
 | Phương án so sánh | Vai trò |
 |---|---|
 | **Đối chứng 1: cách làm thật** (kết quả thật trong dữ liệu) | Mốc thực tế |
 | **Đối chứng 2: cách làm thật, tính lại bằng bộ đánh giá** | So sánh công bằng với các phương án mới |
 | Đối chứng 3: chia xoay vòng theo thứ tự về trạm, không xét độ gấp | Đối chứng theo quy tắc đơn giản |
+| Đối chứng 4: thuật toán tiết kiệm Clarke–Wright (VRP), cùng đơn đã chọn ở bước 1 | So sánh cách chia đơn đề xuất (phân cụm trước, tìm đường sau) với phương pháp định tuyến xe kinh điển |
 | Phân cụm có sức chứa, không xét độ gấp | Đo đóng góp của ưu tiên độ gấp |
 | Phân cụm có sức chứa + độ gấp, **không** dùng `p_o` | Đo đóng góp của dự báo |
 | Phân cụm có sức chứa + độ gấp + `p_o` (đề xuất) | Phương án chính |
 | Như trên nhưng dùng nhãn trễ thật thay cho `p_o` | Mức trần: lợi ích tối đa nếu dự báo hoàn hảo |
 
 Mọi phương án dùng cùng đơn, cùng shipper có mặt, cùng bộ đánh giá và cùng bước xếp thứ tự giao, để chênh lệch chỉ đến từ cách phân vùng và chia đơn.
+
+**Đối chứng 4: thuật toán tiết kiệm Clarke–Wright** (Clarke & Wright, 1964), phương pháp kinh điển cho bài toán định tuyến xe có sức chứa (CVRP):
+
+1. Bước 1 (chọn đơn trong đợt) giữ nguyên như phương án đề xuất, để hai phương án nhận cùng danh sách đơn.
+2. Khởi tạo mỗi đơn một chuyến riêng: trạm → đơn → trạm.
+3. Tính mức tiết kiệm khi ghép hai đơn `i`, `j` vào cùng chuyến: `s(i, j) = d(trạm, i) + d(trạm, j) − d(i, j)`; sắp các cặp theo `s` giảm dần.
+4. Lần lượt ghép hai chuyến có `i`, `j` ở đầu hoặc cuối chuyến, nếu chuyến mới không vượt sức chứa `Q`, không vượt thời lượng đợt `H_w` và không làm đơn nào trong chuyến giao sau `h_o`.
+5. Nếu số chuyến nhiều hơn số shipper có mặt, giữ các chuyến có tổng phạt `P(s_o, p_o)` lớn nhất, đơn của các chuyến còn lại dời sang đợt sau.
+6. Mỗi chuyến giao cho một shipper; thứ tự giao được xếp lại bằng cùng bước 3 (TSP, OR-Tools) như mọi phương án khác, rồi tính giờ giao bằng bước 5.
+
+Có thể dùng chiến lược khởi tạo `SAVINGS` có sẵn trong OR-Tools, kèm ràng buộc sức chứa, thời lượng và hạn giao (VRPTW).
 
 ### 6.6. Ngoại lệ
 
@@ -477,7 +493,7 @@ HÀM dieu_phoi_dot(khu, w, don_moi, don_ton, shipper):
             bỏ đơn có do_gap lớn nhất khỏi lo_trinh[k], thêm vào doi
             tính lại lo_trinh[k]
 
-    VỚI MỖI đơn o đã xếp: o.gio_giao ← tinh_gio_giao(lo_trinh, v, t_dv)
+    VỚI MỖI đơn o đã xếp: o.gio_giao ← tinh_gio_giao(lo_trinh, bat_dau(w) + t_cho(tram, w), v, t_dv)
                           o.tre ← (o.gio_giao > o.han_giao)
     VỚI MỖI đơn o trong doi: o.so_lan_bi_doi += 1
     luu_don_ton(khu, w + 1, doi)
@@ -560,9 +576,10 @@ KB3 chọn ngẫu nhiên nên chạy 5 seed, báo cáo trung bình và độ l�
 
 - **Hạn giao là quy tắc nghiệp vụ**, không có trong dữ liệu (mục 4.3); nhóm phân tích độ nhạy theo quy tắc và có phương án dự phòng bằng LaDe-P.
 - **Kết quả của cách điều phối mới được tính lại** bằng mô hình thời gian di chuyển ước lượng từ dữ liệu, không quan sát được ngoài thực tế. Sai số của mô hình được đo bằng cách tính lại cách làm thật và so với kết quả thật (mục 6.5).
+- **Khoảng chờ trước khi xuất phát** (mục 4.4) là đặc điểm vận hành của trạm mà dữ liệu không giải thích được (có thể shipper đi lấy hàng hoặc làm việc khác ở trạm). Đề tài giữ nguyên khoảng chờ như thực tế cho mọi phương án và **không** tính phần giảm trễ nhờ rút ngắn khoảng chờ. Phần đơn trễ do khoảng chờ nằm ngoài tầm của điều phối; báo cáo tách riêng phần này khi phân tích kết quả.
 - Tọa độ trong LaDe đã được **làm nhiễu** để bảo mật (độ chính xác khoảng 10 m); đủ cho phân vùng theo AOI và ước lượng quãng đường.
 - LaDe-D **không có cân nặng, kích thước** kiện hàng, nên sức chứa chỉ tính theo số đơn.
-- Shipper Cainiao thường **vừa giao vừa lấy hàng**; LaDe-D chỉ có phần giao. Thời gian lấy hàng nằm ẩn trong khoảng cách giữa các lần giao thật, nên đã được tính gộp vào `t_dv` và `v` ước lượng. Nếu kịp, ghép đơn lấy hàng của cùng shipper từ LaDe-P.
+- Shipper Cainiao thường **vừa giao vừa lấy hàng**; LaDe-D chỉ có phần giao. Thời gian lấy hàng nằm ẩn trong khoảng cách giữa các lần giao thật, nên đã được tính gộp vào `t_dv`, `v` và `t_cho` ước lượng. Không ghép được đơn lấy hàng từ LaDe-P vì mã shipper hai phần không khớp (mục 4.3).
 - Giả thuyết **mỗi `region_id` là vùng phục vụ của một trạm** được kiểm tra trên dữ liệu (mục 4.1); nếu không đúng, nhóm định nghĩa trạm theo cụm vị trí `accept_gps`.
 - Bối cảnh là Trung Quốc; kết luận ghi rõ phạm vi (các trạm được chọn ở Thượng Hải, kiểm tra thêm ở Hàng Châu).
 - Dữ liệu dùng theo giấy phép phi thương mại.
@@ -618,6 +635,7 @@ Chi tiết phân công và tiến độ: xem [Phan_cong_nhom.md](Phan_cong_nhom.
 ## 13. Tài liệu tham khảo
 
 - Wu, L., Wen, H., Hu, H., et al. (2023). LaDe: The First Comprehensive Last-mile Delivery Dataset from Industry. arXiv:2306.10675. Dữ liệu: https://huggingface.co/datasets/Cainiao-AI/LaDe
+- Clarke, G., & Wright, J. W. (1964). Scheduling of vehicles from a central depot to a number of delivery points. *Operations Research*, 12(4), 568–581.
 - Fisher, M. L., & Jaikumar, R. (1981). A generalized assignment heuristic for vehicle routing. *Networks*, 11(2), 109–124.
 - Kalcsics, J., & Ríos-Mercado, R. Z. (2019). Districting Problems. In G. Laporte, S. Nickel, & F. Saldanha da Gama (Eds.), *Location Science* (2nd ed.). Springer.
 - Merchán, D., Arora, J., Pachon, J., Konduri, K., Winkenbach, M., Parks, S., & Noszek, J. (2024). 2021 Amazon Last Mile Routing Research Challenge: Data Set. *Transportation Science*, 58(1).

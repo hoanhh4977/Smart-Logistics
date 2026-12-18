@@ -63,7 +63,7 @@
 
 | Mức | Nội dung |
 |---|---|
-| **Bắt buộc** | **A:** K-means có trọng số + gán cân bằng tải (MIP) + phân bổ shipper; đối chứng là khu thật của Cainiao. **Dự báo:** đối chứng theo AOI, Logistic Regression, LightGBM hoặc CatBoost, hiệu chỉnh xác suất. **B:** chọn đơn theo ưu tiên, phân cụm có sức chứa, xếp thứ tự giao bằng OR-Tools; đối chứng là cách chia đơn thật và chia xoay vòng |
+| **Bắt buộc** | **A:** K-means có trọng số + gán cân bằng tải (MIP) + phân bổ shipper; đối chứng là khu thật của Cainiao. **Dự báo:** đối chứng theo AOI, Logistic Regression, LightGBM hoặc CatBoost, hiệu chỉnh xác suất. **B:** chọn đơn theo ưu tiên, phân cụm có sức chứa, xếp thứ tự giao bằng OR-Tools; đối chứng là cách chia đơn thật, chia xoay vòng và thuật toán tiết kiệm Clarke–Wright |
 | **Bắt buộc (thực nghiệm)** | **Kiểm định bộ đánh giá** (tính lại cách làm thật, so với giờ giao thật); chọn `Z`, `β`, `λ` trên validation; so sánh các phương án ở mục 6.3 và 6.5 của đặc tả, gồm B có và không có `p_o`, và mức trần; độ nhạy theo quy tắc hạn giao và `v`, `t_dv`, `Q`; kịch bản KB1–KB6 |
 | **Nếu kịp** | Quãng đường theo mạng đường của LaDe; ghép đơn lấy hàng từ LaDe-P; lập lại vùng khi tải lệch quá `γ` |
 
@@ -107,7 +107,7 @@
   - Rò rỉ dữ liệu và chia dữ liệu theo thời gian.
 - **2.1** Đặc tả bài toán A và B: bám mục 3 của [đặc tả](De_tai_LaDe_Logistics.md).
 - **2.2** Thiết kế dữ liệu, từ điển dữ liệu LaDe-D (tên trường, ý nghĩa, kiểu, đơn vị, cách xử lý khi thiếu; trường nào lấy thẳng, trường nào ước lượng, trường nào theo quy tắc). Dùng danh sách cột do TN gửi.
-- **2.4** Phương án đối chứng: khu thật và cách chia đơn thật của Cainiao, chia xoay vòng, đối chứng theo AOI cho dự báo; những điều kiện giữ giống nhau khi so sánh.
+- **2.4** Phương án đối chứng: khu thật và cách chia đơn thật của Cainiao, chia xoay vòng, thuật toán tiết kiệm Clarke–Wright, đối chứng theo AOI cho dự báo; những điều kiện giữ giống nhau khi so sánh.
 - **4.1** Thiết kế kịch bản KB1–KB6: câu hỏi, dữ liệu, yếu tố thay đổi, chỉ số, điều kiện chấp nhận. TN chạy.
 - **Kiểm tra điểm mới:** tìm các bài báo đã dùng LaDe, xác nhận chưa ai làm phân vùng và chia đơn có xét trễ trên LaDe (đặc tả mục 9).
 - **Hình:**
@@ -120,6 +120,7 @@
   - K-means, k-means++ và K-means có trọng số.
   - Phân cụm có ràng buộc sức chứa; bài toán gán (MIP) và ràng buộc cân bằng tải.
   - Bài toán người du lịch (TSP); heuristic láng giềng gần nhất và 2-opt; OR-Tools; cách tiếp cận "cluster-first, route-second".
+  - Bài toán định tuyến xe (VRP) và các biến thể có sức chứa (CVRP), có khung thời gian (VRPTW); thuật toán tiết kiệm Clarke–Wright (công thức mức tiết kiệm, các bước ghép chuyến, ví dụ tay với 4–5 điểm).
 - **2.3** Lựa chọn và thiết kế phương pháp cho A và B: lý do chọn, cơ chế, tham số quan trọng (`Z`, `β`, `λ`, giới hạn thời gian giải).
 - **4.3** Báo cáo kết quả định lượng: viết nhận xét từ bảng kết quả và biểu đồ TN bàn giao. TN duyệt số liệu.
 - **Hình:**
