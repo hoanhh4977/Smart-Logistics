@@ -53,7 +53,7 @@
 
 **Dữ liệu** (đặc tả mục 4)
 - Tải LaDe-D của Thượng Hải và Hàng Châu từ Hugging Face; chuẩn hóa tên cột; làm sạch.
-- Kiểm tra giả thuyết "mỗi `region_id` là một trạm"; chọn trạm chính ở Thượng Hải (đã chốt 17/12: 42, 45, 87, 29, 8).
+- Kiểm tra giả thuyết "mỗi `region_id` là một trạm"; chọn trạm chính ở Thượng Hải (đã chốt 18/12, theo số đơn trên tập train: 42, 87, 71, 8, 45).
 - Quy tắc hạn giao đã chốt 17/12: giao trong 3 giờ kể từ lúc nhận (đặc tả mục 4.3); gắn nhãn trễ.
 - Ước lượng từ dữ liệu: vị trí trạm, số shipper mỗi ngày, các đợt giao, `v`, `t_dv`, `Q` (đặc tả mục 4.4).
 - Thống kê hiện trạng gửi L1: số đơn mỗi ngày, tỷ lệ trễ theo trạm, AOI, giờ nhận; tải từng shipper; quan hệ giữa tải và trễ.

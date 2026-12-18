@@ -240,17 +240,19 @@ Mọi kết luận kèm **phân tích độ nhạy**: thay `v`, `t_dv`, `Q` ±20
 
 ### 4.5. Quy mô
 
-Đơn vị nghiên cứu là **trạm** (`region_id`). Phạm vi chính là **5 trạm nhiều đơn nhất của Thượng Hải** (chốt 17/12/2026), sau đó chạy lại trên vài trạm của Hàng Châu để kiểm tra khái quát. Không nhân đơn, không bớt đơn.
+Đơn vị nghiên cứu là **trạm** (`region_id`). Phạm vi chính là **5 trạm nhiều đơn nhất của Thượng Hải, đếm trên tập train** (01/06–31/08), để việc chọn trạm không dùng thông tin của tập validation và test. Sau đó chạy lại trên vài trạm của Hàng Châu để kiểm tra khái quát. Không nhân đơn, không bớt đơn.
 
-| Trạm (`region_id`) | Tổng đơn (6 tháng) | Số shipper | Số AOI | Tỷ lệ trễ (3 giờ) |
+| Trạm (`region_id`) | Số đơn (train) | Số shipper (train) | Số AOI (train) | Tỷ lệ trễ 3 giờ (train) |
 |---|---|---|---|---|
-| 42 | 65.045 | 43 | 283 | khoảng 3% |
-| 45 | 57.148 | 33 | 565 | khoảng 40% |
-| 87 | 54.824 | 67 | 504 | khoảng 11% |
-| 29 | 51.744 | 51 | 296 | khoảng 4% |
-| 8 | 49.212 | 39 | 278 | khoảng 9% |
+| 42 | 37.029 | 26 | 248 | 2,7% |
+| 87 | 31.004 | 42 | 455 | 13,5% |
+| 71 | 27.471 | 39 | 477 | 23,1% |
+| 8 | 26.971 | 23 | 256 | 8,9% |
+| 45 | 26.657 | 27 | 513 | 38,9% |
 
-Năm trạm có mức trễ khác nhau rõ, đủ để xem phương pháp có tác dụng ở cả trạm đang làm tốt lẫn trạm đang trễ nhiều. Khoảng 89% shipper chỉ làm ở một trạm, nên mỗi trạm được giải độc lập.
+*Chốt 17/12/2026; sửa ngày 18/12/2026: bản đầu chọn theo số đơn cả 6 tháng nên có trạm 29 (xếp thứ 6 nếu chỉ đếm train), được thay bằng trạm 71.*
+
+Năm trạm có mức trễ trải đều từ khoảng 3% đến khoảng 39%, đủ để xem phương pháp có tác dụng ở cả trạm đang làm tốt lẫn trạm đang trễ nhiều. Khoảng 89% shipper chỉ làm ở một trạm, nên mỗi trạm được giải độc lập. Tỷ lệ trễ của trạm 87 giảm dần theo thời gian (13,5% train, 10,4% validation, 6,1% test), cần lưu ý khi hiệu chỉnh mô hình dự báo.
 
 ### 4.6. Ví dụ đầu vào
 
