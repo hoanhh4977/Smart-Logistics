@@ -1,47 +1,41 @@
-# W2 · Chạy lại theo đợt tại trạm 42
+# Chạy lại các đợt giao hàng LaDe
 
-Bản thử ngày 18/12/2026, dựa trên main 147059f và phần ngoại lệ db459dd. Dùng dữ liệu mẫu đã có trong repo. Không cần tải lại LaDe. Gói bổ sung chỉ có ba file. Giữ nguyên src/ngoai_le.py, src/interfaces.py và main.py.
+Mô-đun `src.replay` kiểm tra luồng điều phối tại một trạm, một khu. Dữ liệu mẫu nằm trong `data/sample/delivery_sh_tram42_0701_0703.csv`. Ngày 01/07 cung cấp lịch sử của 387 đơn. Ngày 02–03/07 có 776 đơn để chạy lại. Thời gian trong CSV chỉ có tháng và ngày. Năm 2000 được dùng làm mốc tính thời gian nội bộ.
 
-## Chạy trong PowerShell tại Smart-Logistics-W2
+## Chạy từ thư mục gốc
 
-Sau khi chép ba file vào đúng chỗ, chạy từng dòng. Dùng trực tiếp Python của môi trường W2 để tránh nhầm với thư mục IT4.
+Đặt tệp riêng của TN tại `data/processed/tham_so.json` hoặc truyền `--tham-so` kèm đường dẫn. Không đưa tệp lên Git. Dùng `--tep` để chọn CSV cùng định dạng và kỳ mẫu nếu đổi trạm. Kiểm thử tự động dùng dữ liệu cấu hình giả lập.
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -X utf8 -m src.replay
-.\.venv\Scripts\python.exe -X utf8 -m src.replay --nghi 0.1 --seed 0
-.\.venv\Scripts\python.exe -X utf8 -m src.replay --nghi 0.2 --seed 0
+```bash
+python -m pytest -q
+python -X utf8 main.py --tram 42 --phuong-an tiet_kiem --kich-ban KB1
+python -X utf8 -m src.replay --phuong-an tiet_kiem --kich-ban KB3 --nghi 0.1 --seed 0
+python -X utf8 -m src.replay --phuong-an tiet_kiem --kich-ban KB3 --nghi 0.2 --seed 0
 ```
 
-Đọc outputs/logs/w2_mau_0pct_seed0/bao_cao.json. Mỗi cặp tỷ lệ nghỉ và seed dùng thư mục riêng. Chạy lại cùng cặp sẽ thay kết quả cũ để tránh đếm trùng. dot.jsonl có một dòng mỗi đợt, ngoai_le.jsonl lưu các sự kiện của đợt. Không đẩy thư mục outputs lên Git.
+## Quy ước mô phỏng
 
-## Cách kiểm tra bằng tay
+Giờ xuất phát bằng `bat_dau` cộng `t_cho_phut` của từng đợt, giữ dấu và làm tròn đến giây. Bỏ qua `t_cb_phut`. W2 chốt đơn tại giờ xuất phát, tính độ gấp từ mốc này và yêu cầu về trạm trước hoặc đúng mốc sớm hơn giữa `ket_thuc` và giờ đi đợt sau. Hạn giao tính từ lúc nhận đơn. Đơn nhận sau chuyến cuối chuyển sang sáng hôm sau hoặc nằm trong `chua_den_dot` nếu hết kỳ.
 
-Mở dot.jsonl, so sánh ton_cuoi của dòng thứ tư với ton_dau của dòng thứ năm. Đây là bước chuyển từ đêm 02/07 sang sáng 03/07. Mỗi đợt phải thỏa số mới + tồn đầu = số giao + tồn cuối + số cách ly mới. Đơn còn tồn tăng số lần dời một lần mỗi đợt. Không cộng tồn cuối của tất cả các đợt để tính số đơn tồn cuối kỳ.
+Dùng tọa độ hub, Q, v_kmh và t_dv_phut chia 60 để tính thời gian theo giờ. Số shipper dựa trên mã người giao có mặt theo ngày trong CSV. K trong tệp chỉ để tham khảo. KB3 lấy mẫu nghỉ từ 12 giờ theo seed, mặc định 10%. Dùng `--mau-tam` để kiểm thử riêng với lịch cũ. Chỉ chế độ này cho phép chỉnh `--gio`, `--v`, `--t-dv`, `--q`.
 
-Kết quả tham khảo trên môi trường phát triển với seed 0 và bộ chia tạm
+## Phương án
 
-| Tỷ lệ nghỉ yêu cầu | Đầu vào | Đã giao mô phỏng | Tồn cuối kỳ | Cách ly | Chưa đến đợt |
-|---|---:|---:|---:|---:|---:|
-| 0% | 776 | 294 | 482 | 0 | 0 |
-| 10% | 776 | 273 | 503 | 0 | 0 |
-| 20% | 776 | 260 | 516 | 0 | 0 |
+`tiet_kiem` dùng Clarke–Wright song song. Sau bước chọn theo sức chứa, mỗi đơn khả thi tạo một tuyến. Với trạm 0, mức tiết kiệm là d(0,i) + d(0,j) − d(i,j). Xét từ lớn đến nhỏ và chỉ ghép hai đầu của hai tuyến khác nhau khi tiết kiệm dương, đủ sức chứa và kịp quay về. Nếu thiếu shipper, ưu tiên tuyến chứa đơn được xếp trước. Tính trễ khi hoàn tất phục vụ từng điểm.
 
-Đây là số kiểm tra luồng, không dùng làm kết luận hiệu quả. Chỉ số so_don_tre chỉ tính trong số đã giao. Đơn tồn không được coi là giao đúng hạn. Tỷ lệ nghỉ được làm tròn theo số người thực sự có mặt. Kịch bản nghỉ mới mô phỏng thay đổi nhân sự từ 12 giờ, chưa đo mức xáo trộn.
+`de_xuat` vẫn dùng bộ chia tạm của W2. Các phương án khác và KB2, KB4–KB6 chưa tích hợp. Kết quả một khu chỉ dùng để kiểm tra luồng.
 
-## Quy ước tạm cho bộ dữ liệu mẫu
+## Luồng và điều kiện kiểm tra
 
-- 387 đơn ngày 01/07 dùng hiệu chỉnh thử. 776 đơn ngày 02 và 03/07 chạy lại. Năm 2000 chỉ giúp xử lý cột thời gian không có năm. Hạn giao bằng giờ nhận cộng 3 giờ.
-- Một khu duy nhất, mã 1. Các đợt lúc 09, 12, 17, 19 giờ là lựa chọn tạm. Đợt cuối quay về trước hoặc đúng 21 giờ. Đơn mới sau 19 giờ chờ sáng hôm sau, cuối kỳ được ghi riêng nếu chưa đến đợt.
-- Trạm lấy trung vị GPS lúc nhận đơn. Q lấy phân vị 95 làm tròn lên. Hồi quy các cặp giao liên tiếp có chênh thời gian dương trong cùng nhóm shipper và đợt. Tốc độ hiệu dụng khoảng 1,71 km/h và thời gian phục vụ khoảng 10,67 phút/đơn. Mẫu một ngày có thể lẫn thời gian chờ dẫn tới tồn cao. Thay bằng tham số TN trước đánh giá.
-- Xác suất tạm là tỷ lệ trễ lịch sử AOI ngày 01/07. Với AOI chưa có lịch sử, bản thử lấy tỷ lệ của trạm làm đầu vào, không thay đổi quy tắc cách ly trong ngoai_le.py khi cả hai nguồn đều thiếu. Không dùng thời điểm giao thật của ngày chạy để điều phối.
-- Chọn theo sức chứa và ưu tiên rồi thử ngẫu nhiên shipper còn khả năng quay về đúng hạn. Kết quả có thể chưa tận dụng hết năng lực. Khi truyền bo_giai, W2 dùng phương án tham lam dự phòng nếu nhận TimeoutError. TN cần chuyển mã hết giờ của bộ giải thành ngoại lệ tương ứng. Không tự động gọi hàm chưa triển khai của TN.
-- Trước khi đánh giá chính thức cần bản đồ nhiều khu, số shipper từng khu, dự báo, lịch đợt, thuật toán chia và bộ đánh giá của TN. Chưa nối main.py. Chạy bằng python -m src.replay.
+1. Mỗi đợt chỉ nhận đơn đã về trạm và chưa xử lý, sau đó ghép với đơn tồn. Hạn giao bằng thời điểm nhận cộng 3 giờ.
+2. Xử lý ngoại lệ theo [quy tắc W2](W2_ngoai_le.md). Tính lại thời gian còn đến hạn. Ưu tiên đơn sẽ trễ nếu dời, rồi xét mức phạt và số lần đã dời.
+3. Bộ chia tạm thử shipper theo thứ tự ngẫu nhiên, kiểm tra Q và thời gian đi, phục vụ, quay lại trạm. Khi dùng bộ giải ngoài, truyền `bo_giai` có chữ ký `chia_don` trong `src/interfaces.py`. Nếu bộ giải báo TimeoutError, dùng phương án tham lam dự phòng.
+4. Mỗi đơn đi vào đúng một tuyến hoặc danh sách dời. Đơn dời tăng bộ đếm một lần và chuyển sang đợt kế tiếp, kể cả qua đêm. Đơn đến sau đợt cuối kỳ được lưu riêng trong `cho_dot_dau`.
 
-## Bàn giao W1
+Mỗi đợt phải thỏa **tồn đầu + đơn mới = đã giao + tồn cuối + cách ly mới**. Kiểm thử chuyển tồn qua đêm đặt Q = 4 riêng cho ca thử quá tải. Không cộng dồn tồn cuối của nhiều đợt.
 
-Đọc JSON một lần rồi dùng lay_ket_qua trong src.replay để lấy đúng các khóa KetQuaDot. Ví dụ gọi lay_ket_qua(bao_cao, "07-02", 1, 1) cho ngày 2 tháng 7, đợt 1, khu 1. Mã đơn dạng chuỗi. Hàm báo KeyError nếu không có đợt yêu cầu.
+## Nhật ký và giao diện W1
 
-## Ghi chú Vibe Coding
+Mỗi lần chạy in thư mục trong `outputs/logs/` theo nguồn cấu hình, trạm, phương án, kịch bản, tỷ lệ nghỉ và seed. Chạy lại cùng tên sẽ ghi đè. Xem `bao_cao.json`, `dot.jsonl` và `ngoai_le.jsonl`. Kiểm tra tổng đầu vào bằng tổng đã giao, tồn, cách ly và chưa đến đợt. Số đơn trễ chỉ tính trên đơn đã giao.
 
-Phần bổ sung dùng ChatGPT theo yêu cầu tiếp tục phần W2. Prompt nguyên văn là “tiếp”, nằm cùng phần mô tả ngữ cảnh ngay trên mã mới. Logic chi tiết dựa vào tài liệu của nhóm và trao đổi về đơn tồn, kiểm thử, ghi nhật ký. Các thông số tạm cần được nhóm xác nhận.
+W1 đọc `bao_cao.json` thành đối tượng Python rồi gọi `lay_ket_qua(bao_cao, "07-02", 1, 1)`. Ngày theo MM-DD, đợt đánh số từ 1, khu mẫu là 1. Kết quả theo `KetQuaDot`. Nếu không có ngày, đợt hoặc khu tương ứng, hàm báo `KeyError`.

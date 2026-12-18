@@ -1,27 +1,30 @@
-# W2 · Xử lý ngoại lệ ngày 18/12/2026
+# Xử lý ngoại lệ 
 
-Áp dụng cho bản LaDe tại commit 147059f. Chép hai file Python vào đúng thư mục src và tests, giữ nguyên các file của TN. Mở Terminal tại Smart-Logistics-W2 và dùng môi trường Python của W2.
+Các hàm trong `src/ngoai_le.py` được kiểm tra độc lập với bộ giải của TN. Mô-đun `src.replay` gọi bước chuẩn bị dữ liệu trước khi phân công.
 
-```powershell
-python -m pytest tests/test_ngoai_le.py -v
+## Quy tắc
+
+| Tình huống | Xử lý | Trạng thái |
+|---|---|---|
+| Thiếu xác suất trễ | Tra lịch sử AOI, sau đó dùng tỷ lệ trễ chung của trạm | OK kèm cờ nguồn |
+| Thiếu hoặc sai tọa độ | Dùng tâm AOI hợp lệ. Nếu không có, cách ly và ghi lý do | THIEU_TOA_DO |
+| AOI chưa phân vùng | Chọn tâm khu gần nhất. Nếu không có tâm hợp lệ, chuyển quản lý | NGOAI_KHU |
+| Quá tải | Ưu tiên đơn gấp, dời phần vượt sức chứa và ghi cảnh báo | THIEU_NANG_LUC |
+| Quá thời gian giải | Dùng phương án tham lam khi nhận TimeoutError | PHUONG_AN_DU_PHONG |
+| Không cân bằng được tải | Nới beta từng bước 0,05, tối đa 10 lần và không quá 1 trong bản thử | OK kèm cảnh báo nếu thành công |
+| K nhỏ hơn Z | Trả về trước khi gọi hàm gán, yêu cầu giảm số khu | THIEU_NANG_LUC |
+
+`chuan_bi_don` nhận mã AOI dạng chuỗi và tọa độ theo thứ tự vĩ độ, kinh độ. Kết quả gồm bảng đơn hợp lệ, bảng cách ly và danh sách sự kiện. Xác suất 0 hợp lệ. Khi dùng lịch sử, cờ nguồn là `DUNG_TY_LE_LICH_SU_AOI` hoặc `DUNG_TY_LE_TRAM`. Chỉ khi cả ba nguồn xác suất đều thiếu hoặc ngoài [0, 1], hàm mới cách ly vì lý do `THIEU_CA_LICH_SU_CHO_XAC_MINH`. Replay truyền tỷ lệ trạm tính trên đơn lịch sử đã hoàn tất.
+
+`chon_theo_suc_chua` áp dụng cho một khu. Bộ chia tạm kiểm tra tiếp thời lượng tuyến. Bộ giải ngoài phải chuyển mã hết giờ thành TimeoutError để kích hoạt dự phòng. `thu_phan_vung` dành cho bước tích hợp bài toán A, nhận None khi không khả thi.
+
+## Kiểm tra từ thư mục gốc
+
+```bash
+python -m pytest tests/test_ngoai_le.py -q
 python -X utf8 -m src.ngoai_le
 ```
 
-Kỳ vọng 16 kiểm thử mới đạt. Lệnh thứ hai thử 37 đơn thật có tọa độ sai, không cung cấp tâm AOI thay thế. Kết quả kỳ vọng là THIEU_TOA_DO cho cả 37 đơn. Tệp outputs/logs/kiem_tra_toa_do.jsonl ghi nối mỗi lần chạy. Đợt 0 chỉ đánh dấu kiểm tra đầu vào. Không commit outputs.
+Tệp `data/sample/delivery_sh_toa_do_loi.csv` có 37 điểm cách tâm Thượng Hải trên 100 km. Ca thử không truyền tâm AOI thay thế và phải phát hiện 37/37 điểm. Kiểm tra độc lập trên mẫu 1.163 đơn trạm 42 không được gắn cờ sai tọa độ.
 
-## Cách ghép vào vòng lặp của W2
-
-1. Trước phân vùng, dùng thu_phan_vung với hàm thử gán của TN. Nếu K < Z, trả THIEU_NANG_LUC và yêu cầu giảm Z. Nếu không khả thi, hàm thử gán phải trả None để nới beta mỗi lần 0,05. Mặc định tối đa 10 lần và beta không vượt 1, đây là giới hạn tạm để tránh lặp vô hạn.
-2. Với mỗi trạm, đưa đơn mới và đơn tồn đã bỏ trùng vào chuan_bi_don. Dùng khóa aoi_id dạng chuỗi, tâm theo thứ tự lat, lng. Kết quả gồm DataFrame dùng được, DataFrame cách ly và danh sách sự kiện. Truyền tâm thành phố nếu cần lọc điểm quá xa. Kiểm thử dùng tâm tham chiếu Thượng Hải (31.2304, 121.4737), bán kính 100 km theo data/README.md. Đổi tâm khi chạy thành phố khác.
-3. Tọa độ sai được thay bằng tâm AOI nếu có, nếu thiếu cả hai thì cách ly. AOI mới về khu gần nhất. Thiếu nguy cơ trễ thì dùng tỷ lệ lịch sử AOI. Không dùng dữ liệu tương lai. Khi thiếu cả lịch sử, tạm cách ly, ghi cờ THIEU_CA_LICH_SU_CHO_XAC_MINH. Mã OK kèm cờ theo quy ước thiếu p_o, phải đọc cả bảng cách ly. Chờ TN chốt quy tắc thay thế.
-4. Tách đơn theo khu. Với phương án đề xuất, gọi chon_theo_suc_chua trước bước tối ưu nếu TN chưa chọn đơn. Truyền hạn giao, giờ đợt sau dưới dạng Timestamp đầy đủ ngày và năm thống nhất. Hàm trả trạng thái, đơn chọn, danh sách dời và cảnh báo cho quản lý. Khi ghép vào replay, lấy lại bản ghi gốc theo order_id, tăng số lần dời đúng một lần khi chốt đợt. Không chạy bước chọn hai lần.
-5. giai_co_du_phong nhận hàm không đối số và phương án tham lam tính sẵn của TN. Khi bộ giải báo hết giờ bằng mã trạng thái, bộ điều hợp cần chuyển mã đó thành TimeoutError. W2 không tự xây dựng tuyến, không tự kiểm tra thời lượng H_w trong mô-đun này.
-6. Gọi ghi_nhat_ky với danh sách sự kiện và các tham số tram, ngay, dot. Lưu riêng cảnh báo của từng giai đoạn để giữ được nhiều ngoại lệ trên một đơn. Cảnh báo quản lý là bản ghi, chưa gửi thông báo bên ngoài.
-
-## Phạm vi đã kiểm tra
-
-16 ca mới gồm dữ liệu đầu vào, sức chứa, đường dự phòng khi quá giờ, điều chỉnh beta và ghi nhật ký. Hai ca đọc CSV gốc của nhóm, các ca còn lại dùng đầu vào kiểm thử có kiểm soát. Ca 1.163 đơn trạm 42 chỉ xác minh không bị gắn THIEU_TOA_DO. Chưa chạy toàn bộ thuật toán A, B hoặc tích hợp giao diện W1.
-
-## Nhật ký AI
-
-ChatGPT, W2, 18/12/2026. Cùng một yêu cầu cho mã nguồn và kiểm thử, ghi nguyên văn ở đầu hai file Python. Các quyết định tạm nêu trên do AI đề xuất. Cần đối chiếu với TN khi ghép vào src/replay.py.
+`ghi_nhat_ky` ghi nối vào `outputs/logs/ngoai_le.jsonl` tính từ gốc kho mã nguồn, trừ khi truyền đường dẫn riêng. Lệnh kiểm tra tọa độ ghi nối vào `outputs/logs/kiem_tra_toa_do.jsonl`, dùng đợt 0 để đánh dấu kiểm tra đầu vào. Mỗi lần chạy thêm một nhóm sự kiện.
