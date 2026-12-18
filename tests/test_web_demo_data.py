@@ -1,4 +1,4 @@
-# [AI] Prompt: "Tạo kiểm thử dữ liệu mẫu cho Web Demo W1: xác nhận CSV tồn tại,
+#  Prompt: "Tạo kiểm thử dữ liệu mẫu cho Web Demo W1: xác nhận CSV tồn tại,
 # có đủ các cột mà app/streamlit_app.py sử dụng, có dữ liệu và tọa độ hợp lệ.
 # Không sửa dữ liệu gốc và không phụ thuộc Streamlit khi chạy test."
 from pathlib import Path

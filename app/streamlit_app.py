@@ -1,5 +1,4 @@
-# [AI] Công cụ: ChatGPT GPT-6; ngày: 18/12/2026; người yêu cầu: Nguyễn Quách Nguyên Khang (W1).
-# [AI] Prompt: "Xây dựng web demo Streamlit cho Smart-Logistics theo README và phân công W1:
+#  Prompt: "Xây dựng web demo Streamlit cho Smart-Logistics theo README và phân công W1:
 #              đọc dữ liệu mẫu LaDe từ data/sample, cho chọn ngày/đợt/khu, hiển thị bản đồ AOI/đơn
 #              và bảng đơn. Không sửa dữ liệu gốc, không giả lập kết quả thuật toán A/B; nếu chưa có
 #              ranh giới khu đề xuất thì ghi rõ đang hiển thị khu thực tế suy ra từ courier_id.
