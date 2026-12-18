@@ -13,6 +13,7 @@
 **Tài liệu** (thư mục [Thông tin đề tài/](<Thông tin đề tài/>)):
 - [Đặc tả bài toán](<Thông tin đề tài/De_tai_LaDe_Logistics.md>)
 - [Phân công nhóm](<Thông tin đề tài/Phan_cong_nhom.md>)
+- [Từ điển dữ liệu](<Thông tin đề tài/Tu_dien_du_lieu.md>)
 - [Deadline từng ngày](<Thông tin đề tài/Deadline.md>) · [File theo dõi Excel](<Thông tin đề tài/Theo_doi_deadline.xlsx>)
 - [Yêu cầu của thầy](<Thông tin đề tài/Yeu_cau_cua_thay.md>)
 
