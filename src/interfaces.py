@@ -5,7 +5,7 @@
 #              THIEU_NANG_LUC, PHUONG_AN_DU_PHONG."
 """BẢN NHÁP giao diện 4 hàm cốt lõi. TN và W2 chốt trong ngày 17/12, sau đó không đổi tên, tham số, khóa trả về.
 
-Định dạng đầu ra bám mục 5 của Thông tin đề tài/De_tai_LaDe_Logistics.md.
+Định dạng đầu ra bám mục 5 của Thông tin đề tài/De_tai_Smart_Logistics.md.
 Mọi hàm trả về dict có khóa "trang_thai" thuộc:
     OK, THIEU_TOA_DO, NGOAI_KHU, THIEU_NANG_LUC, PHUONG_AN_DU_PHONG
 """

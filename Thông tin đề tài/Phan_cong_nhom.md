@@ -1,30 +1,32 @@
-# Phân công nhóm (4 tuần: 15/12/2026 – 11/01/2027)
+# Phân công nhóm (4 tuần: 15/12/2026 – 18/01/2027)
 
-**Đề tài:** Phân vùng và điều phối shipper chặng cuối kết hợp dự báo nguy cơ giao trễ trong thương mại điện tử (dữ liệu thật LaDe của Cainiao)
+**Đề tài:** Phân vùng và điều phối shipper chặng cuối kết hợp dự báo nguy cơ giao trễ trong thương mại điện tử (dữ liệu thật của Giao Hàng Nhanh, trạm Tân Bình, TP.HCM)
 
 **Nhóm:** 8 thành viên, chia 4 tổ:
 
 | Tổ | Số người | Mã | Việc chính |
 |---|---|---|---|
 | Dữ liệu và thực nghiệm | 1 (IT) | **TN** (nhóm trưởng) | Dữ liệu, thuật toán bài toán A và B, mô hình dự báo, chạy toàn bộ thực nghiệm |
-| Hệ thống và demo | 2 (IT) | **W1**, **W2** | Khung chạy lại theo đợt, xử lý ngoại lệ, web demo bản đồ, kiểm thử, README |
+| Hệ thống và demo | 2 (IT) | **W1**, **W2** | Khung chạy lại theo đợt, xử lý ngoại lệ, web demo bản đồ (mô phỏng shipper trên OSM), kiểm thử, README |
 | Cơ sở lý thuyết và hình minh họa | 3 (IT) | **LT1**, **LT2**, **LT3** | Lý thuyết phương pháp, đặc tả, mã giả, hình minh họa |
-| Logistics | 2 (Logistics) | **L1**, **L2** | Nghiệp vụ trạm giao hàng, quy tắc hạn giao, phân tích kết quả, ghép báo cáo, slide |
+| Logistics | 2 (Logistics) | **L1**, **L2** | Hiện trạng (Việt Nam, trạm Tân Bình), chi phí, nghiệp vụ trạm, quy tắc hạn giao, phân tích kết quả, ghép báo cáo, slide |
 
 **Tài liệu liên quan:**
 - Khung báo cáo của thầy: [Yeu_cau_cua_thay.md](Yeu_cau_cua_thay.md)
-- Đặc tả bài toán: [De_tai_LaDe_Logistics.md](De_tai_LaDe_Logistics.md)
+- Đặc tả bài toán: [De_tai_Smart_Logistics.md](De_tai_Smart_Logistics.md)
 - Sơ đồ tổng quan: [So_do_pipeline_tong_quan.png](So_do_pipeline_tong_quan.png)
 - Lịch và hạn chót: [Deadline.md](Deadline.md)
-- Dữ liệu: https://huggingface.co/datasets/Cainiao-AI/LaDe (phần giao hàng LaDe-D)
+- Từ điển dữ liệu: [Tu_dien_du_lieu.md](Tu_dien_du_lieu.md)
+- Sườn slide Chương 1 và góp ý của thầy: [Suon_slide_Chuong1.md](Suon_slide_Chuong1.md)
+- Dữ liệu: `vn_lastmile_tanbinh` (Giao Hàng Nhanh, quận Tân Bình, 03–11/2026), file `data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv`; dữ liệu sạch ở `data/processed/`
 
 **Ba thành phần của đề tài** (chi tiết ở đặc tả):
 
 | Thành phần | Làm gì | Tần suất |
 |---|---|---|
-| **Bài toán A** | Chia vùng phục vụ của trạm thành các khu cân bằng tải, phân số shipper cho từng khu | Theo tháng |
-| **Dự báo** | Mô hình học máy cho xác suất trễ `p_o` của mỗi đơn khi trạm nhận đơn | Mỗi đơn |
-| **Bài toán B** | Trong mỗi khu, chia đơn cho shipper, ưu tiên đơn gấp và đơn nguy cơ cao, xếp thứ tự giao | Mỗi đợt giao |
+| **Bài toán A** | Chia vùng phục vụ của trạm thành các khu cân bằng tải (K-means có trọng số + MIP), phân số shipper cho từng khu bằng vét cạn (đếm bằng công thức chia kẹo Euler) | Theo tháng |
+| **Dự báo** | Mô hình học máy cho xác suất trễ `p_o` của mỗi đơn khi trạm nhận đơn; đánh giá bằng K-fold theo thời gian | Mỗi đơn |
+| **Bài toán B** | Gộp đơn trùng toạ độ GPS thành điểm dừng; số cụm `k_w` = số shipper cần điều trong đợt; phân cụm điểm dừng bằng GMM, chia cho shipper (ưu tiên đơn gấp, nguy cơ cao); xếp thứ tự giao (TSP) theo khoảng cách đường thật trên bản đồ OSM (Dijkstra/A*) | Mỗi đợt giao |
 
 **Nguyên tắc dữ liệu:** dùng toàn bộ dữ liệu thật, **không sinh dữ liệu giả**. Tham số vận hành được ước lượng từ dữ liệu. Phần duy nhất không có sẵn trong dữ liệu là **quy tắc hạn giao** (đặc tả mục 4.3).
 
@@ -35,15 +37,15 @@
 | Mã | Họ tên | Ngành | Vai trò | Mục báo cáo chính |
 |---|---|---|---|---|
 | **TN** | Nguyễn Hoàng Anh | IT | **Nhóm trưởng.** Dữ liệu, thuật toán A và B, mô hình dự báo, bộ đánh giá, toàn bộ thực nghiệm; quản lý repo | 3.3, 3.4 |
-| **W1** | Nguyễn Quách Nguyên Khang | IT | Web demo bản đồ (Streamlit); định dạng tiểu luận, phụ lục | 4.2 |
+| **W1** | Nguyễn Quách Nguyên Khang | IT | Web demo bản đồ (Streamlit), **mô phỏng shipper di chuyển trên bản đồ OSM**; định dạng tiểu luận, phụ lục | 4.2 |
 | **W2** | Nguyễn Quang Trung Kiên | IT | Khung chạy lại theo đợt, xử lý ngoại lệ, ghi nhật ký, `main.py`; kiểm thử; README; ghép Chương 3 | 3.1, 3.2, 3.5 |
 | **LT1** | Huỳnh Nguyễn Mỹ Huyền | IT | Lý thuyết bài toán phân vùng và đánh giá phản thực tế; đặc tả, thiết kế dữ liệu, đối chứng, kịch bản; hình pipeline | 2.1, 2.2, 2.4, 4.1 |
-| **LT2** | Đỗ Hữu Huân | IT | Lý thuyết phân cụm, bài toán gán có ràng buộc, TSP và OR-Tools; phương pháp xử lý; viết kết quả định lượng | 2.3, 4.3 |
-| **LT3** | Đinh Hồ Thống Nhất | IT | Lý thuyết dự báo và hiệu chỉnh xác suất; chỉ số đánh giá; mã giả; hình luồng xử lý | 2.5 |
-| **L1** | Châu Trung Hiếu | Logistics | Nghiệp vụ trạm giao hàng (trạm, AOI, shipper), quy trình AS-IS, sơ đồ AS-IS và TO-BE; tổng quan tài liệu; **ghép báo cáo** | 1.1, 1.2, 1.4 |
-| **L2** | Huỳnh Phạm Thảo Ngọc | Logistics | Mục tiêu, chỉ số; **căn cứ cho quy tắc hạn giao**; đối chiếu tham số ước lượng với tài liệu; phân tích kết quả; kết luận; slide | 1.3, 1.5, 4.4, Kết luận |
+| **LT2** | Đỗ Hữu Huân | IT | Lý thuyết phân cụm (K-means, **GMM**), bài toán gán có ràng buộc, TSP và OR-Tools, **Dijkstra/A* trên bản đồ OSM**, công thức chia kẹo Euler; phương pháp xử lý; viết kết quả định lượng | 2.3, 4.3 |
+| **LT3** | Đinh Hồ Thống Nhất | IT | Lý thuyết dự báo và hiệu chỉnh xác suất, **K-fold theo thời gian**; chỉ số đánh giá; mã giả; hình luồng xử lý | 2.5 |
+| **L1** | Châu Trung Hiếu | Logistics | **Hiện trạng Việt Nam và trạm Tân Bình**, nghiệp vụ trạm giao hàng (trạm, khu, AOI, shipper, điểm dừng), quy trình AS-IS và vấn đề, **chi phí của hiện trạng**, sơ đồ AS-IS và TO-BE; tổng quan tài liệu; **ghép báo cáo** | 1.1, 1.2, 1.4 |
+| **L2** | Huỳnh Phạm Thảo Ngọc | Logistics | **Chọn giải pháp**, mục tiêu, chỉ số; **căn cứ cho quy tắc hạn giao và chi phí trễ**; đối chiếu tham số ước lượng với tài liệu; phân tích kết quả (gồm số shipper cần thiết); kết luận; slide | 1.3, 1.5, 4.4, Kết luận |
 
-> Email và thông tin liên hệ: xem mục 12 của [đặc tả](De_tai_LaDe_Logistics.md).
+> Email và thông tin liên hệ: xem mục 12 của [đặc tả](De_tai_Smart_Logistics.md).
 
 ---
 
@@ -52,23 +54,24 @@
 ### TN (nhóm trưởng): Dữ liệu, thuật toán và thực nghiệm
 
 **Dữ liệu** (đặc tả mục 4)
-- Tải LaDe-D của Thượng Hải và Hàng Châu từ Hugging Face; chuẩn hóa tên cột; làm sạch.
-- Kiểm tra giả thuyết "mỗi `region_id` là một trạm"; chọn trạm chính ở Thượng Hải (đã chốt 18/12, theo số đơn trên tập train: 42, 87, 71, 8, 45).
-- Quy tắc hạn giao đã chốt 17/12: giao trong 3 giờ kể từ lúc nhận (đặc tả mục 4.3); gắn nhãn trễ.
-- Ước lượng từ dữ liệu: vị trí trạm, số shipper mỗi ngày, các đợt giao, `v`, `t_dv`, `Q` (đặc tả mục 4.4).
-- Thống kê hiện trạng gửi L1: số đơn mỗi ngày, tỷ lệ trễ theo trạm, AOI, giờ nhận; tải từng shipper; quan hệ giữa tải và trễ.
-- Chia train (01/06–31/08), validation (tháng 9), test (tháng 10); bỏ tháng 5 vì gần như không có đơn.
+- Đọc `vn_lastmile_tanbinh` (Giao Hàng Nhanh, 1 trạm Tân Bình, 8 khu `khu_goc` R01–R08, 03–11/2026); chuẩn hóa tên cột; làm sạch (notebook 02).
+- Quy tắc hạn giao: **giao trong 4 giờ** kể từ lúc nhận (đặc tả mục 4.3); gắn nhãn trễ; độ nhạy 2/3/4/5 giờ (notebook 05).
+- Ước lượng từ dữ liệu: vị trí trạm, số shipper mỗi ngày, các đợt giao, `v`, `t_dv`, `Q` (đặc tả mục 4.4, notebook 03).
+- **Điểm dừng** (đặc tả mục 4.4): gộp đơn cùng shipper, cùng chuyến, trùng toạ độ GPS (khoảng 11 m); báo tỷ lệ đơn trùng và độ nhạy theo ngưỡng (notebook 07).
+- Thống kê hiện trạng gửi L1: số đơn mỗi ngày, tỷ lệ trễ theo khu, AOI, giờ nhận; tải từng shipper; quan hệ giữa tải và trễ; số liệu cho phần chi phí (số đơn trễ mỗi ngày, ước lượng sơ bộ số shipper cần).
+- Chia train (01/06–31/08), validation (tháng 9), test (tháng 10).
 
 **Thuật toán và mô hình**
 
 | Mức | Nội dung |
 |---|---|
-| **Bắt buộc** | **A:** K-means có trọng số + gán cân bằng tải (MIP) + phân bổ shipper; đối chứng là khu thật của Cainiao. **Dự báo:** đối chứng theo AOI, Logistic Regression, LightGBM hoặc CatBoost, hiệu chỉnh xác suất. **B:** chọn đơn theo ưu tiên, phân cụm có sức chứa, xếp thứ tự giao bằng OR-Tools; đối chứng là cách chia đơn thật, chia xoay vòng và thuật toán tiết kiệm Clarke–Wright |
-| **Bắt buộc (thực nghiệm)** | **Kiểm định bộ đánh giá** (tính lại cách làm thật, so với giờ giao thật); chọn `Z`, `β`, `λ` trên validation; so sánh các phương án ở mục 6.3 và 6.5 của đặc tả, gồm B có và không có `p_o`, và mức trần; độ nhạy theo quy tắc hạn giao và `v`, `t_dv`, `Q`; kịch bản KB1–KB6 |
-| **Nếu kịp** | Quãng đường theo mạng đường của LaDe; ghép đơn lấy hàng từ LaDe-P; lập lại vùng khi tải lệch quá `γ` |
+| **Bắt buộc** | **A:** K-means có trọng số + gán cân bằng tải (MIP) + phân bổ shipper bằng **vét cạn mọi cách chia, đếm bằng công thức chia kẹo Euler** `C(K−1, Z−1)` (đặc tả mục 6.3); đối chứng là khu thật (`khu_goc`) của GHN. **Dự báo:** đối chứng theo AOI, Logistic Regression, LightGBM hoặc CatBoost, hiệu chỉnh xác suất, **K-fold theo thời gian** (`TimeSeriesSplit`, không xáo trộn; đặc tả mục 6.4). **B:** gộp điểm dừng; chọn số cụm `k_w` = số shipper cần điều trong đợt (không vượt số shipper có mặt); **phân cụm điểm dừng bằng GMM** (phương pháp chính), so sánh với K-means có trọng số; gán có sức chứa; xếp thứ tự giao (TSP) bằng OR-Tools; đối chứng là cách chia đơn thật, chia xoay vòng và thuật toán tiết kiệm Clarke–Wright (đặc tả mục 6.5). **Bản đồ:** dựng mạng đường Tân Bình từ **OSM** (`osmnx`), khoảng cách bằng **Dijkstra** và **A***, so sánh hai thuật toán (đặc tả mục 6.8) |
+| **Bắt buộc (thực nghiệm)** | **Kiểm định bộ đánh giá** (tính lại cách làm thật, so với giờ giao thật); chọn `Z`, `β`, `λ` trên validation; so sánh các phương án ở mục 6.3 và 6.5 của đặc tả, gồm B có và không có `p_o`, GMM so với K-means, và mức trần; độ nhạy theo quy tắc hạn giao, `v`, `t_dv`, `Q`, ngưỡng gộp điểm dừng, khoảng cách đường thật so với chim bay; kịch bản KB1–KB6 (KB6 so sánh giữa các khu). **KB4:** đường cong tỷ lệ trễ theo số shipper, đọc ra **số shipper cần thiết** `X` so với 12 hiện nay (đặc tả mục 7.2) |
+| **Nếu kịp** | Lập lại vùng khi tải lệch quá `γ`; thời gian di chuyển theo giờ cao điểm trên bản đồ OSM |
 
 **Bàn giao**
 - Cho W2: các hàm `phan_vung(...)`, `chia_don(...)`, `du_bao(...)`, `tinh_gio_giao(...)` theo giao diện đã thống nhất.
+- Cho W1: đồ thị OSM đã dựng và lộ trình của từng shipper dạng chuỗi nút đường phố, để mô phỏng trên web demo.
 - Cho LT2, L1, L2: bảng kết quả, biểu đồ, kết quả từng kịch bản.
 
 **Viết báo cáo:** 3.3 (hàm cốt lõi của A, B, dự báo và bộ đánh giá), 3.4 (chuẩn bị dữ liệu, hạn giao, ước lượng tham số).
@@ -77,14 +80,15 @@
 
 ### W1: Web demo bản đồ, định dạng tiểu luận
 - Dựng giao diện Streamlit (bản đồ dùng folium hoặc pydeck) theo mục 4.2 của thầy:
-  1. Bản đồ trạm với khu đề xuất và khu thật của Cainiao, kèm tải và số shipper mỗi khu.
-  2. Chọn một ngày, một đợt, một khu: xem đơn cần giao (tô màu theo nguy cơ trễ), đơn được chia cho từng shipper, lộ trình đề xuất đặt cạnh lộ trình thật.
-  3. Danh sách đơn bị dời sang đợt sau, kèm lý do.
-  4. Trình diễn một biến động (shipper nghỉ) và một ngoại lệ, kèm trạng thái hệ thống trả về.
-  5. *(Nếu kịp)* Bảng so sánh chỉ số giữa đề xuất và cách làm thật.
-- Đến 28/12 làm trên dữ liệu mẫu có định dạng đầu ra như mục 5 của đặc tả. Từ 29/12 chuyển sang kết quả thật qua hàm do W2 cung cấp.
+  1. Bản đồ trạm với khu đề xuất và khu thật của GHN (`khu_goc` R01–R08), kèm tải và số shipper mỗi khu.
+  2. Chọn một ngày, một đợt, một khu: xem điểm dừng cần giao (tô màu theo nguy cơ trễ), `k_w` cụm GMM tương ứng `k_w` shipper, lộ trình đề xuất theo đường phố đặt cạnh lộ trình thật.
+  3. **Mô phỏng di chuyển trên bản đồ OSM** (đặc tả mục 6.8, bước 6): mỗi shipper chạy theo lộ trình đường phố từ trạm qua các điểm dừng; vị trí nội suy theo `v` và `t_dv`; điểm dừng đổi màu khi giao xong, đỏ nếu quá hạn; có nút chạy, dừng, tua nhanh.
+  4. Danh sách đơn bị dời sang đợt sau, kèm lý do.
+  5. Trình diễn một biến động (shipper nghỉ) và một ngoại lệ, kèm trạng thái hệ thống trả về.
+  6. *(Nếu kịp)* Bảng so sánh chỉ số giữa đề xuất và cách làm thật.
+- Đến 04/01 làm trên dữ liệu mẫu có định dạng đầu ra như mục 5 của đặc tả. Từ 05/01 dùng kết quả thật qua hàm do W2 cung cấp.
 - Viết **4.2** (trình diễn chương trình), kèm ảnh chụp màn hình.
-- Từ 07/01: **định dạng toàn bộ tiểu luận** (mẫu trình bày, mục lục, đánh số hình và bảng, tài liệu tham khảo) và **phụ lục** (link repo, bảng ca kiểm thử, ảnh demo).
+- Từ 14/01: **định dạng toàn bộ tiểu luận** (mẫu trình bày, mục lục, đánh số hình và bảng, tài liệu tham khảo) và **phụ lục** (link repo, bảng ca kiểm thử, ảnh demo).
 
 ### W2: Khung chạy lại, tích hợp, kiểm thử
 - Hiện thực **khung chạy lại theo đợt** (`src/replay.py`):
@@ -93,11 +97,11 @@
   - Biến động: cho một tỷ lệ shipper nghỉ giữa ngày theo seed (KB3).
   - Tính chỉ số mỗi đợt và tổng hợp.
 - Hiện thực **xử lý ngoại lệ** theo mục 6.6 của đặc tả (`THIEU_TOA_DO`, `NGOAI_KHU`, `THIEU_NANG_LUC`, `PHUONG_AN_DU_PHONG`) và **ghi nhật ký** vào `outputs/logs/`.
-- Đến 28/12 dùng thuật toán giả (chia ngẫu nhiên) để khung chạy được trước; từ 29/12 thay bằng hàm thật của TN.
+- Đến 04/01 dùng thuật toán giả (chia ngẫu nhiên) để khung chạy được trước; từ 05/01 dùng hàm thật của TN.
 - `main.py`: điểm vào chạy toàn bộ, chọn phương án, trạm và kịch bản bằng tham số.
 - Cung cấp cho W1 một hàm duy nhất trả kết quả một ngày, một đợt, một khu.
 - Tổng hợp **bảng ca kiểm thử**: luồng thường, trường hợp biên, ngoại lệ. TN gửi ít nhất 3 ca cho phần thuật toán.
-- Viết **README**: cài đặt, tải và chuẩn bị dữ liệu LaDe, chạy đề xuất và đối chứng, chạy kiểm thử, mở demo.
+- Viết **README**: cài đặt (gồm `osmnx`, `networkx`, `scikit-learn` cho GMM), chuẩn bị dữ liệu `vn_lastmile_tanbinh`, chạy đề xuất và đối chứng, chạy kiểm thử, mở demo.
 - Viết **3.1, 3.2, 3.5**; **ghép Chương 3** (nhận 3.3, 3.4 từ TN).
 
 ### LT1: Lý thuyết phân vùng và đánh giá phản thực tế, hình pipeline
@@ -105,11 +109,11 @@
   - Logistics chặng cuối và bài toán phân vùng giao hàng (districting): mục tiêu cân bằng tải, độ gọn, liền mạch.
   - Đánh giá chính sách mới trên dữ liệu lịch sử (chạy lại, kiểm định bộ đánh giá bằng cách làm thật).
   - Rò rỉ dữ liệu và chia dữ liệu theo thời gian.
-- **2.1** Đặc tả bài toán A và B: bám mục 3 của [đặc tả](De_tai_LaDe_Logistics.md).
-- **2.2** Thiết kế dữ liệu, từ điển dữ liệu LaDe-D (tên trường, ý nghĩa, kiểu, đơn vị, cách xử lý khi thiếu; trường nào lấy thẳng, trường nào ước lượng, trường nào theo quy tắc). Dùng danh sách cột do TN gửi.
-- **2.4** Phương án đối chứng: khu thật và cách chia đơn thật của Cainiao, chia xoay vòng, thuật toán tiết kiệm Clarke–Wright, đối chứng theo AOI cho dự báo; những điều kiện giữ giống nhau khi so sánh.
-- **4.1** Thiết kế kịch bản KB1–KB6: câu hỏi, dữ liệu, yếu tố thay đổi, chỉ số, điều kiện chấp nhận. TN chạy.
-- **Kiểm tra điểm mới:** tìm các bài báo đã dùng LaDe, xác nhận chưa ai làm phân vùng và chia đơn có xét trễ trên LaDe (đặc tả mục 9).
+- **2.1** Đặc tả bài toán A và B: bám mục 3 của [đặc tả](De_tai_Smart_Logistics.md).
+- **2.2** Thiết kế dữ liệu, từ điển dữ liệu `vn_lastmile_tanbinh` (bám [Tu_dien_du_lieu.md](Tu_dien_du_lieu.md); tên trường, ý nghĩa, kiểu, đơn vị, cách xử lý khi thiếu; trường nào lấy thẳng, trường nào ước lượng, trường nào theo quy tắc). Dùng danh sách cột do TN gửi. Nêu rõ định nghĩa **điểm dừng** (đơn trùng toạ độ GPS) và **bản đồ OSM** là dữ liệu bổ sung.
+- **2.4** Phương án đối chứng: khu thật và cách chia đơn thật của GHN, phân cụm bằng K-means có trọng số (so với GMM), chia xoay vòng, thuật toán tiết kiệm Clarke–Wright, đối chứng theo AOI cho dự báo; những điều kiện giữ giống nhau khi so sánh.
+- **4.1** Thiết kế kịch bản KB1–KB6: câu hỏi, dữ liệu, yếu tố thay đổi, chỉ số, điều kiện chấp nhận; KB4 trình bày theo hai cách đọc (cùng số shipper thì trễ giảm bao nhiêu; cùng mức trễ thì cần bao nhiêu shipper). TN chạy.
+- **Kiểm tra điểm mới:** tìm các nghiên cứu về phân vùng và điều phối shipper chặng cuối ở Việt Nam, xác nhận điểm mới của đề tài (kết hợp dự báo trễ vào chia đơn, đánh giá trên dữ liệu thật của một trạm; đặc tả mục 9).
 - **Hình:**
   - Pipeline tổng thể (chỉnh từ [So_do_pipeline_tong_quan.png](So_do_pipeline_tong_quan.png) cho thống nhất mẫu hình).
   - Hai tầng quyết định: A theo tháng, B theo đợt.
@@ -118,22 +122,28 @@
 ### LT2: Lý thuyết phân cụm, tối ưu và lộ trình
 - **Cơ sở lý thuyết:**
   - K-means, k-means++ và K-means có trọng số.
+  - **GMM (Gaussian Mixture Model)**: mô hình hỗn hợp Gauss, thuật toán EM, ma trận hiệp phương sai (cụm hình elip), so sánh với K-means (cụm tròn); vì sao GMM hợp với vùng có mật độ đơn không đều; số cụm `k_w` lấy bằng số shipper cần điều trong đợt (không chọn bằng BIC).
   - Phân cụm có ràng buộc sức chứa; bài toán gán (MIP) và ràng buộc cân bằng tải.
   - Bài toán người du lịch (TSP); heuristic láng giềng gần nhất và 2-opt; OR-Tools; cách tiếp cận "cluster-first, route-second".
   - Bài toán định tuyến xe (VRP) và các biến thể có sức chứa (CVRP), có khung thời gian (VRPTW); thuật toán tiết kiệm Clarke–Wright (công thức mức tiết kiệm, các bước ghép chuyến, ví dụ tay với 4–5 điểm).
-- **2.3** Lựa chọn và thiết kế phương pháp cho A và B: lý do chọn, cơ chế, tham số quan trọng (`Z`, `β`, `λ`, giới hạn thời gian giải).
+  - Tổ hợp: công thức chia kẹo Euler (*stars and bars*) `C(K−1, Z−1)`; dùng để vét cạn cách chia shipper cho khu và để so sánh độ lớn không gian tìm kiếm của các bài toán (đặc tả mục 6.1).
+  - **Bản đồ OSM** (OpenStreetMap, `osmnx`): mạng đường là đồ thị, nút là giao lộ, cạnh là đoạn đường. Đường đi ngắn nhất: **Dijkstra** và **A*** (heuristic chấp nhận được, vì sao A* cho cùng kết quả với Dijkstra, khi nào mỗi thuật toán nhanh hơn) (đặc tả mục 6.8).
+  - Ghi chú: đường đi Euler (qua mọi cạnh) hợp với thu gom rác, quét đường; đề tài dùng "Euler" theo nghĩa công thức chia kẹo.
+- **2.3** Lựa chọn và thiết kế phương pháp cho A và B: lý do chọn, cơ chế, tham số quan trọng (`Z`, `β`, `λ`, `k_w`, ngưỡng gộp điểm dừng, giới hạn thời gian giải).
 - **4.3** Báo cáo kết quả định lượng: viết nhận xét từ bảng kết quả và biểu đồ TN bàn giao. TN duyệt số liệu.
 - **Hình:**
   - Minh họa phân cụm có trọng số và gán cân bằng tải trên AOI.
-  - Minh họa phân cụm có sức chứa rồi xếp lộ trình.
+  - Minh họa gộp điểm dừng, phân cụm GMM (so với K-means) rồi xếp lộ trình.
+  - Minh họa Dijkstra và A* trên một đoạn bản đồ Tân Bình (số nút phải xét).
 
 ### LT3: Lý thuyết dự báo, chỉ số, mã giả
 - **Cơ sở lý thuyết:**
   - Phân loại nhị phân mất cân bằng; Logistic Regression; boosting (LightGBM hoặc CatBoost, chỉ mô hình TN xác nhận có chạy).
   - Hiệu chỉnh xác suất (Platt, Isotonic, biểu đồ độ tin cậy).
-  - Chỉ số dự báo (PR-AUC, Recall, Brier) và chỉ số vận hành (tỷ lệ trễ, tổng giờ trễ, hệ số biến thiên tải, mức xáo trộn, sai số bộ đánh giá).
+  - **K-fold theo thời gian** (rolling-origin, `TimeSeriesSplit`): so với K-fold thường, vì sao không được xáo trộn (rò rỉ dữ liệu tương lai).
+  - Chỉ số dự báo (PR-AUC, Recall, Brier) và chỉ số vận hành (tỷ lệ trễ, tổng giờ trễ, hệ số biến thiên tải tính theo điểm dừng, tổng km theo đường thật, số shipper cần thiết, mức xáo trộn, sai số bộ đánh giá).
   - Cách dùng xác suất trễ làm trọng số ưu tiên (hàm phạt `P(s_o, p_o)`); vì sao không dùng đặc trưng của shipper.
-- **2.5** Mã giả và logic xử lý: bám mục 6.7 của đặc tả và khớp với code của W2.
+- **2.5** Mã giả và logic xử lý: bám mục 6.7 của đặc tả (gộp điểm dừng, vòng chọn `k_w`, GMM, TSP trên khoảng cách OSM) và khớp với code của W2.
 - **Hình:**
   - Lưu đồ xử lý một đợt của bài toán B, gồm nhánh dời đơn và ngoại lệ.
   - Minh họa biểu đồ độ tin cậy.
@@ -141,20 +151,22 @@
 
 ### L1 (Logistics): Nghiệp vụ trạm giao hàng, ghép báo cáo
 - **1.1** Bối cảnh, phạm vi, đối tượng:
-  - Mô hình giao hàng chặng cuối của Cainiao: trạm, vùng phục vụ, AOI, shipper phụ trách AOI; giao hàng theo đợt.
+  - **Hiện trạng Việt Nam nói chung:** quy mô TMĐT, chi phí logistics so với GDP, chặng cuối là điểm nghẽn (nguồn: Bộ Công Thương, QĐ 2229/QĐ-TTg, Tạp chí Công Thương; xem slide 3).
+  - **Trạm Tân Bình nói riêng:** mô hình giao hàng chặng cuối của GHN: trạm, 8 khu, AOI, shipper phụ trách khu; giao hàng theo đợt; số đơn, số shipper, tỷ lệ trễ (số liệu TN gửi).
   - Ranh giới quy trình: từ lúc trạm nhận hàng đến lúc giao cho khách. Nhóm đóng vai bộ phận điều phối của trạm.
   - Phân biệt rõ thông tin lấy từ dữ liệu, thông tin lấy từ tài liệu và quy tắc nhóm đặt (hạn giao).
-- **1.2** Quy trình AS-IS đo từ dữ liệu (khu giao cố định theo AOI, đơn theo AOI về shipper của AOI) và vấn đề, có bằng chứng từ thống kê TN gửi.
+- **1.2** Quy trình AS-IS đo từ dữ liệu (khu giao cố định theo AOI, đơn theo AOI về shipper của AOI) và vấn đề, có bằng chứng từ thống kê TN gửi; nêu rõ **giao nhiều đơn chưa chắc trễ** (tải tính theo điểm dừng và quãng đường). Kết thúc bằng **chi phí của hiện trạng** (đặc tả mục 2.3): chi phí trễ quy đổi, uy tín và mất khách, số shipper cần thiết. Thứ tự theo góp ý của thầy: hiện trạng → vấn đề → chi phí → chọn giải pháp.
 - **1.4** Sơ đồ BPMN AS-IS và TO-BE: quản lý trạm, shipper, hệ thống điều phối; nhánh dời đơn và nhánh ngoại lệ.
 - **Tổng quan tài liệu logistics:** giao hàng chặng cuối, phân vùng giao hàng, điều phối shipper, chi phí và tác động của giao trễ.
 - **Ghép Chương 1, 2, 4 và Kết luận**; rà tính nhất quán giữa 4 chương.
 
 ### L2 (Logistics): Mục tiêu, hạn giao, kết quả
-- **1.3** Cơ chế Smart Logistics: **Tối ưu hóa động** (trọng tâm), **Dự báo dựa trên AI** (đầu vào ưu tiên), **Tự động hóa** (ngoại lệ, lập lại phương án).
+- **1.3** **Chọn giải pháp** (so sánh các phương án, lý do chọn phân vùng + điều phối + dự báo; slide 13), rồi cơ chế Smart Logistics: **Tối ưu hóa động** (trọng tâm), **Dự báo dựa trên AI** (đầu vào ưu tiên), **Tự động hóa** (ngoại lệ, lập lại phương án).
 - **1.5** Mục tiêu (nghiệp vụ, chức năng, tiêu chí chấp nhận) và chỉ số (công thức, đơn vị, chiều cải thiện).
-- **Căn cứ cho quy tắc hạn giao** (đặc tả mục 4.3): cam kết giao nhanh trong vài giờ của Cainiao hoặc các hãng tương tự cho quy tắc đã chốt "giao trong 3 giờ kể từ lúc nhận"; kèm nguồn tài liệu, đưa vào mục 1.5.
+- **Căn cứ cho quy tắc hạn giao** (đặc tả mục 4.3): cam kết giao nhanh trong vài giờ của GHN hoặc các hãng tương tự cho quy tắc đã chốt "giao trong 4 giờ kể từ lúc nhận"; kèm nguồn tài liệu, đưa vào mục 1.5.
+- **Nguồn cho phần chi phí** (đặc tả mục 2.3): chính sách miễn cước khi giao trễ của GHN, các khảo sát về giao trễ và mất khách; gửi L1 cho mục 1.2.
 - **Đối chiếu tham số** TN ước lượng (tốc độ, thời gian giao mỗi điểm, số đơn mỗi shipper) với số liệu trong tài liệu, nêu chỗ khớp và chỗ lệch.
-- **4.4** Phân tích kết quả và giới hạn; **Kết luận và hướng phát triển**.
+- **4.4** Phân tích kết quả và giới hạn, gồm kết luận về **số shipper cần thiết** theo KB4 (đặc tả mục 7.2); **Kết luận và hướng phát triển**.
 - **Slide** tổng; mỗi người gửi slide phần mình.
 
 ---
@@ -166,8 +178,8 @@
 | Mục | Chính | Cung cấp đầu vào |
 |---|---|---|
 | 1.1 Bối cảnh, phạm vi, đối tượng | L1 | L2 |
-| 1.2 Quy trình AS-IS và vấn đề | L1 | TN (thống kê) |
-| 1.3 Giải pháp và cơ chế Smart Logistics | L2 | LT1 |
+| 1.2 Quy trình AS-IS, vấn đề và chi phí | L1 | TN (thống kê), L2 (nguồn chi phí) |
+| 1.3 Chọn giải pháp và cơ chế Smart Logistics | L2 | LT1 |
 | 1.4 Sơ đồ AS-IS, TO-BE | L1 | W2 |
 | 1.5 Mục tiêu, chỉ số, tiêu chí chấp nhận | L2 | LT3 |
 | Cơ sở lý thuyết: phân vùng, đánh giá phản thực tế | LT1 | |
@@ -184,12 +196,12 @@
 | 3.4 Chuẩn bị dữ liệu | TN | |
 | 3.5 Kiểm thử, README | W2 | TN (ca kiểm thử phần thuật toán) |
 | 4.1 Kịch bản đánh giá | LT1 | L2 |
-| 4.2 Trình diễn (web demo) | W1 | W2 |
+| 4.2 Trình diễn (web demo, mô phỏng OSM) | W1 | W2, TN (đồ thị OSM, lộ trình) |
 | 4.3 Kết quả định lượng | LT2 | TN (bảng, biểu đồ) |
 | 4.4 Phân tích kết quả, giới hạn | L2 | L1, TN |
 | Kết luận, hướng phát triển | L2 | L1 |
 | Hình pipeline, hai tầng quyết định, chia dữ liệu | LT1 | |
-| Hình phân cụm, gán, lộ trình | LT2 | |
+| Hình phân cụm (GMM, K-means), gán, lộ trình, Dijkstra/A* | LT2 | |
 | Hình lưu đồ một đợt, độ tin cậy | LT3 | |
 | Sơ đồ BPMN | L1 | |
 | Ghép Chương 1, 2, 4, Kết luận | L1 | |
@@ -211,13 +223,14 @@ Người trước làm xong thì bàn giao. Người sau xác nhận "đã nhậ
 | 4 | L2 | Quy tắc hạn giao có nguồn | TN, LT1 | 17/12 |
 | 5 | TN | Dữ liệu sạch, nhãn trễ và thống kê hiện trạng | L1 | 17/12 |
 | 6 | TN | Danh sách cột dữ liệu sạch, tham số ước lượng | LT1, L2 | 21/12 |
-| 7 | TN | Thuật toán và mô hình đã chạy thật, cấu hình (`Z`, `β`, `λ`, mô hình dự báo được chọn), sai số bộ đánh giá (cấu hình sơ bộ; tham số chốt trên validation 26/12) | LT2, LT3 | 24/12 |
-| 8 | W2 | Khung chạy lại với thuật toán giả | W1, LT3 | 23/12 |
-| 9 | TN | Hàm thật của A, B, dự báo và bộ đánh giá | W2 | 28/12 |
-| 10 | TN | Bảng kết quả, biểu đồ, kết quả các kịch bản (sơ bộ 04/01, đầy đủ 05/01) | LT2, L1, L2 | 05/01 |
-| 11 | W2 | Hệ thống tích hợp hoàn chỉnh, README | Cả nhóm | 31/12 |
-| 12 | Cả nhóm | Phần viết của mình: gửi người ghép trước hạn nộp chương (Chương 1: 18/12, Chương 2: 24/12, Chương 3: 31/12, Chương 4: 07/01) | L1 (Chương 1, 2, 4), W2 (Chương 3) | theo chương |
-| 13 | L1 | Bản ghép toàn bài | W1 (định dạng) | 08/01 |
+| 7 | TN | Thuật toán và mô hình đã chạy thật, cấu hình (`Z`, `β`, `λ`, mô hình dự báo được chọn), sai số bộ đánh giá (cấu hình sơ bộ; tham số chốt trên validation 02/01) | LT2, LT3 | 31/12 |
+| 8 | W2 | Khung chạy lại với thuật toán giả | W1, LT3 | 30/12 |
+| 9 | TN | Hàm thật của A, B, dự báo và bộ đánh giá | W2 | 04/01 |
+| 9b | TN | Đồ thị OSM Tân Bình, ma trận khoảng cách, lộ trình từng shipper theo nút đường phố | W1, W2 | 07/01 |
+| 10 | TN | Bảng kết quả, biểu đồ, kết quả các kịch bản (sơ bộ 11/01, đầy đủ 12/01) | LT2, L1, L2 | 12/01 |
+| 11 | W2 | Hệ thống tích hợp hoàn chỉnh, README | Cả nhóm | 07/01 |
+| 12 | Cả nhóm | Phần viết của mình: gửi người ghép trước hạn nộp chương (Chương 1: 18/12, Chương 2: 31/12, Chương 3: 07/01, Chương 4: 14/01) | L1 (Chương 1, 2, 4), W2 (Chương 3) | theo chương |
+| 13 | L1 | Bản ghép toàn bài | W1 (định dạng) | 15/01 |
 
 **Cách bàn giao:** đẩy lên repo hoặc thư mục Drive chung, nhắn vào nhóm chat: đã xong gì, nằm ở đâu, lưu ý gì.
 
@@ -236,7 +249,7 @@ Xem [Deadline.md](Deadline.md): kế hoạch 4 tuần theo từng ngày, các m�
 | Tiểu luận | L1 (ghép Chương 1, 2, 4), W2 (ghép Chương 3), W1 (định dạng, phụ lục) |
 | Slide | L2 |
 | Mã nguồn | W2 (khung chạy lại, tích hợp), TN (dữ liệu, thuật toán, mô hình, bộ đánh giá) |
-| Dữ liệu | TN (hướng dẫn tải LaDe, script làm sạch, cấu hình tham số, seed); không nộp lại file gốc vì dữ liệu lớn và có giấy phép riêng |
+| Dữ liệu | TN (mô tả nguồn `vn_lastmile_tanbinh`, script làm sạch, cấu hình tham số, seed, cách tải bản đồ OSM) |
 | Kiểm thử | W2 |
 | Thực nghiệm | TN (cấu hình, kết quả chạy), LT1 (kịch bản), LT2 (bảng kết quả trong báo cáo) |
 | Web demo | W1 |
@@ -248,11 +261,11 @@ Xem [Deadline.md](Deadline.md): kế hoạch 4 tuần theo từng ngày, các m�
 - **Mỗi việc chỉ có 1 người chịu trách nhiệm**; người cung cấp đầu vào không cùng viết.
 - **Chỉ TN làm sạch, sửa dữ liệu và chạy thực nghiệm.** Ai cần số liệu thì nhắn TN, không tự chạy riêng.
 - **Phân biệt rõ ba loại thông tin:** lấy thẳng từ dữ liệu, ước lượng từ dữ liệu, quy tắc nhóm đặt (chỉ có hạn giao). Mọi bảng, hình, đoạn viết phải ghi rõ loại.
-- **Lý thuyết bám cấu hình thật:** LT1–LT3 chỉ viết chi tiết những phương pháp TN xác nhận có chạy (xác nhận 23–24/12).
-- **Hình vẽ thống nhất:** cùng công cụ (draw.io), cùng bảng màu, cùng tên gọi (Bài toán A, Bài toán B, dự báo, `p_o`, trạm, khu, AOI, đợt). LT1 dựng mẫu trước 22/12.
+- **Lý thuyết bám cấu hình thật:** LT1–LT3 chỉ viết chi tiết những phương pháp TN xác nhận có chạy (xác nhận 30/12–31/12).
+- **Hình vẽ thống nhất:** cùng công cụ (draw.io), cùng bảng màu, cùng tên gọi (Bài toán A, Bài toán B, dự báo, `p_o`, trạm, khu, AOI, đợt, điểm dừng). LT1 dựng mẫu trước 29/12.
 - **Họp nhanh hằng ngày** 15 phút, online, TN chủ trì: đã làm gì, sẽ làm gì, đang vướng gì.
 - **Báo cáo viết chung** trên Google Docs theo mục lục 4 chương từ 15/12; mỗi mục ghi tên người phụ trách.
 - **Code:** mỗi người làm trên nhánh riêng; TN duyệt trước khi gộp.
-- **Mỗi tuần 1 chương: nộp thứ Sáu** (18/12, 25/12, 01/01, 08/01), **thứ Bảy, Chủ nhật sửa, thứ Hai báo cáo thầy** (21/12, 28/12, 04/01, 11/01). Lịch từng ngày: [Deadline.md](Deadline.md), [Theo_doi_deadline.xlsx](Theo_doi_deadline.xlsx).
+- **Mỗi tuần 1 chương: nộp thứ Sáu** (18/12, 01/01, 08/01, 15/01), **thứ Bảy, Chủ nhật sửa, thứ Hai báo cáo thầy** (21/12, 04/01, 11/01, 18/01). Lịch từng ngày: [Deadline.md](Deadline.md), [Theo_doi_deadline.xlsx](Theo_doi_deadline.xlsx).
 - **Trễ hạn:** báo ngay cho TN trong ngày.
 - **Thuyết trình:** mỗi người trình bày phần mình phụ trách.

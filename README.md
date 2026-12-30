@@ -1,20 +1,21 @@
 # Smart Logistics: Phân vùng và điều phối shipper chặng cuối kết hợp dự báo nguy cơ giao trễ
 
-Đề tài: *Phân vùng và điều phối shipper chặng cuối kết hợp dự báo nguy cơ giao trễ trong thương mại điện tử*, dữ liệu thật **LaDe** của Cainiao (Alibaba).
+Đề tài: *Phân vùng và điều phối shipper chặng cuối kết hợp dự báo nguy cơ giao trễ trong thương mại điện tử*, dữ liệu giao hàng thật quận Tân Bình, TP.HCM (**`vn_lastmile_tanbinh`**, Giao Hàng Nhanh, 1 trạm Tân Bình, 8 khu R01–R08, hạn giao 4 giờ).
 
 | Thành phần | Làm gì | Tần suất |
 |---|---|---|
-| **Bài toán A** | Chia vùng phục vụ của một trạm giao hàng thành các khu cân bằng tải, phân số shipper cho từng khu | Theo tháng |
-| **Dự báo** | Ước lượng xác suất trễ `p_o` của mỗi đơn ngay khi trạm nhận đơn | Mỗi đơn |
-| **Bài toán B** | Mỗi đợt giao, chia đơn trong khu cho shipper (ưu tiên đơn gấp, đơn nguy cơ cao), xếp thứ tự giao bằng OR-Tools | Mỗi đợt giao |
+| **Bài toán A** | Chia vùng phục vụ của trạm thành các khu cân bằng tải (K-means có trọng số + MIP), phân số shipper cho từng khu (vét cạn, đếm bằng công thức chia kẹo Euler) | Theo tháng |
+| **Dự báo** | Ước lượng xác suất trễ `p_o` của mỗi đơn ngay khi trạm nhận đơn (LightGBM/CatBoost, K-fold theo thời gian) | Mỗi đơn |
+| **Bài toán B** | Mỗi đợt giao: gộp đơn trùng toạ độ GPS thành điểm dừng, số cụm = số shipper cần điều, phân cụm bằng GMM (ưu tiên đơn gấp, đơn nguy cơ cao), xếp thứ tự giao (TSP, OR-Tools) theo khoảng cách đường thật trên bản đồ OSM (Dijkstra/A*) | Mỗi đợt giao |
 
-Đối chứng là **cách làm thật của Cainiao** ghi trong dữ liệu (khu giao thật, cách chia đơn thật). Nhóm không sinh dữ liệu giả.
+Đối chứng là **cách làm thật** ghi trong dữ liệu (khu giao thật, cách chia đơn thật). Nhóm không sinh dữ liệu giả.
 
 **Tài liệu** (thư mục [Thông tin đề tài/](<Thông tin đề tài/>)):
-- [Đặc tả bài toán](<Thông tin đề tài/De_tai_LaDe_Logistics.md>)
+- [Đặc tả bài toán](<Thông tin đề tài/De_tai_Smart_Logistics.md>)
 - [Phân công nhóm](<Thông tin đề tài/Phan_cong_nhom.md>)
 - [Từ điển dữ liệu](<Thông tin đề tài/Tu_dien_du_lieu.md>)
 - [Deadline từng ngày](<Thông tin đề tài/Deadline.md>) · [File theo dõi Excel](<Thông tin đề tài/Theo_doi_deadline.xlsx>)
+- [Sườn slide Chương 1](<Thông tin đề tài/Suon_slide_Chuong1.md>)
 - [Yêu cầu của thầy](<Thông tin đề tài/Yeu_cau_cua_thay.md>)
 
 ---
@@ -36,30 +37,24 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Tải dữ liệu
+## Dữ liệu
 
-Dữ liệu **không** nằm trên GitHub (khoảng 2,9 GB, giấy phép phi thương mại). Mỗi người tự tải:
-
-```bash
-python -m src.download --city sh     # Thượng Hải: delivery/delivery_sh.csv (bắt buộc)
-python -m src.download --city hz     # Hàng Châu: dùng cho kịch bản KB6
-python -m src.download --list        # xem mọi file trong bộ dữ liệu
-```
-
-File được lưu vào `data/raw/`. Chi tiết: [data/README.md](data/README.md). Nguồn: https://huggingface.co/datasets/Cainiao-AI/LaDe
+Dữ liệu `vn_lastmile_tanbinh` (nội bộ nhóm, không công khai) đặt tại
+`data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv`. Chạy lần lượt các notebook 02 → 03 → 06 → 07 để sinh `data/processed/`.
+Bản đồ đường quận Tân Bình tải từ OpenStreetMap bằng `osmnx` khi chạy lần đầu.
 
 ## Chạy chương trình
 
 > Đang xây dựng. Các lệnh dưới đây là đích cần đạt, W2 cập nhật khi hoàn thiện.
 
 ```bash
-python main.py --tram <region_id> --phuong-an de_xuat --kich-ban KB1   # chạy lại một kịch bản
-python main.py --tram <region_id> --phuong-an thuc_te --kich-ban KB1   # cách làm thật (đối chứng)
-streamlit run app/streamlit_app.py                                     # web demo
-pytest                                                                  # kiểm thử
+python main.py --phuong-an de_xuat --kich-ban KB1   # chạy lại một kịch bản
+python main.py --phuong-an thuc_te --kich-ban KB1   # cách làm thật (đối chứng)
+streamlit run app/streamlit_app.py                  # web demo (bản đồ OSM, mô phỏng shipper)
+pytest                                               # kiểm thử
 ```
 
-Phương án (`--phuong-an`): `thuc_te`, `xoay_vong`, `tiet_kiem` (Clarke–Wright), `khong_do_gap`, `khong_p_o`, `de_xuat`, `muc_tran`.
+Phương án (`--phuong-an`): `thuc_te`, `xoay_vong`, `tiet_kiem` (Clarke–Wright), `khong_do_gap`, `kmeans` (K-means thay GMM), `khong_p_o`, `de_xuat`, `muc_tran`.
 Kịch bản (`--kich-ban`): `KB1`–`KB6`, xem mục 7.2 của đặc tả.
 
 ---
@@ -72,22 +67,22 @@ Smart-Logistics/
 ├── requirements.txt
 ├── Thông tin đề tài/        #      Tài liệu: đặc tả, phân công, deadline
 ├── data/
-│   ├── raw/                 #      File gốc LaDe (tự tải, không đẩy lên git)
-│   ├── processed/           # TN   Dữ liệu sạch, nhãn trễ, train/validation/test (không đẩy lên git)
-│   └── sample/              # TN   Dữ liệu mẫu nhỏ cho W1, W2 (có trên git)
+│   ├── vn_lastmile_tanbinh/ #      Dữ liệu gốc (nội bộ nhóm, không đẩy lên git)
+│   └── processed/           # TN   Dữ liệu sạch, nhãn trễ, tham số, kết quả (xem Từ điển dữ liệu)
 ├── src/
-│   ├── download.py          #      Tải LaDe-D từ Hugging Face
 │   ├── interfaces.py        # TN, W2  Giao diện 4 hàm cốt lõi (chốt 17/12)
 │   ├── data.py              # TN   Đọc, làm sạch, gắn nhãn trễ, ước lượng tham số
 │   ├── zoning.py            # TN   Bài toán A: phan_vung
 │   ├── forecast.py          # TN   Dự báo: du_bao
-│   ├── dispatch.py          # TN   Bài toán B: chia_don
+│   ├── dispatch.py          # TN   Bài toán B: chia_don (điểm dừng, GMM, TSP)
+│   ├── road_map.py          # TN   Bản đồ OSM, Dijkstra/A*, ma trận khoảng cách
 │   ├── evaluator.py         # TN   Bộ đánh giá: tinh_gio_giao
 │   └── replay.py            # W2   Khung chạy lại theo đợt, ngoại lệ, nhật ký
 ├── app/
-│   └── streamlit_app.py     # W1   Web demo bản đồ
+│   └── streamlit_app.py     # W1   Web demo bản đồ, mô phỏng shipper trên OSM
 ├── tests/                   # W2   Ca kiểm thử (TN gửi ca cho phần thuật toán)
-├── notebooks/               #      Notebook cá nhân, đặt tên <ma>_<noi_dung>.ipynb
+├── notebooks/               # TN   01 EDA, 02 làm sạch, 03 tham số, 04 phân tích trễ, 05 độ nhạy hạn giao,
+│                            #      06 bài toán A, 07 điểm dừng
 └── outputs/                 #      Kết quả, biểu đồ, nhật ký (không đẩy lên git)
 ```
 
@@ -138,13 +133,10 @@ def km(lat1, lng1, lat2, lng2):
 | Mã | Vai trò |
 |---|---|
 | **TN** | Nhóm trưởng; dữ liệu, bài toán A và B, dự báo, bộ đánh giá, thực nghiệm |
-| **W1** | Web demo bản đồ; định dạng tiểu luận |
+| **W1** | Web demo bản đồ, mô phỏng shipper trên OSM; định dạng tiểu luận |
 | **W2** | Khung chạy lại, ngoại lệ, tích hợp, kiểm thử, README |
 | **LT1, LT2, LT3** | Cơ sở lý thuyết, đặc tả, mã giả, hình minh họa |
-| **L1, L2** | Nghiệp vụ logistics, quy tắc hạn giao, phân tích kết quả, ghép báo cáo, slide |
+| **L1, L2** | Hiện trạng, chi phí, chọn giải pháp, quy tắc hạn giao, phân tích kết quả, ghép báo cáo, slide |
 
 Họ tên từng người: xem [Phân công nhóm](<Thông tin đề tài/Phan_cong_nhom.md>).
 
----
-
-Dữ liệu: Wu, L., Wen, H., Hu, H., et al. (2023). *LaDe: The First Comprehensive Last-mile Delivery Dataset from Industry.* arXiv:2306.10675. Dùng theo giấy phép phi thương mại.
