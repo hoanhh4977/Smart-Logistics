@@ -1,5 +1,4 @@
-<mxGraphModel adaptiveColors="auto"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
-<mxCell id="t" value="Hình 1.3. Kiến trúc giải pháp" style="text;html=1;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="560" height="30" as="geometry"/></mxCell>
+<mxGraphModel adaptiveColors="none"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
 <mxCell id="n1" value="Dữ liệu LaDe-D&lt;br&gt;&lt;small&gt;Cainiao · Thượng Hải&lt;/small&gt;" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fillColor=#F3EEFF;strokeColor=#B9A6F0;fontColor=#1B1F24;fontSize=14;" vertex="1" parent="1"><mxGeometry x="40" y="80" width="150" height="64" as="geometry"/></mxCell>
 <mxCell id="n2" value="Chia tập, làm sạch&lt;br&gt;&lt;small&gt;5 trạm · hạn giao 3 giờ · nhãn trễ&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#9DB8F2;fontColor=#1B1F24;fontSize=14;" vertex="1" parent="1"><mxGeometry x="220" y="80" width="150" height="64" as="geometry"/></mxCell>
 <mxCell id="n3" value="Ước lượng tham số&lt;br&gt;&lt;small&gt;v, t_dv, Q, đợt, t_chờ&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#9DB8F2;fontColor=#1B1F24;fontSize=14;" vertex="1" parent="1"><mxGeometry x="400" y="200" width="150" height="64" as="geometry"/></mxCell>
