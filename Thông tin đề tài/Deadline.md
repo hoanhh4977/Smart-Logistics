@@ -1,7 +1,7 @@
 # Deadline đề tài (4 tuần, mỗi tuần 1 chương)
 
-**Thời gian:** Thứ Ba 15/12/2026 → Thứ Hai 11/01/2027
-**Đề tài:** [De_tai_LaDe_Logistics.md](De_tai_LaDe_Logistics.md) · **Phân công:** [Phan_cong_nhom.md](Phan_cong_nhom.md) · **File theo dõi:** [Theo_doi_deadline.xlsx](Theo_doi_deadline.xlsx)
+**Thời gian:** Thứ Ba 15/12/2026 → Thứ Hai 18/01/2027
+**Đề tài:** [De_tai_Smart_Logistics.md](De_tai_Smart_Logistics.md) · **Phân công:** [Phan_cong_nhom.md](Phan_cong_nhom.md) · **File theo dõi:** [Theo_doi_deadline.xlsx](Theo_doi_deadline.xlsx)
 
 **Nhịp mỗi tuần:**
 - **Thứ Ba → thứ Năm:** làm.
@@ -9,7 +9,7 @@
 - **Thứ Bảy, Chủ nhật:** cả nhóm đọc và góp ý; tác giả sửa; người trình bày làm slide.
 - **Thứ Hai: báo cáo chương với thầy.**
 
-> **Quy ước:** hạn là **23:59** của ngày ghi trong bảng. ★ là mốc bắt buộc (bàn giao, nộp chương, báo cáo). Hai hạn nộp rơi vào ngày lễ: Chương 2 (25/12, Giáng sinh) và Chương 3 (01/01, Tết Dương lịch); nên làm xong từ hôm trước.
+> **Quy ước:** hạn là **23:59** của ngày ghi trong bảng. ★ là mốc bắt buộc (bàn giao, nộp chương, báo cáo). Hạn nộp Chương 2 rơi vào Tết Dương lịch (01/01); nên làm xong từ hôm trước.
 
 ---
 
@@ -17,10 +17,10 @@
 
 | Chương | Nội dung | **Nộp (T6)** | Sửa (T7–CN) | **Báo cáo (T2)** | Người nộp | Người trình bày |
 |---|---|---|---|---|---|---|
-| **Chương 1** | Bối cảnh, AS-IS, giải pháp Smart Logistics, BPMN, mục tiêu và chỉ số | **18/12** | 19/12 – 20/12 | **21/12** | L1 | L1, L2 |
-| **Chương 2** | Cơ sở lý thuyết, đặc tả, thiết kế dữ liệu, phương pháp, đối chứng, mã giả | **25/12** | 26/12 – 27/12 | **28/12** | L1 | LT1, LT2, LT3 |
-| **Chương 3** | Công nghệ, cấu trúc chương trình, hàm cốt lõi, chuẩn bị dữ liệu, kiểm thử, README | **01/01** | 02/01 – 03/01 | **04/01** | W2 | W2, TN |
-| **Chương 4 + Kết luận** | Kịch bản, demo, kết quả, phân tích, kết luận; ghép và định dạng toàn bài | **08/01** | 09/01 – 10/01 | **11/01** (nộp bài) | L1 | L2, LT2, W1 |
+| **Chương 1** | Hiện trạng (Việt Nam, trạm Tân Bình), vấn đề, chi phí, chọn giải pháp, BPMN, mục tiêu và chỉ số | **18/12** | 19/12 – 20/12 | **21/12** | L1 | L1, L2 |
+| **Chương 2** | Cơ sở lý thuyết, đặc tả, thiết kế dữ liệu, phương pháp, đối chứng, mã giả | **01/01** | 02/01 – 03/01 | **04/01** | L1 | LT1, LT2, LT3 |
+| **Chương 3** | Công nghệ, cấu trúc chương trình, hàm cốt lõi, chuẩn bị dữ liệu, kiểm thử, README | **08/01** | 09/01 – 10/01 | **11/01** | W2 | W2, TN |
+| **Chương 4 + Kết luận** | Kịch bản, demo, kết quả, phân tích, kết luận; ghép và định dạng toàn bài | **15/01** | 16/01 – 17/01 | **18/01** (nộp bài) | L1 | L2, LT2, W1 |
 
 ---
 
@@ -33,9 +33,9 @@ Mỗi ô là việc người đó **phải xong trong ngày**. Ô trống: khôn
 
 | Ngày | Sự kiện | TN<br>Nguyễn Hoàng Anh | W1<br>Nguyễn Quách Nguyên Khang | W2<br>Nguyễn Quang Trung Kiên | LT1<br>Huỳnh Nguyễn Mỹ Huyền | LT2<br>Đỗ Hữu Huân | LT3<br>Đinh Hồ Thống Nhất | L1<br>Châu Trung Hiếu | L2<br>Huỳnh Phạm Thảo Ngọc |
 |---|---|---|---|---|---|---|---|---|---|
-| T3 15/12 |  | **★ Họp khởi động; tạo repo, Google Docs mục lục 4 chương; tải LaDe-D** | • Phác giao diện bản đồ | • Dựng khung main.py, replay.py | • Đọc đặc tả, bài báo LaDe; dàn ý lý thuyết | • Đọc đặc tả, bài báo LaDe; dàn ý lý thuyết | • Đọc đặc tả, bài báo LaDe; dàn ý lý thuyết | • Dàn ý Chương 1; viết 1.1 | • Viết 1.3; tìm nguồn quy tắc hạn giao |
-| T4 16/12 |  | **★ Chuẩn hóa cột, kiểm tra region_id; gửi dữ liệu mẫu cho W1, W2** | • Bản đồ trên dữ liệu mẫu | • Vòng lặp đợt giao | • Viết cơ sở lý thuyết | • Viết cơ sở lý thuyết | • Viết cơ sở lý thuyết | • Xong 1.1; vẽ BPMN AS-IS | • Xong 1.3 |
-| T5 17/12 |  | **★ Chọn trạm, gắn nhãn trễ; gửi thống kê hiện trạng cho L1; thống nhất giao diện hàm với W2** |  | **★ Thống nhất giao diện hàm với TN; đơn tồn, trạng thái** | • Viết cơ sở lý thuyết | • Viết cơ sở lý thuyết | • Viết lý thuyết; góp ý chỉ số cho 1.5 | • Viết 1.2 với số liệu thật; vẽ BPMN TO-BE (1.4) | **★ Gửi quy tắc hạn giao cho TN, LT1; viết 1.5** |
+| T3 15/12 |  | **★ Họp khởi động; tạo repo, Google Docs mục lục 4 chương; tải dữ liệu `vn_lastmile_tanbinh`** | • Phác giao diện bản đồ | • Dựng khung main.py, replay.py | • Đọc đặc tả, tài liệu liên quan; dàn ý lý thuyết | • Đọc đặc tả, tài liệu liên quan; dàn ý lý thuyết | • Đọc đặc tả, tài liệu liên quan; dàn ý lý thuyết | • Dàn ý Chương 1; viết 1.1 | • Viết 1.3; tìm nguồn quy tắc hạn giao |
+| T4 16/12 |  | **★ Chuẩn hóa cột, kiểm tra khu_goc; gửi dữ liệu mẫu cho W1, W2** | • Bản đồ trên dữ liệu mẫu | • Vòng lặp đợt giao | • Viết cơ sở lý thuyết | • Viết cơ sở lý thuyết | • Viết cơ sở lý thuyết | • Xong 1.1; vẽ BPMN AS-IS | • Xong 1.3 |
+| T5 17/12 |  | **★ Gắn nhãn trễ (hạn 4 giờ); gửi thống kê hiện trạng cho L1; thống nhất giao diện hàm với W2** |  | **★ Thống nhất giao diện hàm với TN; đơn tồn, trạng thái** | • Viết cơ sở lý thuyết | • Viết cơ sở lý thuyết | • Viết lý thuyết; góp ý chỉ số cho 1.5 | • Viết 1.2 với số liệu thật; vẽ BPMN TO-BE (1.4) | **★ Gửi quy tắc hạn giao cho TN, LT1; viết 1.5** |
 | T6 18/12 | **HẠN NỘP CHƯƠNG 1** | • Rà số liệu Chương 1; chia train/validation/test | • Màn hình chọn ngày, đợt, khu | • Xử lý ngoại lệ | • Viết cơ sở lý thuyết | • Viết cơ sở lý thuyết | • Viết cơ sở lý thuyết | **★ GHÉP VÀ NỘP CHƯƠNG 1** | **★ Xong 1.3, 1.5, gửi L1** |
 | T7 19/12 | **Sửa Chương 1** | • Ước lượng v, t_dv, Q, đợt giao, vị trí trạm |  | • Ghi nhật ký (logs) | • Viết 2.1 | • Viết cơ sở lý thuyết | • Viết cơ sở lý thuyết | • Sửa Chương 1 theo góp ý | • Sửa 1.3, 1.5; làm slide báo cáo Chương 1 |
 | CN 20/12 | **Sửa Chương 1; chốt slide** |  |  |  |  |  |  | **★ Chốt bản sửa Chương 1** | **★ Chốt slide báo cáo Chương 1** |
@@ -45,37 +45,37 @@ Mỗi ô là việc người đó **phải xong trong ngày**. Ô trống: khôn
 
 | Ngày | Sự kiện | TN<br>Nguyễn Hoàng Anh | W1<br>Nguyễn Quách Nguyên Khang | W2<br>Nguyễn Quang Trung Kiên | LT1<br>Huỳnh Nguyễn Mỹ Huyền | LT2<br>Đỗ Hữu Huân | LT3<br>Đinh Hồ Thống Nhất | L1<br>Châu Trung Hiếu | L2<br>Huỳnh Phạm Thảo Ngọc |
 |---|---|---|---|---|---|---|---|---|---|
-| T3 22/12 |  | • Bài toán A + đối chứng A (khu thật Cainiao) |  |  | • Viết 2.2; nháp hình pipeline | • Nháp 2.3; nháp hình phân cụm, lộ trình | • Nháp 2.5; nháp hình lưu đồ | • Tổng quan tài liệu | • Đối chiếu tham số ước lượng với tài liệu |
-| T4 23/12 |  | **★ Mô hình dự báo (đối chứng AOI, LR, LightGBM/CatBoost, hiệu chỉnh); xác nhận phương pháp A và dự báo** | • Màn hình lộ trình | **★ Bàn giao khung chạy lại (thuật toán giả) cho W1, LT3** | • Viết 2.4; vẽ hình | • Vẽ hình theo phương pháp đã xác nhận | • Vẽ hình theo phương pháp đã xác nhận | • Góp ý 2.1, 2.2 |  |
-| T5 24/12 |  | **★ Bài toán B + kiểm định bộ đánh giá; xác nhận phương pháp B, gửi cấu hình sơ bộ** | • Màn hình biến động, ngoại lệ |  | **★ Xong 2.1, 2.2, 2.4, hình pipeline; gửi L1** | **★ Xong 2.3, lý thuyết phân cụm/tối ưu, hình; gửi L1** | **★ Xong 2.5, lý thuyết dự báo, hình; gửi L1** |  |  |
-| T6 25/12 | **HẠN NỘP CHƯƠNG 2 (Giáng sinh)** | • Rà phần phương pháp trong Chương 2 |  |  |  |  |  | **★ GHÉP VÀ NỘP CHƯƠNG 2** |  |
-| T7 26/12 | **Sửa Chương 2** | • Chọn Z, β, λ trên validation |  | • Chuẩn bị chỗ nối hàm thật | • Sửa phần mình; làm slide báo cáo Chương 2 | • Sửa phần mình trong Chương 2 | • Sửa phần mình trong Chương 2 |  | • Khung 4.4 |
-| CN 27/12 | **Sửa Chương 2; chốt slide** | • Thử B có và không có p_o |  |  | **★ Chốt slide báo cáo Chương 2** |  |  | **★ Chốt bản sửa Chương 2** |  |
-| T2 28/12 | **BÁO CÁO CHƯƠNG 2** | **★ Bàn giao hàm thật (A, B, dự báo, bộ đánh giá) cho W2** |  | • Nối hàm thật vào khung | **★ BÁO CÁO CHƯƠNG 2** | **★ BÁO CÁO CHƯƠNG 2** | **★ BÁO CÁO CHƯƠNG 2** |  |  |
+| T3 29/12 |  | • Bài toán A (K-means + MIP, vét cạn chia kẹo Euler) + đối chứng A (khu thật GHN) |  |  | • Viết 2.2; nháp hình pipeline | • Nháp 2.3; nháp hình phân cụm, lộ trình | • Nháp 2.5; nháp hình lưu đồ | • Tổng quan tài liệu | • Đối chiếu tham số ước lượng với tài liệu |
+| T4 30/12 |  | **★ Mô hình dự báo (đối chứng AOI, LR, LightGBM/CatBoost, K-fold theo thời gian, hiệu chỉnh); xác nhận phương pháp A và dự báo** | • Màn hình lộ trình | **★ Bàn giao khung chạy lại (thuật toán giả) cho W1, LT3** | • Viết 2.4; vẽ hình | • Vẽ hình theo phương pháp đã xác nhận | • Vẽ hình theo phương pháp đã xác nhận | • Góp ý 2.1, 2.2 |  |
+| T5 31/12 |  | **★ Bài toán B (điểm dừng, k_w, GMM, TSP) + kiểm định bộ đánh giá; xác nhận phương pháp B, gửi cấu hình sơ bộ** | • Màn hình biến động, ngoại lệ |  | **★ Xong 2.1, 2.2, 2.4, hình pipeline; gửi L1** | **★ Xong 2.3, lý thuyết phân cụm/tối ưu, hình; gửi L1** | **★ Xong 2.5, lý thuyết dự báo, hình; gửi L1** |  |  |
+| T6 01/01 | **HẠN NỘP CHƯƠNG 2 (Tết Dương lịch)** | • Rà phần phương pháp trong Chương 2 |  |  |  |  |  | **★ GHÉP VÀ NỘP CHƯƠNG 2** |  |
+| T7 02/01 | **Sửa Chương 2** | • Chọn Z, β, λ trên validation |  | • Chuẩn bị chỗ nối hàm thật | • Sửa phần mình; làm slide báo cáo Chương 2 | • Sửa phần mình trong Chương 2 | • Sửa phần mình trong Chương 2 |  | • Khung 4.4 |
+| CN 03/01 | **Sửa Chương 2; chốt slide** | • Thử B có và không có p_o |  |  | **★ Chốt slide báo cáo Chương 2** |  |  | **★ Chốt bản sửa Chương 2** |  |
+| T2 04/01 | **BÁO CÁO CHƯƠNG 2** | **★ Bàn giao hàm thật (A, B, dự báo, bộ đánh giá) cho W2** |  | • Nối hàm thật vào khung | **★ BÁO CÁO CHƯƠNG 2** | **★ BÁO CÁO CHƯƠNG 2** | **★ BÁO CÁO CHƯƠNG 2** |  |  |
 
 ### Tuần 3: Chương 3
 
 | Ngày | Sự kiện | TN<br>Nguyễn Hoàng Anh | W1<br>Nguyễn Quách Nguyên Khang | W2<br>Nguyễn Quang Trung Kiên | LT1<br>Huỳnh Nguyễn Mỹ Huyền | LT2<br>Đỗ Hữu Huân | LT3<br>Đinh Hồ Thống Nhất | L1<br>Châu Trung Hiếu | L2<br>Huỳnh Phạm Thảo Ngọc |
 |---|---|---|---|---|---|---|---|---|---|
-| T3 29/12 |  | • KB1; viết 3.4 | • Nối demo với hàm thật | • Xong nối hàm thật; viết 3.1, 3.2 | • Viết 4.1 (kịch bản) |  | • Rà mã giả khớp code | • Rà Chương 1, 2 theo góp ý của thầy | • Khung 4.4 |
-| T4 30/12 |  | • B có/không p_o, mức trần; viết 3.3 | • Demo chạy với kết quả thật | • Ca kiểm thử với hàm thật; README; viết 3.5 | **★ Xong 4.1** | • Khung 4.3 |  |  |  |
-| T5 31/12 |  | **★ Xong 3.3, 3.4; gửi W2**<br>• KB2 | **★ Chạy lại theo README trên máy khác, báo lỗi cho W2** | **★ Xong hệ thống tích hợp, README; ghép Chương 3** | **★ Chạy lại theo README trên máy khác, báo lỗi cho W2** | **★ Chạy lại theo README trên máy khác, báo lỗi cho W2** | **★ Chạy lại theo README trên máy khác, báo lỗi cho W2** |  |  |
-| T6 01/01 | **HẠN NỘP CHƯƠNG 3 (Tết Dương lịch)** | • Rà Chương 3 |  | **★ NỘP CHƯƠNG 3** |  |  |  |  |  |
-| T7 02/01 | **Sửa Chương 3** | • KB3 (5 seed), KB4 |  | • Sửa Chương 3; làm slide báo cáo |  |  |  |  |  |
-| CN 03/01 | **Sửa Chương 3; chốt slide** | • KB5, KB6 |  | **★ Chốt bản sửa Chương 3 và slide** |  |  |  |  |  |
-| T2 04/01 | **BÁO CÁO CHƯƠNG 3** | **★ BÁO CÁO CHƯƠNG 3** | **★ Chạy demo sơ bộ khi báo cáo** | **★ BÁO CÁO CHƯƠNG 3** |  |  |  |  |  |
+| T3 05/01 |  | • Gộp điểm dừng; dựng bản đồ OSM, Dijkstra/A*; KB1; viết 3.4 | • Nối demo với hàm thật | • Xong nối hàm thật; viết 3.1, 3.2 | • Viết 4.1 (kịch bản) |  | • Rà mã giả khớp code | • Rà Chương 1, 2 theo góp ý của thầy | • Khung 4.4 |
+| T4 06/01 |  | • B có/không p_o, GMM so với K-means, mức trần; viết 3.3 | • Demo chạy với kết quả thật; mô phỏng shipper trên OSM | • Ca kiểm thử với hàm thật; README; viết 3.5 | **★ Xong 4.1** | • Khung 4.3 |  |  |  |
+| T5 07/01 |  | **★ Xong 3.3, 3.4; gửi W2; bàn giao đồ thị OSM, lộ trình cho W1, W2**<br>• KB2 | **★ Chạy lại theo README trên máy khác, báo lỗi cho W2** | **★ Xong hệ thống tích hợp, README; ghép Chương 3** | **★ Chạy lại theo README trên máy khác, báo lỗi cho W2** | **★ Chạy lại theo README trên máy khác, báo lỗi cho W2** | **★ Chạy lại theo README trên máy khác, báo lỗi cho W2** |  |  |
+| T6 08/01 | **HẠN NỘP CHƯƠNG 3** | • Rà Chương 3 |  | **★ NỘP CHƯƠNG 3** |  |  |  |  |  |
+| T7 09/01 | **Sửa Chương 3** | • KB3 (5 seed), KB4 (số shipper cần thiết) |  | • Sửa Chương 3; làm slide báo cáo |  |  |  |  |  |
+| CN 10/01 | **Sửa Chương 3; chốt slide** | • KB5, KB6 (so sánh giữa các khu) |  | **★ Chốt bản sửa Chương 3 và slide** |  |  |  |  |  |
+| T2 11/01 | **BÁO CÁO CHƯƠNG 3** | **★ BÁO CÁO CHƯƠNG 3** | **★ Chạy demo sơ bộ khi báo cáo** | **★ BÁO CÁO CHƯƠNG 3** |  |  |  |  |  |
 
 ### Tuần 4: Chương 4 và nộp bài
 
 | Ngày | Sự kiện | TN<br>Nguyễn Hoàng Anh | W1<br>Nguyễn Quách Nguyên Khang | W2<br>Nguyễn Quang Trung Kiên | LT1<br>Huỳnh Nguyễn Mỹ Huyền | LT2<br>Đỗ Hữu Huân | LT3<br>Đinh Hồ Thống Nhất | L1<br>Châu Trung Hiếu | L2<br>Huỳnh Phạm Thảo Ngọc |
 |---|---|---|---|---|---|---|---|---|---|
-| T3 05/01 |  | **★ Độ nhạy; bàn giao bảng kết quả đầy đủ cho LT2, L1, L2** | • Làm tiếp demo (hạn hoàn thiện 06/01) | • Sửa lỗi theo góp ý |  | • Viết 4.3 |  |  | • Viết 4.4 |
-| T4 06/01 | **Hoàn thiện demo** | • Duyệt số liệu 4.3 | **★ HOÀN THIỆN DEMO; xong 4.2** |  | • Rà 4.1 theo kết quả thật | **★ Xong 4.3** |  |  | **★ Xong 4.4; viết Kết luận** |
-| T5 07/01 |  | • Duyệt Chương 4 | **★ Xong phần viết Chương 4 / Kết luận; gửi L1** |  | **★ Xong phần viết Chương 4 / Kết luận; gửi L1** | **★ Xong phần viết Chương 4 / Kết luận; gửi L1** |  | • Ghép Chương 4 + Kết luận | **★ Xong phần viết Chương 4 / Kết luận; gửi L1** |
-| T6 08/01 | **HẠN NỘP CHƯƠNG 4 + Kết luận** |  | • Bắt đầu định dạng toàn bài |  |  |  |  | **★ NỘP CHƯƠNG 4 + KẾT LUẬN; gửi bản ghép toàn bài cho W1** | • Slide tổng |
-| T7 09/01 | **Sửa toàn bài** | **★ Chạy lại toàn bộ theo README lần cuối** | • Định dạng toàn bài, phụ lục | • Sửa phần mình theo góp ý | • Sửa phần mình theo góp ý | • Sửa phần mình theo góp ý | • Sửa phần mình theo góp ý | • Sửa phần mình theo góp ý | • Sửa phần mình; slide tổng |
-| CN 10/01 | **Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** |
-| T2 11/01 | **BÁO CÁO CHƯƠNG 4 + NỘP BÀI** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** |
+| T3 12/01 |  | **★ Độ nhạy; bàn giao bảng kết quả đầy đủ cho LT2, L1, L2** | • Làm tiếp demo (hạn hoàn thiện 13/01) | • Sửa lỗi theo góp ý |  | • Viết 4.3 |  |  | • Viết 4.4 |
+| T4 13/01 | **Hoàn thiện demo** | • Duyệt số liệu 4.3 | **★ HOÀN THIỆN DEMO; xong 4.2** |  | • Rà 4.1 theo kết quả thật | **★ Xong 4.3** |  |  | **★ Xong 4.4; viết Kết luận** |
+| T5 14/01 |  | • Duyệt Chương 4 | **★ Xong phần viết Chương 4 / Kết luận; gửi L1** |  | **★ Xong phần viết Chương 4 / Kết luận; gửi L1** | **★ Xong phần viết Chương 4 / Kết luận; gửi L1** |  | • Ghép Chương 4 + Kết luận | **★ Xong phần viết Chương 4 / Kết luận; gửi L1** |
+| T6 15/01 | **HẠN NỘP CHƯƠNG 4 + Kết luận** |  | • Bắt đầu định dạng toàn bài |  |  |  |  | **★ NỘP CHƯƠNG 4 + KẾT LUẬN; gửi bản ghép toàn bài cho W1** | • Slide tổng |
+| T7 16/01 | **Sửa toàn bài** | **★ Chạy lại toàn bộ theo README lần cuối** | • Định dạng toàn bài, phụ lục | • Sửa phần mình theo góp ý | • Sửa phần mình theo góp ý | • Sửa phần mình theo góp ý | • Sửa phần mình theo góp ý | • Sửa phần mình theo góp ý | • Sửa phần mình; slide tổng |
+| CN 17/01 | **Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** | **★ Chốt bản cuối; tập thuyết trình** |
+| T2 18/01 | **BÁO CÁO CHƯƠNG 4 + NỘP BÀI** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** | **★ BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses)** |
 
 ---
 
@@ -83,14 +83,14 @@ Mỗi ô là việc người đó **phải xong trong ngày**. Ô trống: khôn
 
 | Người | Mốc |
 |---|---|
-| **TN** (Nguyễn Hoàng Anh) | 15/12 Họp khởi động; tạo repo, Google Docs mục lục 4 chương; tải LaDe-D · 16/12 Chuẩn hóa cột, kiểm tra region_id; gửi dữ liệu mẫu cho W1, W2 · 17/12 Chọn trạm, gắn nhãn trễ; gửi thống kê hiện trạng cho L1; thống nhất giao diện hàm với W2 · 21/12 Gửi danh sách cột, tham số ước lượng cho LT1, L2 · 23/12 Mô hình dự báo (đối chứng AOI, LR, LightGBM/CatBoost, hiệu chỉnh); xác nhận phương pháp A và dự báo · 24/12 Bài toán B + kiểm định bộ đánh giá; xác nhận phương pháp B, gửi cấu hình sơ bộ · 28/12 Bàn giao hàm thật (A, B, dự báo, bộ đánh giá) cho W2 · 31/12 Xong 3.3, 3.4; gửi W2 · 04/01 BÁO CÁO CHƯƠNG 3 · 05/01 Độ nhạy; bàn giao bảng kết quả đầy đủ cho LT2, L1, L2 · 09/01 Chạy lại toàn bộ theo README lần cuối · 10/01 Chốt bản cuối; tập thuyết trình · 11/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
-| **W1** (Nguyễn Quách Nguyên Khang) | 31/12 Chạy lại theo README trên máy khác, báo lỗi cho W2 · 04/01 Chạy demo sơ bộ khi báo cáo · 06/01 HOÀN THIỆN DEMO; xong 4.2 · 07/01 Xong phần viết Chương 4 / Kết luận; gửi L1 · 10/01 Chốt bản cuối; tập thuyết trình · 11/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
-| **W2** (Nguyễn Quang Trung Kiên) | 17/12 Thống nhất giao diện hàm với TN; đơn tồn, trạng thái · 23/12 Bàn giao khung chạy lại (thuật toán giả) cho W1, LT3 · 31/12 Xong hệ thống tích hợp, README; ghép Chương 3 · 01/01 NỘP CHƯƠNG 3 · 03/01 Chốt bản sửa Chương 3 và slide · 04/01 BÁO CÁO CHƯƠNG 3 · 10/01 Chốt bản cuối; tập thuyết trình · 11/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
-| **LT1** (Huỳnh Nguyễn Mỹ Huyền) | 24/12 Xong 2.1, 2.2, 2.4, hình pipeline; gửi L1 · 27/12 Chốt slide báo cáo Chương 2 · 28/12 BÁO CÁO CHƯƠNG 2 · 30/12 Xong 4.1 · 31/12 Chạy lại theo README trên máy khác, báo lỗi cho W2 · 07/01 Xong phần viết Chương 4 / Kết luận; gửi L1 · 10/01 Chốt bản cuối; tập thuyết trình · 11/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
-| **LT2** (Đỗ Hữu Huân) | 24/12 Xong 2.3, lý thuyết phân cụm/tối ưu, hình; gửi L1 · 28/12 BÁO CÁO CHƯƠNG 2 · 31/12 Chạy lại theo README trên máy khác, báo lỗi cho W2 · 06/01 Xong 4.3 · 07/01 Xong phần viết Chương 4 / Kết luận; gửi L1 · 10/01 Chốt bản cuối; tập thuyết trình · 11/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
-| **LT3** (Đinh Hồ Thống Nhất) | 24/12 Xong 2.5, lý thuyết dự báo, hình; gửi L1 · 28/12 BÁO CÁO CHƯƠNG 2 · 31/12 Chạy lại theo README trên máy khác, báo lỗi cho W2 · 10/01 Chốt bản cuối; tập thuyết trình · 11/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
-| **L1** (Châu Trung Hiếu) | 18/12 GHÉP VÀ NỘP CHƯƠNG 1 · 20/12 Chốt bản sửa Chương 1 · 21/12 BÁO CÁO CHƯƠNG 1 · 25/12 GHÉP VÀ NỘP CHƯƠNG 2 · 27/12 Chốt bản sửa Chương 2 · 08/01 NỘP CHƯƠNG 4 + KẾT LUẬN; gửi bản ghép toàn bài cho W1 · 10/01 Chốt bản cuối; tập thuyết trình · 11/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
-| **L2** (Huỳnh Phạm Thảo Ngọc) | 17/12 Gửi quy tắc hạn giao cho TN, LT1; viết 1.5 · 18/12 Xong 1.3, 1.5, gửi L1 · 20/12 Chốt slide báo cáo Chương 1 · 21/12 BÁO CÁO CHƯƠNG 1 · 06/01 Xong 4.4; viết Kết luận · 07/01 Xong phần viết Chương 4 / Kết luận; gửi L1 · 10/01 Chốt bản cuối; tập thuyết trình · 11/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
+| **TN** (Nguyễn Hoàng Anh) | 15/12 Họp khởi động; tạo repo, Google Docs mục lục 4 chương; tải dữ liệu `vn_lastmile_tanbinh` · 16/12 Chuẩn hóa cột, kiểm tra khu_goc; gửi dữ liệu mẫu cho W1, W2 · 17/12 Gắn nhãn trễ (hạn 4 giờ); gửi thống kê hiện trạng cho L1; thống nhất giao diện hàm với W2 · 21/12 Gửi danh sách cột, tham số ước lượng cho LT1, L2 · 30/12 Mô hình dự báo (đối chứng AOI, LR, LightGBM/CatBoost, K-fold theo thời gian, hiệu chỉnh); xác nhận phương pháp A và dự báo · 31/12 Bài toán B (điểm dừng, k_w, GMM, TSP) + kiểm định bộ đánh giá; xác nhận phương pháp B, gửi cấu hình sơ bộ · 04/01 Bàn giao hàm thật (A, B, dự báo, bộ đánh giá) cho W2 · 07/01 Xong 3.3, 3.4; gửi W2; bàn giao đồ thị OSM, lộ trình cho W1, W2 · 11/01 BÁO CÁO CHƯƠNG 3 · 12/01 Độ nhạy; bàn giao bảng kết quả đầy đủ cho LT2, L1, L2 · 16/01 Chạy lại toàn bộ theo README lần cuối · 17/01 Chốt bản cuối; tập thuyết trình · 18/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
+| **W1** (Nguyễn Quách Nguyên Khang) | 07/01 Chạy lại theo README trên máy khác, báo lỗi cho W2 · 11/01 Chạy demo sơ bộ khi báo cáo · 13/01 HOÀN THIỆN DEMO; xong 4.2 · 14/01 Xong phần viết Chương 4 / Kết luận; gửi L1 · 17/01 Chốt bản cuối; tập thuyết trình · 18/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
+| **W2** (Nguyễn Quang Trung Kiên) | 17/12 Thống nhất giao diện hàm với TN; đơn tồn, trạng thái · 30/12 Bàn giao khung chạy lại (thuật toán giả) cho W1, LT3 · 07/01 Xong hệ thống tích hợp, README; ghép Chương 3 · 08/01 NỘP CHƯƠNG 3 · 10/01 Chốt bản sửa Chương 3 và slide · 11/01 BÁO CÁO CHƯƠNG 3 · 17/01 Chốt bản cuối; tập thuyết trình · 18/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
+| **LT1** (Huỳnh Nguyễn Mỹ Huyền) | 31/12 Xong 2.1, 2.2, 2.4, hình pipeline; gửi L1 · 03/01 Chốt slide báo cáo Chương 2 · 04/01 BÁO CÁO CHƯƠNG 2 · 06/01 Xong 4.1 · 07/01 Chạy lại theo README trên máy khác, báo lỗi cho W2 · 14/01 Xong phần viết Chương 4 / Kết luận; gửi L1 · 17/01 Chốt bản cuối; tập thuyết trình · 18/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
+| **LT2** (Đỗ Hữu Huân) | 31/12 Xong 2.3, lý thuyết phân cụm/tối ưu, hình; gửi L1 · 04/01 BÁO CÁO CHƯƠNG 2 · 07/01 Chạy lại theo README trên máy khác, báo lỗi cho W2 · 13/01 Xong 4.3 · 14/01 Xong phần viết Chương 4 / Kết luận; gửi L1 · 17/01 Chốt bản cuối; tập thuyết trình · 18/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
+| **LT3** (Đinh Hồ Thống Nhất) | 31/12 Xong 2.5, lý thuyết dự báo, hình; gửi L1 · 04/01 BÁO CÁO CHƯƠNG 2 · 07/01 Chạy lại theo README trên máy khác, báo lỗi cho W2 · 17/01 Chốt bản cuối; tập thuyết trình · 18/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
+| **L1** (Châu Trung Hiếu) | 18/12 GHÉP VÀ NỘP CHƯƠNG 1 · 20/12 Chốt bản sửa Chương 1 · 21/12 BÁO CÁO CHƯƠNG 1 · 01/01 GHÉP VÀ NỘP CHƯƠNG 2 · 03/01 Chốt bản sửa Chương 2 · 15/01 NỘP CHƯƠNG 4 + KẾT LUẬN; gửi bản ghép toàn bài cho W1 · 17/01 Chốt bản cuối; tập thuyết trình · 18/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
+| **L2** (Huỳnh Phạm Thảo Ngọc) | 17/12 Gửi quy tắc hạn giao cho TN, LT1; viết 1.5 · 18/12 Xong 1.3, 1.5, gửi L1 · 20/12 Chốt slide báo cáo Chương 1 · 21/12 BÁO CÁO CHƯƠNG 1 · 13/01 Xong 4.4; viết Kết luận · 14/01 Xong phần viết Chương 4 / Kết luận; gửi L1 · 17/01 Chốt bản cuối; tập thuyết trình · 18/01 BÁO CÁO CHƯƠNG 4 + NỘP BÀI (TN nộp trên Courses) |
 
 ---
 
