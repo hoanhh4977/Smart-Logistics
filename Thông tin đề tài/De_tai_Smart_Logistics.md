@@ -8,8 +8,7 @@
 
 > Sơ đồ tổng quan: [So_do_pipeline_tong_quan.png](So_do_pipeline_tong_quan.png). Phân công: [Phan_cong_nhom.md](Phan_cong_nhom.md).
 
-> **Nguyên tắc dữ liệu:** mọi đơn, vị trí, shipper, thời điểm nhận hàng và thời điểm giao đều là **dữ liệu thật** của `vn_lastmile_tanbinh`. Nhóm **không sinh dữ liệu giả**. Các tham số vận hành (tốc độ, thời gian giao mỗi điểm, sức chứa, ca làm, số shipper) được **ước lượng từ dữ liệu thật**, không tự đặt.
-
+> **Nguyên tắc dữ liệu:** mọi đơn, vị trí, shipper, thời điểm nhận hàng và thời điểm giao đều là **dữ liệu thật** của `vn_lastmile_tanbinh`.
 ---
 
 ## 1. Tóm tắt bài toán
@@ -33,7 +32,7 @@
 
 ### 2.1. Hiện trạng thực tế: trạm Tân Bình
 
-Trạm Tân Bình (hub Giao Hàng Nhanh, toạ độ 10,808°N – 106,659°E) phục vụ 8 khu vực địa lý (`khu_goc` R01–R08), cách hub 1,4–6,2 km, chia thành khoảng 450 **AOI** (khu nhà, toà văn phòng, trường học...). Mỗi shipper nhận hàng tại trạm (`accept_time`) rồi đi giao (`delivery_time`); dữ liệu **ghi lại cách làm thật** nên hiện trạng được **đo từ dữ liệu**, không phải giả định.
+Trạm Tân Bình (hub Giao Hàng Nhanh, toạ độ 10,808°N – 106,659°E) phục vụ 8 khu vực địa lý (`khu_goc` R01–R08), cách hub 1,4–6,2 km, chia thành khoảng 450 **AOI** (khu nhà, toà văn phòng, trường học...). Mỗi shipper nhận hàng tại trạm (`accept_time`) rồi đi giao (`delivery_time`); hiện trạng được đo trực tiếp từ dữ liệu.
 
 **Quy mô (tập train 01/06–31/08, 91 ngày):**
 
@@ -249,7 +248,7 @@ Thành phần dự báo chạy ngay khi trạm nhận đơn và trả `p_o` cho 
 - **File:** `data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv` (đơn giao hàng, ~97.6 nghìn dòng sau khi bỏ dòng trùng) và `trajectory_2026-10.csv` (quỹ đạo GPS shipper tháng 10, chưa dùng).
 - **Phát hiện quan trọng (notebook 02, mục 0):** `accept_gps_lat/lng` trùng nhau giữa mọi `region_id` (cùng một điểm nhận hàng vật lý) và phần lớn shipper giao ở nhiều `region_id` khác nhau (27/43 shipper giao đủ cả 8 `region_id`) → **chỉ có 1 trạm thật** (hub Tân Bình). `region_id` ở đây chỉ là nhãn khu vực địa lý (phường), đổi tên thành `khu_goc` trong dữ liệu đã xử lý, dùng để xem độ lệch theo khu vực chứ không phải để chọn trạm.
 - **Chất lượng dữ liệu thô:** có ô trống ở `courier_id` (1.122 dòng), `aoi_id` (4.897 dòng), `accept_time`/`delivery_time`, một số toạ độ `lat`/`lng` bị hoán đổi hoặc bằng 0, và 54 dòng trùng hoàn toàn — đều được loại ở bước làm sạch (notebook 02).
-- **Giấy phép:** dữ liệu nội bộ của nhóm, không công khai.
+- **Nguồn:** dữ liệu `vn_lastmile_tanbinh` trên Hugging Face.
 
 | Trường | Ý nghĩa | Dùng để |
 |---|---|---|
@@ -274,12 +273,12 @@ Thời gian có dạng `MM-DD HH:MM:SS`, **không có năm**, nên không xác �
 | **Bài toán A** | AOI và số đơn thật mỗi AOI mỗi ngày; khu giao thật của từng shipper làm đối chứng | `aoi_id`, `lng`, `lat`, `ds`, `courier_id` | **Không có** |
 | **Bài toán B** | Đơn thật trong tập test: vị trí, thời điểm về trạm, `p_o`; shipper có mặt thật mỗi ngày | `order_id`, `lng`, `lat`, `accept_time`, `courier_id`, `ds` | **Không có tham số tự đặt**; `v`, `t_dv`, `Q`, `H_w` ước lượng từ dữ liệu (mục 4.4) |
 
-**Đánh giá trên dữ liệu thật hoàn toàn:**
+**Đánh giá:**
 - Chất lượng dự báo (PR-AUC, Brier) so với nhãn trễ thật.
 - Độ cân bằng tải và độ gọn của khu đề xuất so với **khu giao thật** (đo từ dữ liệu).
 - Kết quả thật của cách làm AS-IS: tỷ lệ trễ, số đơn mỗi shipper, thứ tự giao.
 
-**Phải tính lại (không sinh dữ liệu):** khi áp dụng cách điều phối mới, thời điểm giao của từng đơn chưa từng xảy ra ngoài thực tế. Nhóm **tính lại** thời điểm giao bằng mô hình thời gian di chuyển ước lượng từ dữ liệu thật (mục 4.4), trên đơn thật và vị trí thật. Để công bằng, **cách làm thật cũng được tính lại bằng đúng mô hình đó** rồi so với kết quả thật, nhằm đo sai số của bộ đánh giá (mục 6.5).
+**Tính lại thời điểm giao:** khi áp dụng cách điều phối mới, thời điểm giao của từng đơn chưa từng xảy ra, nên nhóm **tính lại** bằng mô hình thời gian di chuyển ước lượng từ dữ liệu (mục 4.4). Để công bằng, **cách làm hiện tại cũng được tính lại bằng đúng mô hình đó** rồi so với kết quả ghi trong dữ liệu, nhằm đo sai số của bộ đánh giá (mục 6.5).
 
 ### 4.3. Hạn giao và định nghĩa đơn trễ
 
@@ -300,7 +299,7 @@ Dữ liệu **không có trường hạn giao**. Nhóm tự đặt một quy t�
 - L2 tìm căn cứ cho quy tắc (cam kết giao nhanh trong vài giờ của các hãng giao hàng đô thị, các bài báo về giao hàng trong ngày) và đưa vào mục 1.5.
 - **Phân tích độ nhạy:** chạy lại với 2, 3 và 5 giờ quanh mốc 4 giờ đã chọn (`notebooks/05_do_nhay_han_giao.ipynb`); thứ hạng các `khu_goc` **không hoàn toàn ổn định** giữa các mốc: khu R04 luôn trễ ít nhất, R06 luôn trễ nhiều nhất, các khu còn lại đổi chỗ tuỳ mốc.
 
-### 4.4. Tham số vận hành: ước lượng từ dữ liệu thật
+### 4.4. Tham số vận hành: ước lượng từ dữ liệu
 
 | Tham số | Ký hiệu | Cách ước lượng |
 |---|---|---|
@@ -536,7 +535,7 @@ Bài toán A chỉ dùng nhu cầu quá khứ; bài toán B mỗi đợt chỉ b
 | 7. Cập nhật | Đơn dời: tăng `so_lan_bi_doi`, đưa vào đơn tồn đợt sau |
 | Biến động trong đợt | Shipper nghỉ đột xuất: chia lại các đơn của shipper đó cho shipper còn lại trong khu, nếu không đủ thì mượn shipper từ khu kề có tải thấp nhất |
 
-**Kiểm định bộ đánh giá (làm trên validation, trước mọi so sánh):** lấy cách chia đơn thật và thứ tự giao thật (đo từ dữ liệu), tính lại thời điểm giao bằng bước 5 (có `t_cho`), rồi so với `delivery_time` thật: sai số tuyệt đối trung bình (phút) và chênh lệch tỷ lệ trễ. Sai số này được báo cáo cùng mọi kết quả.
+**Kiểm định bộ đánh giá (làm trên validation, trước mọi so sánh):** lấy cách chia đơn và thứ tự giao đo từ dữ liệu, tính lại thời điểm giao bằng bước 5 (có `t_cho`), rồi so với `delivery_time` ghi trong dữ liệu: sai số tuyệt đối trung bình (phút) và chênh lệch tỷ lệ trễ. Sai số này được báo cáo cùng mọi kết quả.
 
 | Phương án so sánh | Vai trò |
 |---|---|
@@ -732,7 +731,7 @@ KB3 và KB4 chọn ngẫu nhiên nên chạy 5 seed, báo cáo trung bình và �
 ## 10. Giả định và giới hạn
 
 - **Hạn giao là quy tắc nghiệp vụ**, không có trong dữ liệu (mục 4.3); nhóm phân tích độ nhạy theo quy tắc (2, 3, 4, 5 giờ).
-- **Chi phí (mục 2.3) là ước lượng minh hoạ**, không có trong dữ liệu nội bộ:
+- **Chi phí (mục 2.3) là ước lượng minh hoạ**, không có trong dữ liệu:
   - **Chi phí trễ quy đổi** 21.000 ₫/đơn lấy theo cước nội thành TP.HCM và chính sách không thu cước khi giao trễ của GHN (bản cho đơn trước 20/05/2026). GHN tính trễ theo thời gian toàn trình (khoảng 1 ngày), còn đề tài dùng mốc 4 giờ, nên con số **không phải** chi phí GHN thực chịu.
   - **Thu nhập shipper và nhiên liệu không được tính** vì không đổi giữa các phương án: shipper được trả theo sản lượng và tự trả tiền xăng. Nếu doanh nghiệp có trả lương cứng hoặc phụ cấp xăng thì cần xem lại.
   - **Tác động tới uy tín và mất khách** chỉ phân tích định tính, dựa trên khảo sát ở Mỹ và Anh (tính trễ theo ngày); chưa có số liệu riêng cho Việt Nam và không quy ra tiền.
@@ -746,7 +745,7 @@ KB3 và KB4 chọn ngẫu nhiên nên chạy 5 seed, báo cáo trung bình và �
 - Shipper thường **vừa giao vừa lấy hàng**; dữ liệu chỉ có phần giao. Thời gian lấy hàng nằm ẩn trong khoảng cách giữa các lần giao thật, nên đã được tính gộp vào `t_dv`, `v` và `t_cho` ước lượng.
 - Giả thuyết **mỗi `region_id` là vùng phục vụ của một trạm** đã được kiểm tra và **không đúng** trên dữ liệu VN (mục 4.1): `accept_gps` của mọi `region_id` trùng nhau, nên nhóm định nghĩa trạm theo cụm vị trí `accept_gps` (ra đúng 1 trạm) thay vì theo `region_id`, và đổi `region_id` thành `khu_goc` (nhãn tham khảo).
 - Bối cảnh là Việt Nam (quận Tân Bình, TP.HCM); kết luận chỉ có giá trị cho 1 trạm này — chưa kiểm tra khái quát sang trạm hay thành phố khác (KB6 chỉ so sánh giữa các khu, mục 7.2).
-- Dữ liệu nội bộ của nhóm, không công khai.
+- Dữ liệu `vn_lastmile_tanbinh` trên Hugging Face.
 
 ---
 

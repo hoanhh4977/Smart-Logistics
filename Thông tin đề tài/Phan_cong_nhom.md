@@ -28,7 +28,7 @@
 | **Dự báo** | Mô hình học máy cho xác suất trễ `p_o` của mỗi đơn khi trạm nhận đơn; đánh giá bằng K-fold theo thời gian | Mỗi đơn |
 | **Bài toán B** | Gộp đơn trùng toạ độ GPS thành điểm dừng; số cụm `k_w` = số shipper cần điều trong đợt; phân cụm điểm dừng bằng GMM, chia cho shipper (ưu tiên đơn gấp, nguy cơ cao); xếp thứ tự giao (TSP) theo khoảng cách đường thật trên bản đồ OSM (Dijkstra/A*) | Mỗi đợt giao |
 
-**Nguyên tắc dữ liệu:** dùng toàn bộ dữ liệu thật, **không sinh dữ liệu giả**. Tham số vận hành được ước lượng từ dữ liệu. Phần duy nhất không có sẵn trong dữ liệu là **quy tắc hạn giao** (đặc tả mục 4.3).
+**Dữ liệu:** `vn_lastmile_tanbinh` — dữ liệu thật của Giao Hàng Nhanh (trạm Tân Bình). Tham số vận hành được ước lượng từ dữ liệu. Phần duy nhất không có sẵn trong dữ liệu là **quy tắc hạn giao** (đặc tả mục 4.3).
 
 ---
 
@@ -260,6 +260,11 @@ Xem [Deadline.md](Deadline.md): kế hoạch 4 tuần theo từng ngày, các m�
 
 - **Mỗi việc chỉ có 1 người chịu trách nhiệm**; người cung cấp đầu vào không cùng viết.
 - **Chỉ TN làm sạch, sửa dữ liệu và chạy thực nghiệm.** Ai cần số liệu thì nhắn TN, không tự chạy riêng.
+- **Không đưa dữ liệu lên repo** (tải từ Hugging Face):
+  - TN gửi riêng cho W1, W2 các file trong `data/processed/` (`don.parquet`, `tham_so.json`, `shipper_ngay.csv`, `tram.csv`, `khu_de_xuat.csv`, `phan_vung.json`) qua thư mục Drive chỉ chia sẻ cho đúng người cần hoặc tin nhắn riêng; không đăng nhóm chung, không để link công khai.
+  - Đặt file đúng đường dẫn `data/processed/` (đã nằm trong `.gitignore`). Không dùng `git add -f`, không chụp bảng dữ liệu vào PR hoặc issue.
+  - Web demo đọc dữ liệu thật chỉ chạy trên máy, không deploy lên mạng công khai.
+  - Test trong repo không được đòi file dữ liệu thật: dùng vài dòng dữ liệu tự tạo trong file test (chỉ để kiểm tra code), hoặc bỏ qua bằng `pytest.mark.skipif` khi không có `data/processed/`. Thực nghiệm luôn chạy trên dữ liệu thật.
 - **Phân biệt rõ ba loại thông tin:** lấy thẳng từ dữ liệu, ước lượng từ dữ liệu, quy tắc nhóm đặt (chỉ có hạn giao). Mọi bảng, hình, đoạn viết phải ghi rõ loại.
 - **Lý thuyết bám cấu hình thật:** LT1–LT3 chỉ viết chi tiết những phương pháp TN xác nhận có chạy (xác nhận 30/12–31/12).
 - **Hình vẽ thống nhất:** cùng công cụ (draw.io), cùng bảng màu, cùng tên gọi (Bài toán A, Bài toán B, dự báo, `p_o`, trạm, khu, AOI, đợt, điểm dừng). LT1 dựng mẫu trước 29/12.

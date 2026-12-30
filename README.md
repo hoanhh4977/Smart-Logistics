@@ -8,7 +8,7 @@
 | **Dự báo** | Ước lượng xác suất trễ `p_o` của mỗi đơn ngay khi trạm nhận đơn (LightGBM/CatBoost, K-fold theo thời gian) | Mỗi đơn |
 | **Bài toán B** | Mỗi đợt giao: gộp đơn trùng toạ độ GPS thành điểm dừng, số cụm = số shipper cần điều, phân cụm bằng GMM (ưu tiên đơn gấp, đơn nguy cơ cao), xếp thứ tự giao (TSP, OR-Tools) theo khoảng cách đường thật trên bản đồ OSM (Dijkstra/A*) | Mỗi đợt giao |
 
-Đối chứng là **cách làm thật** ghi trong dữ liệu (khu giao thật, cách chia đơn thật). Nhóm không sinh dữ liệu giả.
+Đối chứng là cách làm hiện tại ghi trong dữ liệu (khu giao, cách chia đơn).
 
 **Tài liệu** (thư mục [Thông tin đề tài/](<Thông tin đề tài/>)):
 - [Đặc tả bài toán](<Thông tin đề tài/De_tai_Smart_Logistics.md>)
@@ -39,9 +39,11 @@ pip install -r requirements.txt
 
 ## Dữ liệu
 
-Dữ liệu `vn_lastmile_tanbinh` (nội bộ nhóm, không công khai) đặt tại
+Dữ liệu `vn_lastmile_tanbinh` (tải từ Hugging Face) đặt tại
 `data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv`. Chạy lần lượt các notebook 02 → 03 → 06 → 07 để sinh `data/processed/`.
 Bản đồ đường quận Tân Bình tải từ OpenStreetMap bằng `osmnx` khi chạy lần đầu.
+
+> **Dữ liệu không có trên repo.** Thành viên cần dữ liệu (W1, W2) nhận file `data/processed/` trực tiếp từ TN, đặt đúng thư mục `data/processed/` (đã bị `.gitignore` chặn). Không `git add -f`, không chụp dữ liệu vào PR/issue, không deploy web demo đọc dữ liệu thật lên mạng công khai. Test không được phụ thuộc file thật: dùng dữ liệu tự tạo trong test hoặc `pytest.mark.skipif` khi thiếu file.
 
 ## Chạy chương trình
 
@@ -67,7 +69,7 @@ Smart-Logistics/
 ├── requirements.txt
 ├── Thông tin đề tài/        #      Tài liệu: đặc tả, phân công, deadline
 ├── data/
-│   ├── vn_lastmile_tanbinh/ #      Dữ liệu gốc (nội bộ nhóm, không đẩy lên git)
+│   ├── vn_lastmile_tanbinh/ #      Dữ liệu gốc (tải từ Hugging Face, không đẩy lên git)
 │   └── processed/           # TN   Dữ liệu sạch, nhãn trễ, tham số, kết quả (xem Từ điển dữ liệu)
 ├── src/
 │   ├── interfaces.py        # TN, W2  Giao diện 4 hàm cốt lõi (chốt 17/12)
@@ -97,6 +99,7 @@ Bốn hàm cốt lõi khai báo trong [src/interfaces.py](src/interfaces.py): `p
 
 ### Dữ liệu
 - **Chỉ TN làm sạch, sửa dữ liệu và chạy thực nghiệm.** Cần số liệu thì nhắn TN.
+- **Không đưa dữ liệu lên repo**; dữ liệu do TN gửi riêng (xem mục Dữ liệu).
 - Tập test (tháng 10) **chỉ dùng cho đánh giá cuối**. Chọn tham số trên tập validation (tháng 9).
 - Ghi rõ mỗi con số là **lấy thẳng từ dữ liệu**, **ước lượng từ dữ liệu**, hay **quy tắc nhóm đặt** (chỉ có hạn giao).
 
