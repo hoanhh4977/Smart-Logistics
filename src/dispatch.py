@@ -89,13 +89,20 @@ def _tsp_2opt(D: np.ndarray, nut: list[int]) -> list[int]:
         k = min(con, key=lambda i: D[hien, i])
         tour.append(k); con.remove(k); hien = k
     tour.append(0)
+    # [AI] Prompt: "2-opt bị lặp vô hạn khi D không đối xứng (khoảng cách đường thật có đường một chiều). Khi D không
+    #              đối xứng, cộng thêm phần chênh của đoạn bị đảo chiều vào độ lợi; D đối xứng thì giữ nguyên như cũ."
+    doi_xung = np.allclose(D, D.T)
     tot = True
     while tot:
         tot = False
         for a in range(1, len(tour) - 2):
             for b in range(a + 1, len(tour) - 1):
                 p, q, r, s = tour[a - 1], tour[a], tour[b], tour[b + 1]
-                if D[p, r] + D[q, s] < D[p, q] + D[r, s] - 1e-9:
+                chenh_doan = 0.0
+                if not doi_xung:
+                    doan = tour[a:b + 1]
+                    chenh_doan = sum(D[y, x] - D[x, y] for x, y in zip(doan[:-1], doan[1:]))
+                if D[p, r] + D[q, s] + chenh_doan < D[p, q] + D[r, s] - 1e-9:
                     tour[a:b + 1] = tour[a:b + 1][::-1]
                     tot = True
     return tour[1:-1]

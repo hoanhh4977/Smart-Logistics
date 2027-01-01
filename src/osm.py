@@ -121,14 +121,19 @@ def dijkstra_mot_nguon(G, s, cat: float = 30000.0) -> dict:
 class KhoangCachDuong:
     """Khoảng cách đường thật (km) giữa các toạ độ, dùng làm ham_kc cho ThamSoB.
 
-    Tính bằng Dijkstra nhiều nguồn của scipy (cài bằng C) trên ma trận thưa của đồ thị, lưu đệm theo cặp nút.
+    Tính bằng Dijkstra của scipy (cài bằng C) trên ma trận thưa của đồ thị. Lưu đệm theo hàng: mỗi nút nguồn giữ
+    khoảng cách tới mọi "nút đích đã gặp". Khi gặp nút mới chỉ cần 2 lần Dijkstra cho nút đó: xuôi (hàng mới) và
+    ngược trên đồ thị đảo chiều (cột mới cho mọi hàng cũ), nên mỗi đợt chỉ tốn thời gian cho các điểm mới.
     Cặp không tới được thì dùng đường chim bay × rho_du_phong."""
 
+    # [AI] Prompt: "KhoangCachDuong chạy quá chậm vì mỗi đợt có nút mới là Dijkstra lại từ mọi nút. Đổi lưu đệm sang
+    #              theo hàng/cột: nút mới chỉ cần Dijkstra xuôi (hàng mới) và Dijkstra ngược trên đồ thị đảo chiều
+    #              (thêm cột cho các hàng cũ). Giữ nguyên giao diện nut(), __call__(), cap()."
     def __init__(self, G, rho_du_phong: float = 1.4, cat_m: float = 25000.0):
         import osmnx as ox
         from scipy.sparse import csr_matrix
         self.G, self._ox, self.rho, self.cat = G, ox, rho_du_phong, cat_m
-        self._nut, self._cap = {}, {}
+        self._nut = {}
         ds = list(G.nodes)
         self._i = {u: k for k, u in enumerate(ds)}
         ke = _ke(G)
@@ -137,6 +142,9 @@ class KhoangCachDuong:
             for v, l in lst:
                 r.append(self._i[u]); c.append(self._i[v]); w.append(max(l, 1e-3))
         self._csr = csr_matrix((w, (r, c)), shape=(len(ds), len(ds)))
+        self._csr_nguoc = self._csr.T.tocsr()
+        self._cot = {}      # nút đích -> vị trí cột
+        self._hang = {}     # nút nguồn -> mảng khoảng cách (mét) tới các cột
 
     def nut(self, lat: np.ndarray, lng: np.ndarray) -> np.ndarray:
         lat, lng = np.atleast_1d(np.asarray(lat, float)), np.atleast_1d(np.asarray(lng, float))
@@ -149,43 +157,51 @@ class KhoangCachDuong:
         return np.array([self._nut[x] for x in k], dtype=object)
 
     def _dien(self, nguon: list, dich: list):
-        """Tính và lưu đệm khoảng cách (mét) từ mỗi nút nguồn tới các nút đích còn thiếu."""
+        """Bảo đảm có khoảng cách từ mọi nút nguồn tới mọi nút đích."""
         from scipy.sparse.csgraph import dijkstra as sp_dijkstra
-        can = sorted({u for u in nguon if any((u, v) not in self._cap for v in dich)}, key=str)
-        if not can:
-            return
-        D = sp_dijkstra(self._csr, directed=True, indices=[self._i[u] for u in can], limit=self.cat)
-        jd = [self._i[v] for v in dich]
-        for a, u in enumerate(can):
-            for v, j in zip(dich, jd):
-                self._cap[(u, v)] = float(D[a, j])
+        cot_moi = [v for v in dict.fromkeys(dich) if v not in self._cot]
+        if cot_moi and self._hang:
+            # Dijkstra ngược từ các cột mới: khoảng cách từ mọi nút tới nút đích mới -> nối thêm vào các hàng cũ
+            R = sp_dijkstra(self._csr_nguoc, directed=True, indices=[self._i[v] for v in cot_moi], limit=self.cat)
+            for u in self._hang:
+                self._hang[u] = np.concatenate([self._hang[u], R[:, self._i[u]].astype(np.float32)])
+        for v in cot_moi:
+            self._cot[v] = len(self._cot)
+        hang_moi = [u for u in dict.fromkeys(nguon) if u not in self._hang]
+        if hang_moi:
+            jd = np.empty(len(self._cot), dtype=int)
+            for v, k in self._cot.items():
+                jd[k] = self._i[v]
+            D = sp_dijkstra(self._csr, directed=True, indices=[self._i[u] for u in hang_moi], limit=self.cat)
+            for a, u in enumerate(hang_moi):
+                self._hang[u] = D[a, jd].astype(np.float32)
+
+    def _m(self, u, v) -> float:
+        return 0.0 if u == v else float(self._hang[u][self._cot[v]])
 
     def __call__(self, lat, lng) -> np.ndarray:
         lat, lng = np.asarray(lat, float), np.asarray(lng, float)
         nut = list(self.nut(lat, lng))
-        self._dien(nut, list(dict.fromkeys(nut)))
-        n = len(nut)
-        D = np.zeros((n, n))
-        for i in range(n):
-            for j in range(n):
-                if i != j:
-                    d = self._cap[(nut[i], nut[j])]
-                    D[i, j] = d / 1000 if np.isfinite(d) else self.rho * _hav_m(lat[i], lng[i], lat[j], lng[j]) / 1000
-        return D
+        self._dien(nut, nut)
+        cot = np.array([self._cot[v] for v in nut])
+        M = np.vstack([self._hang[u][cot] for u in nut]).astype(float)
+        M[np.equal.outer(cot, cot)] = 0.0   # cùng nút (kể cả đường chéo)
+        xa = ~np.isfinite(M)
+        if xa.any():
+            ii, jj = np.nonzero(xa)
+            M[ii, jj] = [self.rho * _hav_m(lat[i], lng[i], lat[j], lng[j]) for i, j in zip(ii, jj)]
+        return M / 1000
 
     def cap(self, lat1, lng1, lat2, lng2) -> np.ndarray:
         """Khoảng cách đường thật (km) của từng cặp điểm (mảng cùng độ dài)."""
         a, b = list(self.nut(lat1, lng1)), list(self.nut(lat2, lng2))
-        theo_nguon = {}
-        for u, v in zip(a, b):
-            theo_nguon.setdefault(u, []).append(v)
-        for u, vs in theo_nguon.items():
-            self._dien([u], list(dict.fromkeys(vs)))
-        ra = np.empty(len(a))
-        for i, (u, v) in enumerate(zip(a, b)):
-            d = 0.0 if u == v else self._cap[(u, v)]
-            ra[i] = d / 1000 if np.isfinite(d) else self.rho * _hav_m(lat1[i], lng1[i], lat2[i], lng2[i]) / 1000
-        return ra
+        self._dien(a, b)
+        ra = np.array([self._m(u, v) for u, v in zip(a, b)])
+        xa = ~np.isfinite(ra)
+        if xa.any():
+            l1, g1, l2, g2 = (np.asarray(x, float) for x in (lat1, lng1, lat2, lng2))
+            ra[xa] = [self.rho * _hav_m(l1[i], g1[i], l2[i], g2[i]) for i in np.nonzero(xa)[0]]
+        return ra / 1000
 
 
 def duong_di_lo_trinh(G, kc: KhoangCachDuong, diem: list[tuple[float, float]], hub: tuple[float, float]):
