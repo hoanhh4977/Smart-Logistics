@@ -10,6 +10,9 @@ Khoảng cách tính trên mặt phẳng địa phương (km); sai khác so vớ
 """
 from __future__ import annotations
 
+from itertools import combinations
+from math import comb
+
 import numpy as np
 import pandas as pd
 from scipy.optimize import Bounds, LinearConstraint, milp
@@ -65,8 +68,9 @@ def _gan_can_bang(xy: np.ndarray, w: np.ndarray, d: np.ndarray, tam: np.ndarray,
     return res.x.reshape(n, Z).argmax(axis=1)
 
 
-def phan_bo_shipper(ty_le: dict[int, float] | np.ndarray, K: int) -> dict[int, int]:
-    """Chia K shipper theo tỷ lệ tải, phần dư lớn nhất, mỗi khu ít nhất 1 (cần K >= số khu)."""
+def phan_bo_phan_du_lon_nhat(ty_le: dict[int, float] | np.ndarray, K: int) -> dict[int, int]:
+    """Chia K shipper theo tỷ lệ tải, phần dư lớn nhất, mỗi khu ít nhất 1 (cần K >= số khu).
+    Phương án so sánh, và dự phòng khi số cách chia quá lớn để vét cạn."""
     ty_le = dict(enumerate(ty_le)) if not isinstance(ty_le, dict) else ty_le
     khu = list(ty_le)
     if K < len(khu):
@@ -80,6 +84,49 @@ def phan_bo_shipper(ty_le: dict[int, float] | np.ndarray, K: int) -> dict[int, i
         z = min((t for t in khu if n[t] > 1), key=lambda t: q[t] - n[t])
         n[z] -= 1
     return n
+
+
+# [AI] Prompt: "Thêm vét cạn phân bổ shipper theo mục 6.3 bước 4 của đặc tả: liệt kê mọi cách chia K shipper cho Z khu
+#              (n_z ≥ 1, tổng bằng K; có C(K−1, Z−1) cách theo công thức chia kẹo Euler), chọn cách có max(tải_z / n_z)
+#              nhỏ nhất, hoà thì chọn cách gần tỷ lệ tải nhất (tổng |n_z − K·tỷ_lệ_z| nhỏ nhất). Quá 10^6 cách thì dùng
+#              phần dư lớn nhất. phan_bo_shipper mặc định gọi vét cạn, giữ nguyên chữ ký cũ."
+GIOI_HAN_VET_CAN = 10 ** 6   # mục 6.3 bước 4: trên mức này thì dùng phần dư lớn nhất
+
+
+def _cac_cach_chia(K: int, Z: int):
+    """Mọi bộ (n_1..n_Z) nguyên, n_z ≥ 1, tổng K: chọn Z−1 vách ngăn trong K−1 khe (chia kẹo Euler)."""
+    for vach in combinations(range(1, K), Z - 1):
+        moc = (0, *vach, K)
+        yield tuple(moc[i + 1] - moc[i] for i in range(Z))
+
+
+def phan_bo_vet_can(ty_le: dict[int, float] | np.ndarray, K: int) -> dict[int, int]:
+    """Vét cạn C(K−1, Z−1) cách chia K shipper cho Z khu, mỗi khu ít nhất 1. Chọn cách có tải lớn nhất trên mỗi
+    shipper nhỏ nhất: min max_z (tỷ_lệ_z / n_z); hoà thì chọn cách có tổng |n_z − K·tỷ_lệ_z| nhỏ nhất."""
+    ty_le = dict(enumerate(ty_le)) if not isinstance(ty_le, dict) else ty_le
+    khu = list(ty_le)
+    Z = len(khu)
+    if K < Z:
+        raise ValueError("K nhỏ hơn số khu")
+    if comb(K - 1, Z - 1) > GIOI_HAN_VET_CAN:
+        return phan_bo_phan_du_lon_nhat(ty_le, K)
+    r = np.array([float(ty_le[z]) for z in khu])
+    tong = r.sum()
+    q = r / tong * K if tong > 0 else np.full(Z, K / Z)
+    tot_key, tot_n = None, None
+    for n in _cac_cach_chia(K, Z):
+        na = np.array(n)
+        key = (round(float((r / na).max()), 12), float(np.abs(na - q).sum()))
+        if tot_key is None or key < tot_key:
+            tot_key, tot_n = key, n
+    return {z: int(v) for z, v in zip(khu, tot_n)}
+
+
+def phan_bo_shipper(ty_le: dict[int, float] | np.ndarray, K: int, cach: str = "vet_can") -> dict[int, int]:
+    """Phân bổ K shipper cho các khu (mục 6.3 bước 4). cach: 'vet_can' (mặc định) hoặc 'phan_du_lon_nhat'."""
+    if cach == "phan_du_lon_nhat":
+        return phan_bo_phan_du_lon_nhat(ty_le, K)
+    return phan_bo_vet_can(ty_le, K)
 
 
 def kmeans_khong_can_bang(aoi: pd.DataFrame, Z: int, seed: int = 0) -> np.ndarray:
@@ -157,7 +204,7 @@ def phan_vung(aoi: pd.DataFrame, Z: int, K: int, beta: float = 0.15) -> KetQuaPh
             "tam": tam_latlng,
             "ty_le_shipper": {z: float(ty_le[z]) for z in range(Z)},
             "chi_so": chi_so, "canh_bao": canh_bao,
-            "so_shipper_khu": n_z}      # bổ sung ngoài interfaces.py: n_z theo phần dư lớn nhất
+            "so_shipper_khu": n_z}      # bổ sung ngoài interfaces.py: n_z theo vét cạn (mục 6.3 bước 4)
 
 
 def gan_khu_gan_nhat(aoi_lat: np.ndarray, aoi_lng: np.ndarray, tam: dict[int, tuple[float, float]]) -> np.ndarray:

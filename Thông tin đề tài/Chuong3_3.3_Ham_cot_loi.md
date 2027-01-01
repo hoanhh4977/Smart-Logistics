@@ -25,7 +25,7 @@ Mọi kết quả trả về là một `dict` có khóa `trang_thai` thuộc `OK
 3. Lặp, cho đến khi phép gán không đổi:
    - **Gán cân bằng tải bằng MIP** (HiGHS qua `scipy.optimize.milp`). Cực tiểu tổng khoảng cách có trọng số từ AOI tới tâm khu, với ràng buộc mỗi AOI thuộc đúng một khu (không tách AOI) và tải mỗi khu nằm trong `[(1−β)·D/Z, (1+β)·D/Z]`. Nếu không khả thi thì nới `β` thêm 0,05 và ghi cảnh báo.
    - Cập nhật tâm khu theo trọng số.
-4. **Chia shipper:** vét cạn mọi cách chia `K` shipper cho `Z` khu, mỗi khu ít nhất một người. Số cách là `C(K−1, Z−1)` (công thức chia kẹo Euler, với K = 13, Z = 2 là 12 cách). Chọn cách có tải lớn nhất trên mỗi shipper nhỏ nhất.
+4. **Chia shipper:** vét cạn mọi cách chia `K` shipper cho `Z` khu, mỗi khu ít nhất một người. Số cách là `C(K−1, Z−1)` (công thức chia kẹo Euler, với K = 13, Z = 2 là 12 cách). Chọn cách có tải lớn nhất trên mỗi shipper nhỏ nhất; hoà thì chọn cách gần tỷ lệ tải nhất (`src/zoning.py: phan_bo_vet_can`). Khi số cách vượt 10^6 thì dùng phần dư lớn nhất (`phan_bo_phan_du_lon_nhat`), hàm này cũng là phương án so sánh.
 
 **Đầu ra:** `gan` (AOI → khu), `tam`, `ty_le_shipper`, chỉ số `do_lech_tai_CV` và độ gọn. Kết quả chạy ở notebook 06: chọn `Z` = 2, `β` = 0,15. CV tải giữa các shipper trong ngày giảm từ mức của cách làm hiện tại xuống 0,047.
 
@@ -116,7 +116,7 @@ Mọi đơn cùng một điểm dừng có cùng giờ giao, và `t_dv` chỉ t�
 
 ## 3.3.5. Bộ chạy lại và bản đồ (tóm tắt)
 
-- **`chay_lai`** (`src/replay.py`): với mỗi ngày của tập val hoặc test, chia shipper có mặt cho các khu theo tỷ lệ tải. Ở mỗi đợt, lấy đơn mới về trạm cộng đơn tồn, rồi gọi `chia_mot_dot` cho từng khu với các shipper **đã quay về trạm**. Đơn bị dời sang đợt sau, đơn tồn cuối ngày sang ngày sau. Hàm hỗ trợ giảm số shipper (KB2, KB4) và shipper nghỉ giữa ngày (KB3). `tong_hop` tính các chỉ số của mục 7.1.
+- **`chay_lai`** (`src/replay.py`): với mỗi ngày của tập val hoặc test, chia shipper có mặt cho các khu bằng cùng cách vét cạn ở bước 4 của mục 3.3.1. Ở mỗi đợt, lấy đơn mới về trạm cộng đơn tồn, rồi gọi `chia_mot_dot` cho từng khu với các shipper **đã quay về trạm**. Đơn bị dời sang đợt sau, đơn tồn cuối ngày sang ngày sau. Hàm hỗ trợ giảm số shipper (KB2, KB4) và shipper nghỉ giữa ngày (KB3). `tong_hop` tính các chỉ số của mục 7.1.
 - **Bản đồ OSM** (`src/osm.py`, notebook 11):
   - Tải mạng đường vùng phục vụ bằng `osmnx`, gắn đơn vào nút gần nhất.
   - Tự cài **Dijkstra** và **A*** (heuristic là khoảng cách chim bay) có đếm số nút phải xét. Tính ma trận khoảng cách đường thật bằng Dijkstra nhiều nguồn, có lưu đệm.

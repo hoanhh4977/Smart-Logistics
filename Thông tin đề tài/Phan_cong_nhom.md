@@ -26,7 +26,7 @@
 |---|---|---|
 | **Bài toán A** | Chia vùng phục vụ của trạm thành các khu cân bằng tải (K-means có trọng số + MIP), phân số shipper cho từng khu bằng vét cạn (đếm bằng công thức chia kẹo Euler) | Theo tháng |
 | **Dự báo** | Mô hình học máy cho xác suất trễ `p_o` của mỗi đơn khi trạm nhận đơn; đánh giá bằng K-fold theo thời gian | Mỗi đơn |
-| **Bài toán B** | Gộp đơn trùng toạ độ GPS thành điểm dừng; số cụm `k_w` = số shipper cần điều trong đợt; phân cụm điểm dừng bằng GMM, chia cho shipper (ưu tiên đơn gấp, nguy cơ cao); xếp thứ tự giao (TSP) theo khoảng cách đường thật trên bản đồ OSM (Dijkstra/A*) | Mỗi đợt giao |
+| **Bài toán B** | Gộp đơn trùng toạ độ GPS thành điểm dừng; số cụm `k_w` = số shipper điều trong đợt; phân cụm điểm dừng bằng GMM, chèn điểm dừng vào chuyến theo mức ưu tiên (đơn gấp, nguy cơ cao); xếp thứ tự giao (TSP) theo khoảng cách đường thật trên bản đồ OSM (Dijkstra/A*) | Mỗi đợt giao |
 
 **Dữ liệu:** `vn_lastmile_tanbinh` — dữ liệu thật của Giao Hàng Nhanh (trạm Tân Bình). Tham số vận hành được ước lượng từ dữ liệu. Phần duy nhất không có sẵn trong dữ liệu là **quy tắc hạn giao** (đặc tả mục 4.3).
 
@@ -66,7 +66,7 @@
 | Mức | Nội dung |
 |---|---|
 | **Bắt buộc** | **A:** K-means có trọng số + gán cân bằng tải (MIP) + phân bổ shipper bằng **vét cạn mọi cách chia, đếm bằng công thức chia kẹo Euler** `C(K−1, Z−1)` (đặc tả mục 6.3); đối chứng là khu thật (`khu_goc`) của GHN. **Dự báo:** đối chứng theo AOI, Logistic Regression, LightGBM hoặc CatBoost, hiệu chỉnh xác suất, **K-fold theo thời gian** (`TimeSeriesSplit`, không xáo trộn; đặc tả mục 6.4). **B:** gộp điểm dừng; chọn số cụm `k_w` = số shipper cần điều trong đợt (không vượt số shipper có mặt); **phân cụm điểm dừng bằng GMM** (phương pháp chính), so sánh với K-means có trọng số; gán có sức chứa; xếp thứ tự giao (TSP) bằng OR-Tools; đối chứng là cách chia đơn thật, chia xoay vòng và thuật toán tiết kiệm Clarke–Wright (đặc tả mục 6.5). **Bản đồ:** dựng mạng đường Tân Bình từ **OSM** (`osmnx`), khoảng cách bằng **Dijkstra** và **A***, so sánh hai thuật toán (đặc tả mục 6.8) |
-| **Bắt buộc (thực nghiệm)** | **Kiểm định bộ đánh giá** (tính lại cách làm thật, so với giờ giao thật); chọn `Z`, `β`, `λ` trên validation; so sánh các phương án ở mục 6.3 và 6.5 của đặc tả, gồm B có và không có `p_o`, GMM so với K-means, và mức trần; độ nhạy theo quy tắc hạn giao, `v`, `t_dv`, `Q`, ngưỡng gộp điểm dừng, khoảng cách đường thật so với chim bay; kịch bản KB1–KB6 (KB6 so sánh giữa các khu). **KB4:** đường cong tỷ lệ trễ theo số shipper, đọc ra **số shipper cần thiết** `X` so với 12 hiện nay (đặc tả mục 7.2) |
+| **Bắt buộc (thực nghiệm)** | **Kiểm định bộ đánh giá** (tính lại cách làm thật, so với giờ giao thật); chọn `H`, `λ`, `Z` trên validation (`β` giữ 0,15); so sánh các phương án ở mục 6.3 và 6.5 của đặc tả, gồm B có và không có `p_o`, GMM so với K-means, và mức trần; độ nhạy theo quy tắc hạn giao, `v`, `t_dv`, `Q`, ngưỡng gộp điểm dừng, khoảng cách đường thật so với chim bay; kịch bản KB1–KB6 (KB6 so sánh giữa các khu). **KB4:** đường cong tỷ lệ trễ theo số shipper, đọc ra **số shipper cần thiết** `X` so với 12 hiện nay (đặc tả mục 7.2) |
 | **Nếu kịp** | Lập lại vùng khi tải lệch quá `γ`; thời gian di chuyển theo giờ cao điểm trên bản đồ OSM |
 
 **Bàn giao**
@@ -129,7 +129,7 @@
   - Tổ hợp: công thức chia kẹo Euler (*stars and bars*) `C(K−1, Z−1)`; dùng để vét cạn cách chia shipper cho khu và để so sánh độ lớn không gian tìm kiếm của các bài toán (đặc tả mục 6.1).
   - **Bản đồ OSM** (OpenStreetMap, `osmnx`): mạng đường là đồ thị, nút là giao lộ, cạnh là đoạn đường. Đường đi ngắn nhất: **Dijkstra** và **A*** (heuristic chấp nhận được, vì sao A* cho cùng kết quả với Dijkstra, khi nào mỗi thuật toán nhanh hơn) (đặc tả mục 6.8).
   - Ghi chú: đường đi Euler (qua mọi cạnh) hợp với thu gom rác, quét đường; đề tài dùng "Euler" theo nghĩa công thức chia kẹo.
-- **2.3** Lựa chọn và thiết kế phương pháp cho A và B: lý do chọn, cơ chế, tham số quan trọng (`Z`, `β`, `λ`, `k_w`, ngưỡng gộp điểm dừng, giới hạn thời gian giải).
+- **2.3** Lựa chọn và thiết kế phương pháp cho A và B: lý do chọn, cơ chế, tham số quan trọng (`Z`, `β`, `H`, `λ`, `k_w`, ngưỡng gộp điểm dừng, giới hạn thời gian giải).
 - **4.3** Báo cáo kết quả định lượng: viết nhận xét từ bảng kết quả và biểu đồ TN bàn giao. TN duyệt số liệu.
 - **Hình:**
   - Minh họa phân cụm có trọng số và gán cân bằng tải trên AOI.
@@ -223,7 +223,7 @@ Người trước làm xong thì bàn giao. Người sau xác nhận "đã nhậ
 | 4 | L2 | Quy tắc hạn giao có nguồn | TN, LT1 | 17/12 |
 | 5 | TN | Dữ liệu sạch, nhãn trễ và thống kê hiện trạng | L1 | 17/12 |
 | 6 | TN | Danh sách cột dữ liệu sạch, tham số ước lượng | LT1, L2 | 21/12 |
-| 7 | TN | Thuật toán và mô hình đã chạy thật, cấu hình (`Z`, `β`, `λ`, mô hình dự báo được chọn), sai số bộ đánh giá (cấu hình sơ bộ; tham số chốt trên validation 02/01) | LT2, LT3 | 31/12 |
+| 7 | TN | Thuật toán và mô hình đã chạy thật, cấu hình (`Z`, `H`, `λ`, mô hình dự báo được chọn), sai số bộ đánh giá (cấu hình sơ bộ; tham số chốt trên validation 02/01) | LT2, LT3 | 31/12 |
 | 8 | W2 | Khung chạy lại với thuật toán giả | W1, LT3 | 30/12 |
 | 9 | TN | Hàm thật của A, B, dự báo và bộ đánh giá | W2 | 04/01 |
 | 9b | TN | Đồ thị OSM Tân Bình, ma trận khoảng cách, lộ trình từng shipper theo nút đường phố | W1, W2 | 07/01 |
