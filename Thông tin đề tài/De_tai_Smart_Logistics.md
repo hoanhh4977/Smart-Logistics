@@ -758,7 +758,19 @@ KB3 và KB4 chọn ngẫu nhiên nên chạy 5 seed, báo cáo trung bình và �
 
 ## 11. Sản phẩm đầu ra
 
-1. Tiểu luận 4 chương theo khung của thầy.
+1. Tiểu luận 4 chương theo khung của thầy, **40–80 trang, mục tiêu khoảng 70 trang** (từ bìa đến hết tài liệu tham khảo, không tính phụ lục, tính cả hình và bảng):
+
+   | Phần | Mục tiêu (trang) | Tối đa (trang) |
+   |---|---|---|
+   | Phần đầu (bìa, mục lục, danh mục) | 6 | 6 |
+   | Chương 1. Tổng quan và phân tích nghiệp vụ | 13 | 14 |
+   | Chương 2. Thiết kế giải thuật và dữ liệu | 23 | 26 |
+   | Chương 3. Lập trình và thực thi | 13,5 | 15 |
+   | Chương 4. Chạy mô phỏng và đánh giá | 13,5 | 15 |
+   | Kết luận, tài liệu tham khảo | 3,5 | 4 |
+   | **Tổng** | **72,5** | **80** |
+
+   Phụ lục gồm từ điển dữ liệu đầy đủ, bảng ca thử đầy đủ, code dài, bảng độ nhạy chi tiết, link repo và ảnh demo. Số trang từng mục con, người viết và phần cần cắt: [Phan_cong_nhom.md](Phan_cong_nhom.md), mục 4.
 2. Mã nguồn có điểm vào `main.py`, chạy lại được toàn bộ theo README.
 3. Bộ chạy lại theo từng đợt, chạy được cả phương án đề xuất, cách làm thật và đối chứng.
 4. Mô hình dự báo nguy cơ trễ, đã hiệu chỉnh xác suất.

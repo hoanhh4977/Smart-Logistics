@@ -211,7 +211,54 @@
 
 ---
 
-## 4. Chuỗi bàn giao
+## 4. Số trang tiểu luận
+
+Thầy không quy định số trang. Nhóm chốt **40–80 trang, mục tiêu khoảng 70 trang**, tính từ bìa đến hết tài liệu tham khảo, **không tính phụ lục**. Số trang tính theo định dạng của file Chương 1 hiện tại (A4, Times New Roman, giãn dòng 1,5, lề trái 3 cm, các lề khác 2 cm) và **tính cả hình, bảng**. Không giảm cỡ chữ, giãn dòng hay lề để vừa số trang.
+
+> **Gọn / Mục tiêu / Tối đa:** mức viết ngắn nhất vẫn đủ ý, mức nên nhắm tới và mức không được vượt. **Nháp 02/01:** số trang ước tính của bản nháp ngày 02/01/2027, tính theo số trang Word ghi trong file hoặc theo số chữ (Ndung Chương 1.docx, LT1 PDF, LT2-2.3.docx, LT3_2.5 bản gọn, Chuong3_3.3 và 3.4). Người ghép cập nhật cột này khi ghép.
+
+| Mục | Người viết | Gọn | Mục tiêu | Tối đa | Nháp 02/01 | Giữ gì, cắt gì |
+|---|---|---|---|---|---|---|
+| Phần đầu: bìa, lời cảm ơn, nhận xét giảng viên, phân công và mức đóng góp, mục lục, danh mục hình, bảng, từ viết tắt | W1 | 5 | 6 | 6 | | |
+| **Chương 1** | | **8** | **13** | **14** | **≈27** | Cần cắt khoảng một nửa |
+| 1.1 Bối cảnh, phạm vi, đối tượng | L1 | 1,5 | 2,5 | 2,5 | ≈4,5 | Hiện trạng Việt Nam tối đa nửa trang; còn lại là trạm Tân Bình, ranh giới quy trình, thực thể, các bên, điều kiện vận hành |
+| 1.2 Quy trình AS-IS, vấn đề và chi phí | L1 | 2,5 | 3,5 | 4 | ≈6 | Mỗi vấn đề một bằng chứng số liệu; chi phí của hiện trạng gọn trong 1 trang |
+| 1.3 Chọn giải pháp và cơ chế Smart Logistics | L2 | 1 | 2 | 2 | ≈4 | Bảng so sánh phương án và bảng trụ cột; bỏ lý thuyết chung về Smart Logistics |
+| 1.4 Sơ đồ AS-IS, TO-BE | L1 | 2 | 3 | 3,5 | ≈8 | Mỗi sơ đồ 1 trang, kèm vài dòng đọc sơ đồ; bảng mô tả từng bước chuyển ra phụ lục |
+| 1.5 Mục tiêu, chỉ số, tiêu chí chấp nhận | L2 | 1 | 2 | 2 | ≈4,5 | Một bảng chỉ số (ý nghĩa, công thức, đơn vị, chiều cải thiện); công thức chỉ đặt ở đây |
+| **Chương 2** | | **13** | **23** | **26** | **≈33** | Cần cắt khoảng 10 trang |
+| 2.1 Đặc tả bài toán | LT1 | 1,5 | 2,5 | 3 | ≈3,5 | Bảng đặc tả 7 thành phần cho A, dự báo, B; hình pipeline tính vào mục đặt hình |
+| 2.2 Thiết kế dữ liệu | LT1 | 1,5 | 2,5 | 3 | ≈3,5 | Thân bài giữ các trường chi phối logic, hạn giao, cấu trúc đầu vào và đầu ra; từ điển dữ liệu đầy đủ chuyển ra phụ lục |
+| 2.3 Lý thuyết phân cụm, tối ưu, lộ trình | LT2 | 2 | 3,5 | 3,5 | ≈6 | Chỉ phương pháp có chạy; VRP, CVRP, VRPTW, ví dụ tay Clarke–Wright và chi tiết thuật toán EM chuyển ra phụ lục |
+| 2.3 Lý thuyết dự báo, hiệu chỉnh, chỉ số | LT3 | 2 | 3 | 3,5 | ≈6,5 | Chỉ giải thích vì sao chọn chỉ số, không lặp bảng công thức của 1.5 |
+| 2.3 Thiết kế phương pháp A, B, dự báo (tham số, kiểm tra, ngoại lệ) | LT2 | 3 | 5,5 | 6 | ≈6 | |
+| 2.4 Phương án đối chứng | LT1 | 1 | 2 | 2,5 | ≈2 | |
+| 2.5 Mã giả | LT3 | 2 | 4 | 4,5 | ≈6 | Giữ luồng chính, A, B, dự báo và ca nhỏ kiểm tra logic; bảng truy vết có thể chuyển ra phụ lục |
+| **Chương 3** | | **8** | **13,5** | **15** | ≈10 (mới có 3.3, 3.4) | |
+| 3.1 Công nghệ, môi trường | W2 | 0,5 | 1 | 1 | | Một bảng thư viện và vai trò |
+| 3.2 Cấu trúc chương trình | W2 | 1 | 1,5 | 2 | | Bảng trách nhiệm, sơ đồ mô-đun `src/`, điểm vào `main.py` |
+| 3.3 Hàm cốt lõi | TN | 3 | 5,5 | 6 | ≈6 | Chỉ trích đoạn code quyết định kết quả; code dài chuyển ra phụ lục |
+| 3.4 Chuẩn bị dữ liệu | TN | 2 | 3,5 | 4 | ≈4 | |
+| 3.5 Kiểm thử, README | W2 | 1,5 | 2 | 2 | | Bảng 8–12 ca tiêu biểu; bảng ca thử đầy đủ chuyển ra phụ lục |
+| **Chương 4** | | **7** | **13,5** | **15** | | |
+| 4.1 Kịch bản đánh giá | LT1 | 1 | 2 | 2,5 | | Một bảng KB1–KB6 |
+| 4.2 Trình diễn | W1 | 1,5 | 2,5 | 3 | | Ảnh một lần xử lý từ đầu đến cuối và một ngoại lệ |
+| 4.3 Kết quả định lượng | LT2 | 3 | 6 | 6,5 | | Mục dài nhất Chương 4: mỗi kịch bản một bảng đối chứng, giải pháp, chênh lệch; bảng độ nhạy chi tiết chuyển ra phụ lục |
+| 4.4 Phân tích kết quả, giới hạn | L2 | 1,5 | 3 | 3 | | Trả lời 6 câu hỏi ở mục 4.4 của thầy; số shipper cần thiết |
+| Kết luận, hướng phát triển | L2 | 1 | 1,5 | 2 | | |
+| Tài liệu tham khảo | W1 | 1 | 2 | 2 | | |
+| **Tổng** | | **43** | **72,5** | **80** | | |
+
+**Quy tắc:**
+- **Mỗi mục không vượt cột Tối đa.** Người ghép (L1 cho Chương 1, 2, 4; W2 cho Chương 3) báo lại mục vượt, người viết tự cắt.
+- **Chương 1 và Chương 2 đang vượt mức tối đa.** Cắt theo cột "Giữ gì, cắt gì" trước hạn ghép bài 15/01.
+- **Thứ tự chuyển ra phụ lục khi dư trang:** từ điển dữ liệu đầy đủ, bảng ca thử đầy đủ, code dài, bảng độ nhạy chi tiết, bảng mô tả từng bước BPMN, lý thuyết mở rộng. Lý thuyết chung không gắn với phương pháp đang chạy thì cắt hẳn.
+- **Khi thiếu trang:** bổ sung vào 4.3 và 4.4 (thêm kết quả, phân tích), không thêm lý thuyết vào Chương 1 hay 2.3.
+- **Không viết một nội dung ở hai nơi:** công thức chỉ số đặt ở 1.5; thông tin dữ liệu đặt ở 2.2, còn 3.4 chỉ ghi cách chuẩn bị.
+
+---
+
+## 5. Chuỗi bàn giao
 
 Người trước làm xong thì bàn giao. Người sau xác nhận "đã nhận" trong ngày.
 
@@ -236,13 +283,13 @@ Người trước làm xong thì bàn giao. Người sau xác nhận "đã nhậ
 
 ---
 
-## 5. Kế hoạch theo ngày
+## 6. Kế hoạch theo ngày
 
 Xem [Deadline.md](Deadline.md): kế hoạch 4 tuần theo từng ngày, các mốc bắt buộc và hạn chót của từng người.
 
 ---
 
-## 6. Minh chứng nộp trên Courses
+## 7. Minh chứng nộp trên Courses
 
 | Hạng mục | Người chịu trách nhiệm |
 |---|---|
@@ -256,7 +303,7 @@ Xem [Deadline.md](Deadline.md): kế hoạch 4 tuần theo từng ngày, các m�
 
 ---
 
-## 7. Quy tắc làm việc nhóm
+## 8. Quy tắc làm việc nhóm
 
 - **Mỗi việc chỉ có 1 người chịu trách nhiệm**; người cung cấp đầu vào không cùng viết.
 - **Chỉ TN làm sạch, sửa dữ liệu và chạy thực nghiệm.** Ai cần số liệu thì nhắn TN, không tự chạy riêng.
