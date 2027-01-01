@@ -60,7 +60,7 @@ Phân tích tập train (`notebooks/04_phan_tich_tre.ipynb`) cho thấy ba vấn
 
 **(1) Tỷ lệ trễ cao và lệch mạnh giữa các khu.** Tỷ lệ trễ chung 20,7% (hạn 4 giờ), nhưng khu R04 (gần trạm) chỉ 12,5% còn khu R06 tới 34,7% — **chênh gần 2,8 lần**. Khách ở R06 và R02 phàn nàn nhiều hơn hẳn.
 
-**(2) Nguyên nhân chính là thứ tự giao dồn trong chuyến, không phải "nhiều đơn".** Cần phân biệt rõ: **một shipper giao nhiều đơn không có nghĩa là họ giao trễ.** Khu R04 có tới 39,7% đơn thuộc shipper "quá tải" (nhận hơn 10 đơn/đợt) nhưng chỉ trễ 11,9%, vì các đơn ở gần nhau và gần trạm. Yếu tố quyết định là **đơn đứng thứ mấy trong chuyến**:
+**(2) Nguyên nhân chính là thứ tự giao dồn trong chuyến, không phải "nhiều đơn".** Cần phân biệt rõ: **một shipper giao nhiều đơn không có nghĩa là họ giao trễ.** Khu R04 có 21,7% đơn thuộc shipper "quá tải" (nhận hơn 14 đơn/đợt, tức quá số đơn giao kịp trong 4 giờ) nhưng chỉ trễ 13,0%, ngang đơn không quá tải (13,3%), vì các đơn ở gần nhau và gần trạm. Yếu tố quyết định là **đơn đứng thứ mấy trong chuyến**:
 
    | Thứ tự giao trong chuyến (chuyến ≥ 6 đơn) | Tỷ lệ trễ |
    |---|---|
@@ -70,7 +70,7 @@ Phân tích tập train (`notebooks/04_phan_tich_tre.ipynb`) cho thấy ba vấn
    | Đơn thứ 11–15 | 33,1% |
    | Đơn thứ 15 trở đi | 75,5% |
 
-   Một shipper chỉ giao kịp khoảng **10 đơn trong 4 giờ** (mỗi điểm ~9,6 phút dừng giao + ~4,1 phút di chuyển ~1 km). Chuyến quá dài thì các đơn cuối chắc chắn vượt hạn. Đây chính là phần **bài toán B** (chia đơn + xếp lộ trình) tác động được.
+   Một shipper chỉ giao kịp khoảng **14 đơn trong 4 giờ** (mỗi điểm ~9,6 phút dừng giao + ~4,1 phút di chuyển ~1 km, trừ ~37 phút chờ trước khi xuất phát). Chuyến quá dài thì các đơn cuối chắc chắn vượt hạn. Đây chính là phần **bài toán B** (chia đơn + xếp lộ trình) tác động được.
 
    **Tải phải tính theo điểm dừng, không theo số đơn.** Nhiều đơn giao cùng một địa chỉ (cùng nhà, cùng toà nhà) thì shipper chỉ dừng **một lần**, nên tải thật của shipper là số **điểm dừng** cộng quãng đường giữa các điểm, chứ không phải số đơn. Vì vậy mọi phép đo tải (độ lệch tải, "quá tải") và thời gian giao trong đề tài đều tính theo điểm dừng (định nghĩa ở mục 4.4). *Tỷ lệ đơn trùng điểm dừng: TN tính trong `notebooks/03_tham_so.ipynb`.*
 

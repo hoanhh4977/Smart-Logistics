@@ -42,7 +42,7 @@ File slide: `SMART_LOGISTICS_NHOM04_Chuong1.pptx` (22 slide chính, 5 slide dự
 |---|---|---|---|
 | 7 | Mỗi ngày khoảng 68 đơn giao trễ, khu R06 trễ gấp 2,8 lần khu R04 | Tỷ lệ trễ chung 20,7% (hạn 4 giờ). R06 34,7%, R04 12,5%. Số đơn mỗi ngày dao động 126–620, số shipper 6–18 | Biểu đồ cột 8 khu |
 | 8 | Nguyên nhân 1: đơn càng về cuối chuyến càng dễ trễ | Đơn thứ 1–3 trễ 3,8%, thứ 11–15 trễ 33,1%, từ thứ 15 trở đi trễ 75,5% | Biểu đồ cột |
-| 9 | Nguyên nhân 2: giao nhiều đơn chưa chắc trễ, tải tính theo điểm dừng | Khu R04: 39,7% đơn thuộc shipper "quá tải" nhưng chỉ trễ 11,9% vì đơn gần nhau, gần trạm; R06: 48,6% và trễ 42,7% vì đơn xa, rải rác. Đơn trùng toạ độ GPS chỉ dừng 1 lần: tải = số điểm dừng + quãng đường | 2 thẻ R04/R06, hình 3 đơn → 1 lần dừng, công thức thời gian chuyến. Tỷ lệ đơn trùng toạ độ: notebook 07 [cần số – TN chạy] |
+| 9 | Nguyên nhân 2: giao nhiều đơn chưa chắc trễ, tải tính theo điểm dừng | Khu R04: 21,7% đơn thuộc shipper "quá tải" (hơn 14 đơn/đợt) nhưng chỉ trễ 13,0%, ngang đơn không quá tải, vì đơn gần nhau, gần trạm; R06: cũng 21,7% quá tải nhưng trễ 45,5% vì đơn xa, rải rác. Đơn trùng toạ độ GPS chỉ dừng 1 lần: tải = số điểm dừng + quãng đường | 2 thẻ R04/R06, hình 3 đơn → 1 lần dừng, công thức thời gian chuyến. Tỷ lệ đơn trùng toạ độ: 1,9% (train, notebook 07) |
 | 10 | Nguyên nhân 3: một số shipper bị dồn đơn ở khu xa, ở đó trễ tăng rõ | R06: trễ 42,7% so với 31,2%. R02: 26,3% đơn rơi vào shipper quá tải, trễ 36,9% so với 22,6% | Biểu đồ cột nhóm |
 | 11 | Nguyên nhân gốc: cách chia đơn và xếp lộ trình | Khoảng cách và khu chỉ giải thích khoảng 4% biến thiên của trễ; phần còn lại đến từ cách điều phối | Bảng: có căn cứ / cần kiểm chứng / phạm vi xử lý |
 
