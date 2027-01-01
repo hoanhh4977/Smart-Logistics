@@ -54,10 +54,10 @@ File slide: `SMART_LOGISTICS_NHOM04_Chuong1.pptx` (22 slide chính, 5 slide dự
 ## D. Chọn giải pháp (1.3)
 | # | Tiêu đề | Nội dung | Hình / bố cục |
 |---|---|---|---|
-| 13 | So sánh 3 hướng, chọn tối ưu hoá điều phối có dự báo | (a) Thuê thêm shipper: tốn tiền, không sửa thứ tự giao. (b) Chia lại khu thủ công: không theo kịp lượng đơn mỗi ngày. (c) **Phân cụm theo đơn trong ngày + tối ưu lộ trình + dự báo trễ**: dùng dữ liệu sẵn có, không tốn thêm người → chọn (c) | Bảng 3 hướng, (c) tô nổi |
-| 14 | Ý tưởng: số cụm = số shipper cần điều trong đợt | (1) Lấy đơn đã về trạm, gộp đơn trùng toạ độ GPS thành điểm dừng. (2) Tính số shipper cần k theo số điểm dừng và thời lượng đợt. (3) Chia k cụm đều tải trên bản đồ quanh trạm bằng GMM. (4) Mỗi cụm 1 shipper, xếp lộ trình ngắn nhất, ưu tiên đơn sắp hết hạn và nguy cơ trễ cao | 4 bước và hình minh hoạ k = 5 cụm quanh trạm |
+| 13 | So sánh 3 hướng, chọn tối ưu hoá điều phối có dự báo | (a) Thuê thêm shipper: tốn tiền, không sửa thứ tự giao. (b) Chia lại khu thủ công: không theo kịp lượng đơn mỗi ngày. (c) **Ghép chuyến theo đơn trong ngày + tối ưu lộ trình + dự báo trễ**: dùng dữ liệu sẵn có, không tốn thêm người → chọn (c) | Bảng 3 hướng, (c) tô nổi |
+| 14 | Ý tưởng: số chuyến = số shipper cần điều trong đợt | (1) Lấy đơn đã về trạm, gộp đơn trùng toạ độ GPS thành điểm dừng. (2) Xếp ưu tiên: đơn sắp hết hạn và nguy cơ trễ cao trước. (3) Ghép các điểm dừng thành chuyến bằng Clarke–Wright, không vượt sức chứa, thời lượng chuyến và hạn giao; còn bao nhiêu chuyến thì cần bấy nhiêu shipper. (4) Mỗi chuyến 1 shipper, xếp lộ trình ngắn nhất | 4 bước và hình minh hoạ 5 chuyến quanh trạm |
 | 15 | Mỗi bước dùng một thuật toán phù hợp | Bảng công cụ bên dưới | Bảng |
-| 16 | Kiến trúc: tối ưu hai tầng (khu theo tháng, cụm theo đợt) có dự báo trễ | Tầng A: chia khu và số shipper mỗi khu theo tháng. Tầng B: phân cụm và xếp lộ trình mỗi đợt. Dự báo `p_o` làm đầu vào cho B | Hình kiến trúc |
+| 16 | Kiến trúc: tối ưu hai tầng (khu theo tháng, chuyến theo đợt) có dự báo trễ | Tầng A: chia khu và số shipper mỗi khu theo tháng. Tầng B: ghép chuyến và xếp lộ trình mỗi đợt. Dự báo `p_o` làm đầu vào cho B | Hình kiến trúc |
 
 **Bảng công cụ (slide 15)**
 
@@ -66,14 +66,14 @@ File slide: `SMART_LOGISTICS_NHOM04_Chuong1.pptx` (22 slide chính, 5 slide dự
 | Bản đồ giả lập | **OSM** (`osmnx`) | Mạng đường thật quận Tân Bình, gốc là trạm; tính khoảng cách và mô phỏng shipper chạy trên web demo | Đặc tả mục 6.8 |
 | Đường đi giữa 2 điểm | **Dijkstra**, **A\*** | Khoảng cách theo đường thật | A* cho cùng kết quả, nhanh hơn khi tìm từng cặp điểm |
 | Số shipper mỗi khu | Vét cạn, đếm bằng công thức chia kẹo **Euler** | Chọn cách chia tốt nhất trong mọi cách | `C(K−1, Z−1)` cách, đặc tả mục 6.3 |
-| Phân cụm điểm dừng | **GMM** (phương pháp chính), so sánh K-means có trọng số | Chia k cụm đều tải | GMM cho cụm hình elip, chịu được mật độ không đều |
-| Thứ tự giao | TSP bằng OR-Tools; đối chứng Clarke–Wright | Lộ trình ngắn nhất mỗi shipper | |
+| Ghép điểm dừng thành chuyến | **Clarke–Wright** (phương pháp chính), so sánh GMM và K-means có trọng số | Ghép dần cặp tiết kiệm nhiều km nhất, giữ hạn giao | Trễ ít nhất trên validation: 6,7%, K-means 9,3%, GMM 9,6% |
+| Thứ tự giao | TSP bằng OR-Tools | Lộ trình ngắn nhất mỗi shipper | |
 | Dự báo nguy cơ trễ | LightGBM/CatBoost + **K-fold theo thời gian** | Ước lượng `p_o`, đánh giá ổn định | Không xáo trộn dữ liệu |
 
 ## E. Chuỗi giao hàng và quy trình đề xuất (1.4)
 | # | Tiêu đề | Nội dung | Hình / bố cục |
 |---|---|---|---|
-| 17 | Giải pháp nằm ở khâu trạm → shipper trong chuỗi giao hàng | Đơn hàng → trạm → **phân khu, phân cụm, xếp lộ trình** → shipper → khách | Sơ đồ chuỗi giao hàng |
+| 17 | Giải pháp nằm ở khâu trạm → shipper trong chuỗi giao hàng | Đơn hàng → trạm → **phân khu, ghép chuyến, xếp lộ trình** → shipper → khách | Sơ đồ chuỗi giao hàng |
 | 18 | Quy trình đề xuất: hệ thống đề xuất, quản lý trạm duyệt | BPMN TO-BE | BPMN |
 | 19 | AS-IS và TO-BE khác nhau ở 3 điểm | Chia đơn, đơn tồn, ngoại lệ | Bảng so sánh |
 
@@ -93,9 +93,9 @@ File slide: `SMART_LOGISTICS_NHOM04_Chuong1.pptx` (22 slide chính, 5 slide dự
 
 ## Câu thầy có thể hỏi
 - **Nhiều đơn cùng một nhà thì sao?** → Slide 9: đơn trùng toạ độ GPS (cùng shipper, cùng chuyến) gộp thành 1 điểm dừng; tải và thời gian giao tính theo điểm dừng.
-- **Sao biết cần mấy shipper?** → Slide 14 (k tính từ điểm dừng của đợt) và KB4 (đường cong tỷ lệ trễ theo số shipper).
+- **Sao biết cần mấy shipper?** → Slide 14 (số chuyến còn lại sau khi ghép) và KB4 (đường cong tỷ lệ trễ theo số shipper).
 - **Euler dùng ở đâu?** → Công thức chia kẹo, đếm số cách chia shipper cho khu. Đường đi Euler (qua mọi cạnh) hợp với thu gom rác, không hợp giao đến từng điểm, nên tìm đường dùng Dijkstra/A* và TSP.
-- **Sao chọn GMM?** → Cụm hình elip, hợp với vùng có mật độ đơn không đều; K-means dùng để so sánh.
+- **Sao không dùng GMM làm phương pháp chính?** → Nhóm đã chạy cả hai trên validation: Clarke–Wright trễ 6,7% và đi 1,48 km/đơn; GMM trễ 9,6% và 1,72 km/đơn; K-means 9,3% và 1,69 km/đơn. Số chuyến vẫn bằng số shipper cần điều. GMM và K-means giữ lại để so sánh.
 - **OSM dùng làm gì?** → Tính khoảng cách theo đường thật và mô phỏng shipper di chuyển trên web demo.
 - **Sao không xáo trộn K-fold?** → Dữ liệu theo thời gian; xáo trộn sẽ dùng tương lai để đoán quá khứ (rò rỉ).
 

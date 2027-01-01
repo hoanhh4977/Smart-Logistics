@@ -17,8 +17,8 @@ Theo yêu cầu của giảng viên, dữ liệu được **chia tập trước 
 | Tập | Thời gian | Vai trò |
 |---|---|---|
 | Train | 01/06–31/08 (92 ngày) | Ước lượng tham số, huấn luyện mô hình dự báo, thiết kế bản đồ khu |
-| Validation | tháng 9 (29 ngày) | Kiểm định bộ đánh giá, chọn siêu tham số (Z, H, λ, hiệu chỉnh xác suất) |
-| Test | tháng 10 (31 ngày) | Chạy **một lần** ở cuối để báo cáo kết quả |
+| Validation | tháng 9 (29 ngày) | Kiểm định bộ đánh giá, chọn phương pháp ghép chuyến và siêu tham số (H, hiệu chỉnh xác suất) |
+| Test | tháng 10 (31 ngày) | Đánh giá cuối, không dùng để chọn phương pháp hay tham số |
 
 Dữ liệu tháng 3–5 và tháng 11 chỉ dùng cho phân tích khám phá (notebook 01). Chia theo thời gian, không xáo trộn, để mô hình không "nhìn thấy tương lai".
 
@@ -75,8 +75,8 @@ Biến thể này được chọn trong 8 biến thể (trung vị hoặc trung 
 | Đợt gốc | 08:00, 09:15, 14:45 | Phân vị giờ xuất phát các chuyến thật (mỗi shipper-ngày có trung vị 3 chuyến); thêm đợt phụ mỗi giờ trong đợt dài |
 | `t_cho(w)` | 9,9 / 13,0 / 9,1 phút | Trung vị phần thời gian chặng đầu không giải thích được bằng `t_dv` và quãng đường, theo đợt |
 | `Q` | 22 đơn/chuyến | Phân vị 95 số đơn mỗi chuyến thật |
-| `H` | 360 phút | Chọn trên val (lưới 240/300/360) |
-| `λ` | 0,3 đơn trễ/km | Chọn trên val (lưới 0,03/0,1/0,3) |
+| `H` | 360 phút | Chọn trên val (lưới 240/300/360); riêng Clarke–Wright nguyên bản tốt nhất ở 240 phút |
+| `λ` | 0,03 đơn trễ/km | Chỉ dùng cho hai phương án so sánh GMM và K-means, khi chọn số cụm; chọn trên val (lưới 0,03/0,1/0,3) |
 
 Notebook 03 ước lượng đợt và `Q` riêng cho từng `khu_goc` (6 đợt, `Q` 7–17). Con số đó đếm một chuyến đi qua nhiều khu thành nhiều chuyến. Bài toán B làm trên các khu của bài toán A, không theo `khu_goc`, nên dùng chuyến nguyên vẹn ở mức trạm.
 

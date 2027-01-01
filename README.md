@@ -6,7 +6,7 @@
 |---|---|---|
 | **Bài toán A** | Chia vùng phục vụ của trạm thành các khu cân bằng tải (K-means có trọng số + MIP), phân số shipper cho từng khu (vét cạn, đếm bằng công thức chia kẹo Euler) | Theo tháng |
 | **Dự báo** | Ước lượng xác suất trễ `p_o` của mỗi đơn ngay khi trạm nhận đơn (LightGBM/CatBoost, K-fold theo thời gian) | Mỗi đơn |
-| **Bài toán B** | Mỗi đợt giao: gộp đơn trùng toạ độ GPS thành điểm dừng, số cụm = số shipper cần điều, phân cụm bằng GMM (ưu tiên đơn gấp, đơn nguy cơ cao), xếp thứ tự giao (TSP, OR-Tools) theo khoảng cách đường thật trên bản đồ OSM (Dijkstra/A*) | Mỗi đợt giao |
+| **Bài toán B** | Mỗi đợt giao: gộp đơn trùng toạ độ GPS thành điểm dừng, xếp ưu tiên (đơn gấp, đơn nguy cơ cao), ghép chuyến bằng thuật toán tiết kiệm Clarke–Wright (số chuyến = số shipper cần điều), xếp thứ tự giao (TSP, OR-Tools) theo khoảng cách đường thật trên bản đồ OSM (Dijkstra/A*) | Mỗi đợt giao |
 
 Đối chứng là cách làm hiện tại ghi trong dữ liệu (khu giao, cách chia đơn).
 
@@ -56,7 +56,7 @@ streamlit run app/streamlit_app.py                  # web demo (bản đồ OSM,
 pytest                                               # kiểm thử
 ```
 
-Phương án (`--phuong-an`): `thuc_te`, `xoay_vong`, `clarke_wright`, `khong_do_gap`, `kmeans` (K-means thay GMM), `khong_p_o`, `de_xuat`, `muc_tran`.
+Phương án (`--phuong-an`): `de_xuat` (Clarke–Wright có xét độ gấp), `khong_do_gap` (Clarke–Wright nguyên bản), `gmm`, `kmeans` (phân cụm trước rồi chèn), `khong_p_o`, `muc_tran`, `xoay_vong`, `thuc_te`.
 Kịch bản (`--kich-ban`): `KB1`–`KB6`, xem mục 7.2 của đặc tả.
 
 ---
@@ -76,7 +76,7 @@ Smart-Logistics/
 │   ├── interfaces.py        # TN, W2  Giao diện 4 hàm cốt lõi: phan_vung, du_bao, chia_don, tinh_gio_giao
 │   ├── zoning.py            # TN   Bài toán A: chia khu, phân số shipper cho từng khu
 │   ├── forecast.py          # TN   Dự báo nguy cơ trễ p_o: đặc trưng, LR, LightGBM, hiệu chỉnh, K-fold theo thời gian
-│   ├── dispatch.py          # TN   Bài toán B: điểm dừng, GMM, chèn theo độ gấp, TSP; các phương án đối chứng
+│   ├── dispatch.py          # TN   Bài toán B: điểm dừng, ưu tiên, Clarke–Wright, TSP; các phương án so sánh
 │   ├── replay.py            # TN   Bộ đánh giá và khung chạy lại theo đợt (đợt giao, đơn tồn, shipper nghỉ)
 │   └── osm.py               # TN   Bản đồ OSM, Dijkstra/A*, khoảng cách theo đường thật
 ├── app/

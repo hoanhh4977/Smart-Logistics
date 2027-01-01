@@ -26,7 +26,7 @@
 |---|---|---|
 | **Bài toán A** | Chia vùng phục vụ của trạm thành các khu cân bằng tải (K-means có trọng số + MIP), phân số shipper cho từng khu bằng vét cạn (đếm bằng công thức chia kẹo Euler) | Theo tháng |
 | **Dự báo** | Mô hình học máy cho xác suất trễ `p_o` của mỗi đơn khi trạm nhận đơn; đánh giá bằng K-fold theo thời gian | Mỗi đơn |
-| **Bài toán B** | Gộp đơn trùng toạ độ GPS thành điểm dừng; số cụm `k_w` = số shipper điều trong đợt; phân cụm điểm dừng bằng GMM, chèn điểm dừng vào chuyến theo mức ưu tiên (đơn gấp, nguy cơ cao); xếp thứ tự giao (TSP) theo khoảng cách đường thật trên bản đồ OSM (Dijkstra/A*) | Mỗi đợt giao |
+| **Bài toán B** | Gộp đơn trùng toạ độ GPS thành điểm dừng; xếp ưu tiên (đơn gấp, nguy cơ cao); ghép chuyến bằng thuật toán tiết kiệm Clarke–Wright, số chuyến `k_w` = số shipper điều trong đợt; xếp thứ tự giao (TSP) theo khoảng cách đường thật trên bản đồ OSM (Dijkstra/A*) | Mỗi đợt giao |
 
 **Dữ liệu:** `vn_lastmile_tanbinh` — dữ liệu thật của Giao Hàng Nhanh (trạm Tân Bình). Tham số vận hành được ước lượng từ dữ liệu. Phần duy nhất không có sẵn trong dữ liệu là **quy tắc hạn giao** (đặc tả mục 4.3).
 
@@ -40,7 +40,7 @@
 | **W1** | Nguyễn Quách Nguyên Khang | IT | Web demo bản đồ (Streamlit), **mô phỏng shipper di chuyển trên bản đồ OSM**; định dạng tiểu luận, phụ lục | 4.2 |
 | **W2** | Nguyễn Quang Trung Kiên | IT | Khung chạy lại theo đợt, xử lý ngoại lệ, ghi nhật ký, `main.py`; kiểm thử; README; ghép Chương 3 | 3.1, 3.2, 3.5 |
 | **LT1** | Huỳnh Nguyễn Mỹ Huyền | IT | Lý thuyết bài toán phân vùng và đánh giá phản thực tế; đặc tả, thiết kế dữ liệu, đối chứng, kịch bản; hình pipeline | 2.1, 2.2, 2.4, 4.1 |
-| **LT2** | Đỗ Hữu Huân | IT | Lý thuyết phân cụm (K-means, **GMM**), bài toán gán có ràng buộc, TSP và OR-Tools, **Dijkstra/A* trên bản đồ OSM**, công thức chia kẹo Euler; phương pháp xử lý; viết kết quả định lượng | 2.3, 4.3 |
+| **LT2** | Đỗ Hữu Huân | IT | Lý thuyết K-means và bài toán gán có ràng buộc, **định tuyến xe và Clarke–Wright**, GMM (phương án so sánh), TSP và OR-Tools, **Dijkstra/A* trên bản đồ OSM**, công thức chia kẹo Euler; phương pháp xử lý; viết kết quả định lượng | 2.3, 4.3 |
 | **LT3** | Đinh Hồ Thống Nhất | IT | Lý thuyết dự báo và hiệu chỉnh xác suất, **K-fold theo thời gian**; chỉ số đánh giá; mã giả; hình luồng xử lý | 2.5 |
 | **L1** | Châu Trung Hiếu | Logistics | **Hiện trạng Việt Nam và trạm Tân Bình**, nghiệp vụ trạm giao hàng (trạm, khu, AOI, shipper, điểm dừng), quy trình AS-IS và vấn đề, **chi phí của hiện trạng**, sơ đồ AS-IS và TO-BE; tổng quan tài liệu; **ghép báo cáo** | 1.1, 1.2, 1.4 |
 | **L2** | Huỳnh Phạm Thảo Ngọc | Logistics | **Chọn giải pháp**, mục tiêu, chỉ số; **căn cứ cho quy tắc hạn giao và chi phí trễ**; đối chiếu tham số ước lượng với tài liệu; phân tích kết quả (gồm số shipper cần thiết); kết luận; slide | 1.3, 1.5, 4.4, Kết luận |
@@ -65,8 +65,8 @@
 
 | Mức | Nội dung |
 |---|---|
-| **Bắt buộc** | **A:** K-means có trọng số + gán cân bằng tải (MIP) + phân bổ shipper bằng **vét cạn mọi cách chia, đếm bằng công thức chia kẹo Euler** `C(K−1, Z−1)` (đặc tả mục 6.3); đối chứng là khu thật (`khu_goc`) của GHN. **Dự báo:** đối chứng theo AOI, Logistic Regression, LightGBM hoặc CatBoost, hiệu chỉnh xác suất, **K-fold theo thời gian** (`TimeSeriesSplit`, không xáo trộn; đặc tả mục 6.4). **B:** gộp điểm dừng; chọn số cụm `k_w` = số shipper cần điều trong đợt (không vượt số shipper có mặt); **phân cụm điểm dừng bằng GMM** (phương pháp chính), so sánh với K-means có trọng số; gán có sức chứa; xếp thứ tự giao (TSP) bằng OR-Tools; đối chứng là cách chia đơn thật, chia xoay vòng và thuật toán tiết kiệm Clarke–Wright (đặc tả mục 6.5). **Bản đồ:** dựng mạng đường Tân Bình từ **OSM** (`osmnx`), khoảng cách bằng **Dijkstra** và **A***, so sánh hai thuật toán (đặc tả mục 6.8) |
-| **Bắt buộc (thực nghiệm)** | **Kiểm định bộ đánh giá** (tính lại cách làm thật, so với giờ giao thật); chọn `H`, `λ`, `Z` trên validation (`β` giữ 0,15); so sánh các phương án ở mục 6.3 và 6.5 của đặc tả, gồm B có và không có `p_o`, GMM so với K-means, và mức trần; độ nhạy theo quy tắc hạn giao, `v`, `t_dv`, `Q`, ngưỡng gộp điểm dừng, khoảng cách đường thật so với chim bay; kịch bản KB1–KB6 (KB6 so sánh giữa các khu). **KB4:** đường cong tỷ lệ trễ theo số shipper, đọc ra **số shipper cần thiết** `X` so với 12 hiện nay (đặc tả mục 7.2) |
+| **Bắt buộc** | **A:** K-means có trọng số + gán cân bằng tải (MIP) + phân bổ shipper bằng **vét cạn mọi cách chia, đếm bằng công thức chia kẹo Euler** `C(K−1, Z−1)` (đặc tả mục 6.3); đối chứng là khu thật (`khu_goc`) của GHN. **Dự báo:** đối chứng theo AOI, Logistic Regression, LightGBM hoặc CatBoost, hiệu chỉnh xác suất, **K-fold theo thời gian** (`TimeSeriesSplit`, không xáo trộn; đặc tả mục 6.4). **B:** gộp điểm dừng; xếp ưu tiên theo hạn giao và `p_o`; **ghép chuyến bằng Clarke–Wright** (phương pháp chính), số chuyến `k_w` = số shipper cần điều trong đợt (không vượt số shipper có mặt); xếp thứ tự giao (TSP) bằng OR-Tools; so sánh với phân cụm GMM và K-means có trọng số; đối chứng là cách chia đơn thật, chia xoay vòng và Clarke–Wright nguyên bản (đặc tả mục 6.5). **Bản đồ:** dựng mạng đường Tân Bình từ **OSM** (`osmnx`), khoảng cách bằng **Dijkstra** và **A***, so sánh hai thuật toán (đặc tả mục 6.8) |
+| **Bắt buộc (thực nghiệm)** | **Kiểm định bộ đánh giá** (tính lại cách làm thật, so với giờ giao thật); chọn phương pháp ghép chuyến và `H` trên validation (`β` giữ 0,15); so sánh các phương án ở mục 6.3 và 6.5 của đặc tả, gồm B có và không có `p_o`, có và không chia khu, Clarke–Wright so với GMM và K-means, và mức trần; độ nhạy theo quy tắc hạn giao, `v`, `t_dv`, `Q`, ngưỡng gộp điểm dừng, khoảng cách đường thật so với chim bay; kịch bản KB1–KB6 (KB6 so sánh giữa các khu). **KB4:** đường cong tỷ lệ trễ theo số shipper, đọc ra **số shipper cần thiết** `X` so với 12 hiện nay (đặc tả mục 7.2) |
 | **Nếu kịp** | Lập lại vùng khi tải lệch quá `γ`; thời gian di chuyển theo giờ cao điểm trên bản đồ OSM |
 
 **Bàn giao**
@@ -81,7 +81,7 @@
 ### W1: Web demo bản đồ, định dạng tiểu luận
 - Dựng giao diện Streamlit (bản đồ dùng folium hoặc pydeck) theo mục 4.2 của thầy:
   1. Bản đồ trạm với khu đề xuất và khu thật của GHN (`khu_goc` R01–R08), kèm tải và số shipper mỗi khu.
-  2. Chọn một ngày, một đợt, một khu: xem điểm dừng cần giao (tô màu theo nguy cơ trễ), `k_w` cụm GMM tương ứng `k_w` shipper, lộ trình đề xuất theo đường phố đặt cạnh lộ trình thật.
+  2. Chọn một ngày, một đợt, một khu: xem điểm dừng cần giao (tô màu theo nguy cơ trễ), `k_w` chuyến của `k_w` shipper (mỗi shipper một màu), lộ trình đề xuất theo đường phố đặt cạnh lộ trình thật.
   3. **Mô phỏng di chuyển trên bản đồ OSM** (đặc tả mục 6.8, bước 6): mỗi shipper chạy theo lộ trình đường phố từ trạm qua các điểm dừng; vị trí nội suy theo `v` và `t_dv`; điểm dừng đổi màu khi giao xong, đỏ nếu quá hạn; có nút chạy, dừng, tua nhanh.
   4. Danh sách đơn bị dời sang đợt sau, kèm lý do.
   5. Trình diễn một biến động (shipper nghỉ) và một ngoại lệ, kèm trạng thái hệ thống trả về.
@@ -101,7 +101,7 @@
 - `main.py`: điểm vào chạy toàn bộ, chọn phương án, trạm và kịch bản bằng tham số.
 - Cung cấp cho W1 một hàm duy nhất trả kết quả một ngày, một đợt, một khu.
 - Tổng hợp **bảng ca kiểm thử**: luồng thường, trường hợp biên, ngoại lệ. TN gửi ít nhất 3 ca cho phần thuật toán.
-- Viết **README**: cài đặt (gồm `osmnx`, `networkx`, `scikit-learn` cho GMM), chuẩn bị dữ liệu `vn_lastmile_tanbinh`, chạy đề xuất và đối chứng, chạy kiểm thử, mở demo.
+- Viết **README**: cài đặt (gồm `osmnx`, `networkx`, `scikit-learn` cho K-means và GMM), chuẩn bị dữ liệu `vn_lastmile_tanbinh`, chạy đề xuất và đối chứng, chạy kiểm thử, mở demo.
 - Viết **3.1, 3.2, 3.5**; **ghép Chương 3** (nhận 3.3, 3.4 từ TN).
 
 ### LT1: Lý thuyết phân vùng và đánh giá phản thực tế, hình pipeline
@@ -111,7 +111,7 @@
   - Rò rỉ dữ liệu và chia dữ liệu theo thời gian.
 - **2.1** Đặc tả bài toán A và B: bám mục 3 của [đặc tả](De_tai_Smart_Logistics.md).
 - **2.2** Thiết kế dữ liệu, từ điển dữ liệu `vn_lastmile_tanbinh` (bám [Tu_dien_du_lieu.md](Tu_dien_du_lieu.md); tên trường, ý nghĩa, kiểu, đơn vị, cách xử lý khi thiếu; trường nào lấy thẳng, trường nào ước lượng, trường nào theo quy tắc). Dùng danh sách cột do TN gửi. Nêu rõ định nghĩa **điểm dừng** (đơn trùng toạ độ GPS) và **bản đồ OSM** là dữ liệu bổ sung.
-- **2.4** Phương án đối chứng: khu thật và cách chia đơn thật của GHN, phân cụm bằng K-means có trọng số (so với GMM), chia xoay vòng, thuật toán tiết kiệm Clarke–Wright, đối chứng theo AOI cho dự báo; những điều kiện giữ giống nhau khi so sánh.
+- **2.4** Phương án đối chứng: khu thật và cách chia đơn thật của GHN, chia xoay vòng, Clarke–Wright nguyên bản (không xét độ gấp), phân cụm trước bằng GMM hoặc K-means có trọng số, đối chứng theo AOI cho dự báo; những điều kiện giữ giống nhau khi so sánh.
 - **4.1** Thiết kế kịch bản KB1–KB6: câu hỏi, dữ liệu, yếu tố thay đổi, chỉ số, điều kiện chấp nhận; KB4 trình bày theo hai cách đọc (cùng số shipper thì trễ giảm bao nhiêu; cùng mức trễ thì cần bao nhiêu shipper). TN chạy.
 - **Kiểm tra điểm mới:** tìm các nghiên cứu về phân vùng và điều phối shipper chặng cuối ở Việt Nam, xác nhận điểm mới của đề tài (kết hợp dự báo trễ vào chia đơn, đánh giá trên dữ liệu thật của một trạm; đặc tả mục 9).
 - **Hình:**
@@ -121,19 +121,19 @@
 
 ### LT2: Lý thuyết phân cụm, tối ưu và lộ trình
 - **Cơ sở lý thuyết:**
-  - K-means, k-means++ và K-means có trọng số.
-  - **GMM (Gaussian Mixture Model)**: mô hình hỗn hợp Gauss, thuật toán EM, ma trận hiệp phương sai (cụm hình elip), so sánh với K-means (cụm tròn); vì sao GMM hợp với vùng có mật độ đơn không đều; số cụm `k_w` lấy bằng số shipper cần điều trong đợt (không chọn bằng BIC).
-  - Phân cụm có ràng buộc sức chứa; bài toán gán (MIP) và ràng buộc cân bằng tải.
-  - Bài toán người du lịch (TSP); heuristic láng giềng gần nhất và 2-opt; OR-Tools; cách tiếp cận "cluster-first, route-second".
-  - Bài toán định tuyến xe (VRP) và các biến thể có sức chứa (CVRP), có khung thời gian (VRPTW); thuật toán tiết kiệm Clarke–Wright (công thức mức tiết kiệm, các bước ghép chuyến, ví dụ tay với 4–5 điểm).
+  - K-means, k-means++ và K-means có trọng số (bài toán A).
+  - Bài toán gán (MIP) và ràng buộc cân bằng tải (bài toán A).
+  - Bài toán người du lịch (TSP); heuristic láng giềng gần nhất và 2-opt; OR-Tools.
+  - **Bài toán định tuyến xe** (VRP) và các biến thể có sức chứa (CVRP), có khung thời gian (VRPTW); **thuật toán tiết kiệm Clarke–Wright** (phương pháp chính của bài toán B: công thức mức tiết kiệm, các bước ghép chuyến, ba ràng buộc `Q`, `H`, hạn giao, ví dụ tay với 4–5 điểm).
+  - Cách tiếp cận "cluster-first, route-second" và **GMM** (phương án so sánh, viết ngắn): cụm hình elip so với cụm tròn của K-means. Chi tiết thuật toán EM để ở phụ lục.
   - Tổ hợp: công thức chia kẹo Euler (*stars and bars*) `C(K−1, Z−1)`; dùng để vét cạn cách chia shipper cho khu và để so sánh độ lớn không gian tìm kiếm của các bài toán (đặc tả mục 6.1).
   - **Bản đồ OSM** (OpenStreetMap, `osmnx`): mạng đường là đồ thị, nút là giao lộ, cạnh là đoạn đường. Đường đi ngắn nhất: **Dijkstra** và **A*** (heuristic chấp nhận được, vì sao A* cho cùng kết quả với Dijkstra, khi nào mỗi thuật toán nhanh hơn) (đặc tả mục 6.8).
   - Ghi chú: đường đi Euler (qua mọi cạnh) hợp với thu gom rác, quét đường; đề tài dùng "Euler" theo nghĩa công thức chia kẹo.
-- **2.3** Lựa chọn và thiết kế phương pháp cho A và B: lý do chọn, cơ chế, tham số quan trọng (`Z`, `β`, `H`, `λ`, `k_w`, ngưỡng gộp điểm dừng, giới hạn thời gian giải).
+- **2.3** Lựa chọn và thiết kế phương pháp cho A và B: lý do chọn, cơ chế, tham số quan trọng (`Z`, `β`, `Q`, `H`, ngưỡng gộp điểm dừng, giới hạn thời gian giải).
 - **4.3** Báo cáo kết quả định lượng: viết nhận xét từ bảng kết quả và biểu đồ TN bàn giao. TN duyệt số liệu.
 - **Hình:**
   - Minh họa phân cụm có trọng số và gán cân bằng tải trên AOI.
-  - Minh họa gộp điểm dừng, phân cụm GMM (so với K-means) rồi xếp lộ trình.
+  - Minh họa gộp điểm dừng, ghép chuyến Clarke–Wright (trước và sau khi ghép) rồi xếp lộ trình.
   - Minh họa Dijkstra và A* trên một đoạn bản đồ Tân Bình (số nút phải xét).
 
 ### LT3: Lý thuyết dự báo, chỉ số, mã giả
@@ -143,7 +143,7 @@
   - **K-fold theo thời gian** (rolling-origin, `TimeSeriesSplit`): so với K-fold thường, vì sao không được xáo trộn (rò rỉ dữ liệu tương lai).
   - Chỉ số dự báo (PR-AUC, Recall, Brier) và chỉ số vận hành (tỷ lệ trễ, tổng giờ trễ, hệ số biến thiên tải tính theo điểm dừng, tổng km theo đường thật, số shipper cần thiết, mức xáo trộn, sai số bộ đánh giá).
   - Cách dùng xác suất trễ làm trọng số ưu tiên (hàm phạt `P(s_o, p_o)`); vì sao không dùng đặc trưng của shipper.
-- **2.5** Mã giả và logic xử lý: bám mục 6.7 của đặc tả (gộp điểm dừng, vòng chọn `k_w`, GMM, TSP trên khoảng cách OSM) và khớp với code của W2.
+- **2.5** Mã giả và logic xử lý: bám mục 6.7 của đặc tả (gộp điểm dừng, xếp ưu tiên, ghép chuyến Clarke–Wright, TSP trên khoảng cách OSM) và khớp với code của W2.
 - **Hình:**
   - Lưu đồ xử lý một đợt của bài toán B, gồm nhánh dời đơn và ngoại lệ.
   - Minh họa biểu đồ độ tin cậy.
@@ -201,7 +201,7 @@
 | 4.4 Phân tích kết quả, giới hạn | L2 | L1, TN |
 | Kết luận, hướng phát triển | L2 | L1 |
 | Hình pipeline, hai tầng quyết định, chia dữ liệu | LT1 | |
-| Hình phân cụm (GMM, K-means), gán, lộ trình, Dijkstra/A* | LT2 | |
+| Hình gán cân bằng tải, ghép chuyến Clarke–Wright, lộ trình, Dijkstra/A* | LT2 | |
 | Hình lưu đồ một đợt, độ tin cậy | LT3 | |
 | Sơ đồ BPMN | L1 | |
 | Ghép Chương 1, 2, 4, Kết luận | L1 | |
@@ -229,7 +229,7 @@ Thầy không quy định số trang. Nhóm chốt **40–80 trang, mục tiêu 
 | **Chương 2** | | **13** | **23** | **26** | **≈33** | Cần cắt khoảng 10 trang |
 | 2.1 Đặc tả bài toán | LT1 | 1,5 | 2,5 | 3 | ≈3,5 | Bảng đặc tả 7 thành phần cho A, dự báo, B; hình pipeline tính vào mục đặt hình |
 | 2.2 Thiết kế dữ liệu | LT1 | 1,5 | 2,5 | 3 | ≈3,5 | Thân bài giữ các trường chi phối logic, hạn giao, cấu trúc đầu vào và đầu ra; từ điển dữ liệu đầy đủ chuyển ra phụ lục |
-| 2.3 Lý thuyết phân cụm, tối ưu, lộ trình | LT2 | 2 | 3,5 | 3,5 | ≈6 | Chỉ phương pháp có chạy; VRP, CVRP, VRPTW, ví dụ tay Clarke–Wright và chi tiết thuật toán EM chuyển ra phụ lục |
+| 2.3 Lý thuyết phân cụm, tối ưu, lộ trình | LT2 | 2 | 3,5 | 3,5 | ≈6 | Chỉ phương pháp có chạy; VRP và Clarke–Wright kèm ví dụ tay giữ ở thân bài vì là phương pháp chính; GMM chỉ một đoạn ngắn, chi tiết thuật toán EM chuyển ra phụ lục |
 | 2.3 Lý thuyết dự báo, hiệu chỉnh, chỉ số | LT3 | 2 | 3 | 3,5 | ≈6,5 | Chỉ giải thích vì sao chọn chỉ số, không lặp bảng công thức của 1.5 |
 | 2.3 Thiết kế phương pháp A, B, dự báo (tham số, kiểm tra, ngoại lệ) | LT2 | 3 | 5,5 | 6 | ≈6 | |
 | 2.4 Phương án đối chứng | LT1 | 1 | 2 | 2,5 | ≈2 | |
@@ -270,7 +270,7 @@ Người trước làm xong thì bàn giao. Người sau xác nhận "đã nhậ
 | 4 | L2 | Quy tắc hạn giao có nguồn | TN, LT1 | 17/12 |
 | 5 | TN | Dữ liệu sạch, nhãn trễ và thống kê hiện trạng | L1 | 17/12 |
 | 6 | TN | Danh sách cột dữ liệu sạch, tham số ước lượng | LT1, L2 | 21/12 |
-| 7 | TN | Thuật toán và mô hình đã chạy thật, cấu hình (`Z`, `H`, `λ`, mô hình dự báo được chọn), sai số bộ đánh giá (cấu hình sơ bộ; tham số chốt trên validation 02/01) | LT2, LT3 | 31/12 |
+| 7 | TN | Thuật toán và mô hình đã chạy thật, cấu hình (`Z`, `H`, mô hình dự báo được chọn), sai số bộ đánh giá (cấu hình sơ bộ; phương pháp chính của B và tham số chốt trên validation 02/01) | LT2, LT3 | 31/12 |
 | 8 | W2 | Khung chạy lại với thuật toán giả | W1, LT3 | 30/12 |
 | 9 | TN | Hàm thật của A, B, dự báo và bộ đánh giá | W2 | 04/01 |
 | 9b | TN | Đồ thị OSM Tân Bình, ma trận khoảng cách, lộ trình từng shipper theo nút đường phố | W1, W2 | 07/01 |

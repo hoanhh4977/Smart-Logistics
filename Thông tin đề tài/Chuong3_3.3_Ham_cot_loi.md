@@ -65,7 +65,7 @@ Tỷ lệ trễ của test là 25,2%, nên đoán ngẫu nhiên cho PR-AUC kho�
 
 ## 3.3.3. `chia_don`: chia đơn trong một đợt (bài toán B)
 
-**Đầu vào:** đơn cần giao của khu (gồm đơn tồn), với toạ độ, hạn giao `h_o`, `p_o`, số lần đã bị dời; danh sách shipper đang ở trạm; tham số `Q`, `H`, `v`, `t_dv`, giờ bắt đầu đợt này `t_w` và đợt sau `t_{w+1}`, `t_cho`, `λ`.
+**Đầu vào:** đơn cần giao của khu (gồm đơn tồn), với toạ độ, hạn giao `h_o`, `p_o`, số lần đã bị dời; danh sách shipper đang ở trạm; tham số `Q`, `H`, `v`, `t_dv`, giờ bắt đầu đợt này `t_w` và đợt sau `t_{w+1}`, `t_cho`.
 
 **Các bước** (`src/dispatch.py: chia_mot_dot`):
 
@@ -76,27 +76,24 @@ Tỷ lệ trễ của test là 25,2%, nên đoán ngẫu nhiên cho PR-AUC kho�
    - còn lại theo phạt giảm dần, rồi theo số lần bị dời.
 
    Chỉ lấy phần đầu danh sách vừa `(số shipper ở trạm) × Q` đơn. Phần còn lại dời đợt và trạng thái là `THIEU_NANG_LUC`.
-2. **Số shipper `k_w`.** Thử `k` từ cận dưới `max(⌈Σ đơn / Q⌉, ⌈số điểm · t_dv / H⌉)` đến số shipper ở trạm. Giữ `k` có giá trị mục tiêu nhỏ nhất:
-   > *số đơn trễ + số đơn nhóm M bị dời + λ · tổng km*
-
-   Dừng khi tăng `k` hai lần liền mà không giảm giá trị mục tiêu.
-3. **Phân cụm và xây chuyến.**
-   - Phân cụm **GMM** (hiệp phương sai đầy đủ, khởi tạo k-means++, trọng số theo số đơn bằng cách lặp điểm). Chi phí gán điểm `i` vào cụm `j` là `−log` mật độ của thành phần `j` tại `i`.
-   - Chèn lần lượt từng điểm dừng theo thứ tự ưu tiên ở bước 1 vào **vị trí làm tăng km ít nhất** của chuyến thuộc cụm có chi phí thấp nhất ("cụm nhà").
-   - Một vị trí chỉ hợp lệ khi không vượt `Q`, không vượt `H`, và không làm đơn nào đang kịp hạn bị trễ. Điểm không thuộc nhóm M còn phải tự kịp hạn.
-   - Nếu cụm nhà không có vị trí hợp lệ thì thử các cụm khác theo chi phí tăng dần. Nếu vẫn không được thì điểm đó dời đợt.
-4. **Xếp thứ tự giao:** giải TSP cho mỗi chuyến bằng OR-Tools (`PATH_CHEAPEST_ARC` + tìm kiếm cục bộ, giới hạn 1 giây). Nếu thứ tự lúc xây chuyến cho ít đơn trễ hơn thì giữ thứ tự đó. OR-Tools lỗi hoặc hết giờ thì dùng láng giềng gần nhất + 2-opt và trả `PHUONG_AN_DU_PHONG`.
+2. **Ghép chuyến bằng thuật toán tiết kiệm Clarke–Wright** (`_clarke_wright`).
+   - Mỗi điểm dừng bắt đầu là một chuyến riêng: trạm → điểm dừng → trạm.
+   - Tính mức tiết kiệm khi ghép hai điểm `i`, `j` vào cùng chuyến, rồi sắp các cặp theo thứ tự giảm dần:
+     > `tk(i, j) = d(trạm, i) + d(trạm, j) − d(i, j)`
+   - Lần lượt ghép hai chuyến có `i`, `j` ở đầu hoặc cuối chuyến. Chuyến mới phải thoả cả ba điều kiện: không vượt `Q` đơn, không vượt `H` phút, không làm trễ điểm dừng nào vốn kịp hạn nếu đi thẳng từ trạm.
+3. **Số shipper `k_w`.** Số chuyến còn lại là số shipper cần điều. Nếu nhiều hơn số shipper ở trạm thì giữ các chuyến có tổng phạt lớn nhất, điểm dừng của các chuyến còn lại dời đợt.
+4. **Xếp thứ tự giao:** giải TSP cho mỗi chuyến bằng OR-Tools (`PATH_CHEAPEST_ARC` + tìm kiếm cục bộ, giới hạn 1 giây). Nếu thứ tự lúc ghép ở bước 2 cho ít đơn trễ hơn thì giữ thứ tự đó. OR-Tools lỗi hoặc hết giờ thì dùng láng giềng gần nhất + 2-opt và trả `PHUONG_AN_DU_PHONG`.
 5. **Kiểm tra thời lượng:** nếu `T_k > H`, bỏ dần điểm có độ gấp lớn nhất sang danh sách dời.
 6. **Tính giờ giao** bằng bộ đánh giá (mục 3.3.4).
 
-**Các phương án đối chứng** dùng chung hàm, khác tham số `phuong_an`:
+**Các phương án đối chứng và so sánh** dùng chung hàm, khác tham số `phuong_an`:
 
 | `phuong_an` | Khác với đề xuất ở đâu |
 |---|---|
-| `kmeans` | Bước 3 phân cụm bằng K-means có trọng số, chi phí gán là bình phương khoảng cách tới tâm |
-| `khong_do_gap` | Chọn đơn theo thứ tự về trạm. Gán có sức chứa thuần tuý (MIP), chỉ kiểm tra `Q`, `H` |
 | `xoay_vong` | Chia đơn theo thứ tự về trạm, lần lượt cho từng shipper, không xét vị trí và độ gấp |
-| `clarke_wright` | Bước 2–3 thay bằng thuật toán tiết kiệm Clarke–Wright: ghép hai chuyến khi không vượt `Q`, `H` và không làm đơn kịp hạn bị trễ; thừa chuyến thì giữ các chuyến có tổng phạt lớn nhất |
+| `khong_do_gap` | Clarke–Wright nguyên bản: chọn đơn theo thứ tự về trạm, khi ghép chỉ kiểm tra `Q`, `H`; thừa chuyến thì giữ các chuyến có đơn về trạm sớm nhất |
+| `gmm` | Bước 2–3 thay bằng phân cụm trước, tìm đường sau. Với mỗi số cụm `k`, phân cụm GMM rồi chèn lần lượt từng điểm dừng theo thứ tự ưu tiên vào vị trí làm tăng km ít nhất, giữ `Q`, `H` và hạn giao. Chọn `k` có *số đơn trễ + số đơn nhóm M bị dời + λ · tổng km* nhỏ nhất |
+| `kmeans` | Như `gmm`, nhưng phân cụm bằng K-means có trọng số |
 | `de_xuat`, cột p = hằng số | Không dùng dự báo: `p_o` thay bằng tỷ lệ trễ trung bình của train |
 | `de_xuat`, cột p = nhãn thật | Mức trần: `p_o` thay bằng nhãn trễ thật |
 
