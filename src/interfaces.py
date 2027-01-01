@@ -8,6 +8,9 @@
 #              src/zoning.py; du_bao đọc bảng p_o do notebook 08 lưu; chia_don gọi src/dispatch.chia_mot_dot, đổi
 #              thời gian sang phút, xử lý ngoại lệ thiếu toạ độ, thiếu p_o, quá thời gian giải; tinh_gio_giao là bộ
 #              đánh giá (t_dv tính một lần mỗi điểm dừng)."
+# [AI] Cập nhật 02/01/2027 (Claude Code, mô hình Claude Opus 5.6, người yêu cầu: TN).
+# [AI] Prompt: "Đổi phương pháp chính thành gộp điểm dừng + ưu tiên đơn gấp + Clarke–Wright." Ở file này chỉ sửa
+#              docstring của chia_don: tên các phương án, và lam chỉ còn dùng cho 'gmm', 'kmeans'.
 """Giao diện 4 hàm cốt lõi (TN và W2 chốt ngày 17/12; tên, tham số, khóa trả về không đổi).
 
 Định dạng đầu ra bám mục 5 của Thông tin đề tài/De_tai_Smart_Logistics.md.
@@ -67,11 +70,14 @@ def du_bao(don: pd.DataFrame) -> pd.Series:
 
 def chia_don(khu: int, dot: int, don: pd.DataFrame, shipper: list[str], tham_so: dict) -> KetQuaDot:
     """Bài toán B (TN). don: order_id, lat, lng, han_giao, do_gap_gio, nguy_co_tre, so_lan_bi_doi.
-    tham_so: Q, H_w, v, t_dv, tram_lat, tram_lng, bat_dau_dot_sau, phuong_an ('de_xuat', 'xoay_vong', ...).
+    tham_so: Q, H_w, v, t_dv, tram_lat, tram_lng, bat_dau_dot_sau, phuong_an.
+    phuong_an: 'de_xuat' (Clarke–Wright có xét độ gấp, mặc định), 'khong_do_gap' (Clarke–Wright nguyên bản), 'gmm',
+    'kmeans', 'xoay_vong'. Tên khác thì báo lỗi ValueError.
 
     Khóa tuỳ chọn của tham_so: bat_dau_dot (Timestamp t_w; mặc định = bat_dau_dot_sau − H_w), t_cho_phut (0),
-    lam (0,1), p_mac_dinh (p dùng khi thiếu nguy_co_tre, mặc định 0,2), gioi_han_giay (giới hạn thời gian TSP),
-    tram ('TB'). H_w tính bằng giờ. Cột tuỳ chọn của don: t_nhan, aoi_lat, aoi_lng (dùng khi thiếu toạ độ)."""
+    p_mac_dinh (p dùng khi thiếu nguy_co_tre, mặc định 0,2), gioi_han_giay (giới hạn thời gian TSP), tram ('TB'),
+    lam (0,1; chỉ 'gmm' và 'kmeans' dùng). H_w tính bằng giờ. Cột tuỳ chọn của don: t_nhan, aoi_lat, aoi_lng (dùng khi
+    thiếu toạ độ)."""
     from .dispatch import ThamSoB, chia_mot_dot
     tram = tham_so.get("tram", "TB")
     t_sau = pd.Timestamp(tham_so["bat_dau_dot_sau"])

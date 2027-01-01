@@ -4,7 +4,15 @@
 #              shipper k_w nhỏ nhất khả thi, phân cụm GMM (so sánh K-means có trọng số) rồi gán có sức chứa bằng MIP
 #              (HiGHS), xếp thứ tự giao bằng OR-Tools (dự phòng láng giềng gần nhất + 2-opt), bỏ bớt điểm dừng khi
 #              vượt thời lượng. Thêm các đối chứng: chia xoay vòng, Clarke–Wright, không xét độ gấp."
+# [AI] Cập nhật 02/01/2027 (Claude Code, mô hình Claude Opus 5.6, người yêu cầu: TN).
+# [AI] Prompt: "Đổi phương pháp chính thành gộp điểm dừng + ưu tiên đơn gấp + Clarke–Wright." Cụ thể: de_xuat chạy
+#              _clarke_wright; khong_do_gap là Clarke–Wright nguyên bản (bỏ hạn giao và mức ưu tiên); GMM và K-means
+#              chuyển thành phương án so sánh 'gmm', 'kmeans' (hàm _phan_cum_roi_chen); bỏ bước gán có sức chứa bằng MIP
+#              vì không còn phương án nào dùng; tên phương án lạ thì báo lỗi.
 """Bài toán B: chia đơn của một khu trong một đợt cho các shipper đang ở trạm (mục 3.2, 6.5 của đặc tả).
+
+Phương án đề xuất: gộp điểm dừng, chọn điểm dừng theo mức ưu tiên (hạn giao, p_o), ghép chuyến bằng thuật toán tiết kiệm
+Clarke–Wright có ràng buộc sức chứa, thời lượng và hạn giao, rồi xếp lại thứ tự giao của từng chuyến (TSP).
 
 Đơn vị: thời gian tính bằng phút kể từ 00:00 của ngày, khoảng cách bằng km.
 Khoảng cách mặc định là đường chim bay nhân `rho`; `v` ước lượng ở notebook 03 đã gộp độ vòng của đường nên `rho = 1`.
@@ -14,13 +22,14 @@ from __future__ import annotations
 
 import math
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Callable
 
 import numpy as np
 import pandas as pd
 
 M_LON = 1e6  # phạt M: dời là chắc chắn trễ
+PHUONG_AN = ("de_xuat", "khong_do_gap", "gmm", "kmeans", "xoay_vong")
 
 
 # ---------------------------------------------------------------- tham số, khoảng cách
@@ -35,13 +44,14 @@ class ThamSoB:
     rho: float = 1.0
     tsp: str = "ortools"        # 'ortools' hoặc '2opt'
     tsp_gioi_han_s: float = 1.0
+    so_le: int = 4              # số chữ số thập phân khi làm tròn toạ độ để gộp điểm dừng (4 ≈ 11 m)
+    doi_diem_tre: bool = False  # bước 5 mở rộng: dời điểm sẽ trễ nhưng chưa thuộc nhóm M
+    ham_kc: Callable | None = None   # ham_kc(lat, lng) -> ma trận km (n x n), điểm 0 là trạm
+    # Bốn tham số dưới đây chỉ dùng cho phương án so sánh 'gmm', 'kmeans':
     seed: int = 0
     chon_k: str = "tot_nhat"    # 'nho_nhat': k nhỏ nhất khả thi; 'tot_nhat': k có (số đơn trễ + lam·km) nhỏ nhất
     lam: float = 0.05           # λ: số đơn trễ quy đổi cho 1 km
-    doi_diem_tre: bool = False  # bước 5 mở rộng: dời điểm sẽ trễ nhưng chưa thuộc nhóm M
-    so_le: int = 4              # số chữ số thập phân khi làm tròn toạ độ để gộp điểm dừng (4 ≈ 11 m)
     chen: str = "nha"           # 'nha': chèn vào cụm nhà trước; 'toan_cuc': vị trí tăng km ít nhất trên mọi tuyến
-    ham_kc: Callable | None = None   # ham_kc(lat, lng) -> ma trận km (n x n), điểm 0 là trạm
 
 
 def km_chim_bay(lat1, lng1, lat2, lng2):
@@ -134,7 +144,7 @@ def _tsp_ortools(D: np.ndarray, nut: list[int], gioi_han_s: float) -> list[int] 
 
 
 def xep_thu_tu(D: np.ndarray, nut: list[int], ts: ThamSoB, nhanh: bool = False) -> tuple[list[int], bool]:
-    """Trả (thứ tự, có_dùng_dự_phòng). nhanh=True: luôn dùng 2-opt (trong vòng tìm k_w)."""
+    """Trả (thứ tự, có_dùng_dự_phòng). nhanh=True: luôn dùng 2-opt (khi bỏ bớt điểm dừng ở bước 5)."""
     if nhanh or ts.tsp == "2opt":
         return _tsp_2opt(D, nut), False
     try:
@@ -185,58 +195,7 @@ def chon_diem_dung(dd: pd.DataFrame, nang_luc: int, xet_do_gap: bool) -> tuple[p
     return dd[lay].reset_index(drop=True), dd[~lay].reset_index(drop=True)
 
 
-# ---------------------------------------------------------------- bước 3: phân cụm + gán có sức chứa
-
-def _chi_phi_cum(xy: np.ndarray, w: np.ndarray, k: int, cach: str, seed: int) -> np.ndarray:
-    """Ma trận chi phí gán (n x k). GMM: -log mật độ của thành phần; K-means: bình phương khoảng cách tới tâm."""
-    if k == 1:
-        return np.zeros((len(xy), 1))
-    if cach == "gmm":
-        from scipy.stats import multivariate_normal
-        from sklearn.mixture import GaussianMixture
-        lap = np.repeat(xy, w.astype(int), axis=0)  # trọng số theo số đơn: lặp điểm
-        g = GaussianMixture(k, covariance_type="full", init_params="k-means++", reg_covar=0.05,
-                            random_state=seed, max_iter=100).fit(lap)
-        return np.column_stack([-multivariate_normal(g.means_[j], g.covariances_[j], allow_singular=True).logpdf(xy)
-                                for j in range(k)])
-    from sklearn.cluster import KMeans
-    km_ = KMeans(k, n_init=4, random_state=seed).fit(xy, sample_weight=w)
-    return ((xy[:, None, :] - km_.cluster_centers_[None]) ** 2).sum(-1)
-
-
-def gan_co_suc_chua(C: np.ndarray, q: np.ndarray, Q: int, uu_tien: np.ndarray | None = None,
-                    gioi_han_s: float = 2.0) -> np.ndarray:
-    """min Σ C_ij x_ij; mỗi điểm đúng 1 cụm; Σ q_i x_ij <= Q. MIP (HiGHS), dự phòng tham lam theo ưu tiên."""
-    n, k = C.shape
-    if k == 1:
-        return np.zeros(n, dtype=int)
-    try:
-        from scipy.optimize import Bounds, LinearConstraint, milp
-        from scipy.sparse import coo_matrix, vstack
-        Cn = (C - C.min()) / (np.ptp(C) + 1e-9)
-        cot = np.arange(n * k)
-        A1 = coo_matrix((np.ones(n * k), (np.repeat(np.arange(n), k), cot)), shape=(n, n * k))
-        A2 = coo_matrix((np.repeat(q, k).astype(float), (np.tile(np.arange(k), n), cot)), shape=(k, n * k))
-        kq = milp(Cn.ravel(), integrality=np.ones(n * k), bounds=Bounds(0, 1),
-                  constraints=[LinearConstraint(A1, 1, 1), LinearConstraint(A2, 0, Q)],
-                  options={"time_limit": gioi_han_s, "disp": False})
-        if kq.x is not None:
-            return kq.x.reshape(n, k).argmax(1)
-    except Exception:
-        pass
-    thu_tu = np.argsort(-uu_tien) if uu_tien is not None else np.arange(n)
-    tai, gan = np.zeros(k), np.full(n, -1)
-    for i in thu_tu:
-        for j in np.argsort(C[i]):
-            if tai[j] + q[i] <= Q:
-                gan[i], tai[j] = j, tai[j] + q[i]
-                break
-        if gan[i] < 0:
-            gan[i] = int(np.argmin(tai)); tai[gan[i]] += q[i]
-    return gan
-
-
-# ---------------------------------------------------------------- lõi: một đợt, một khu
+# ---------------------------------------------------------------- kết quả một chuyến, kiểm tra thời lượng
 
 @dataclass
 class KetQuaChuyen:
@@ -245,17 +204,6 @@ class KetQuaChuyen:
     gio: np.ndarray          # giờ giao mỗi điểm (phút)
     km: float
     ve_tram: float
-
-
-def _kha_thi(chuyen: list[int], D, bat_dau, dd, ts, xet_han: bool, nhanh: bool):
-    thu_tu, _ = xep_thu_tu(D, chuyen, ts, nhanh=nhanh)
-    gio, km, ve = thoi_gian_lo_trinh(thu_tu, D, bat_dau, ts)
-    ok = (ve - bat_dau) <= ts.H
-    if ok and xet_han:
-        h = dd["h_min"].values[np.array(thu_tu) - 1]
-        kip = bat_dau + D[0, np.array(thu_tu)] * 60 / ts.v + ts.t_dv <= h  # kịp nếu đi thẳng
-        ok = bool(np.all(gio[kip] <= h[kip]))
-    return ok, thu_tu
 
 
 def _bot_diem(thu_tu: list[int], D, bat_dau, dd, ts, xet_do_gap: bool):
@@ -293,8 +241,93 @@ def _gio_tuyen(r: list[int], D: np.ndarray, bat_dau: float, ts: ThamSoB):
     return gio, km, gio[-1] + D[r[-1], 0] * 60 / ts.v
 
 
+def _dem_tre_km(r: list[int], D, bat_dau, dd, ts):
+    gio, km, _ = _gio_tuyen(r, D, bat_dau, ts)
+    idx = np.array(r) - 1
+    return int(dd["so_don"].values[idx][gio > dd["h_min"].values[idx]].sum()), km
+
+
+# ---------------------------------------------------------------- bước 2–3 (đề xuất): Clarke–Wright có xét độ gấp
+
+def _clarke_wright(dd: pd.DataFrame, D: np.ndarray, bat_dau: float, ts: ThamSoB, so_shipper: int,
+                   xet_do_gap: bool = True) -> list[list[int]]:
+    """Ghép chuyến bằng thuật toán tiết kiệm Clarke–Wright (1964) trên điểm dừng, trả tối đa so_shipper chuyến.
+
+    Bước 2: mỗi điểm dừng bắt đầu là một chuyến riêng. Xét các cặp (i, j) theo mức tiết kiệm d(0,i) + d(0,j) − d(i,j)
+    giảm dần; ghép hai chuyến có i, j ở đầu hoặc cuối nếu chuyến mới không vượt Q, không vượt H và không làm trễ điểm nào
+    vốn kịp hạn khi đi thẳng từ trạm.
+    Bước 3: số chuyến còn lại là số shipper cần điều. Nhiều hơn số shipper đang ở trạm thì giữ các chuyến có tổng phạt
+    P(s_o, p_o) lớn nhất, điểm dừng của các chuyến còn lại dời đợt.
+
+    xet_do_gap=False: Clarke–Wright nguyên bản, chỉ có ràng buộc Q, H; thừa chuyến thì giữ chuyến có đơn về trạm sớm nhất."""
+    n = len(dd)
+    q = dd["so_don"].values
+    h = dd["h_min"].values
+    kip = bat_dau + D[0, 1:] * 60 / ts.v + ts.t_dv <= h
+    tuyen = {i: [i] for i in range(1, n + 1)}
+    cua = {i: i for i in range(1, n + 1)}
+    tai = {i: q[i - 1] for i in range(1, n + 1)}
+
+    def hop_le(r):
+        gio, km, ve = thoi_gian_lo_trinh(r, D, bat_dau, ts)
+        if ve - bat_dau > ts.H:
+            return False
+        if not xet_do_gap:
+            return True
+        idx = np.array(r) - 1
+        return bool(np.all(gio[kip[idx]] <= h[idx][kip[idx]]))
+
+    ii, jj = np.triu_indices(n, 1)
+    tk = D[0, ii + 1] + D[0, jj + 1] - D[ii + 1, jj + 1]
+    for t in np.argsort(-tk):
+        i, j = int(ii[t]) + 1, int(jj[t]) + 1
+        a, b = cua[i], cua[j]
+        if a == b or tai[a] + tai[b] > ts.Q:
+            continue
+        ra, rb = tuyen[a], tuyen[b]
+        moi = None
+        for x, y in [(ra, rb), (ra, rb[::-1]), (ra[::-1], rb), (ra[::-1], rb[::-1])]:
+            if x[-1] == i and y[0] == j or x[-1] == j and y[0] == i:
+                moi = x + y
+                break
+        if moi is None or not hop_le(moi):
+            continue
+        tuyen[a] = moi; tai[a] += tai[b]
+        for k in rb:
+            cua[k] = a
+        del tuyen[b], tai[b]
+    ds = list(tuyen.values())
+    if len(ds) > so_shipper:
+        if xet_do_gap:
+            phat = dd["phat"].values
+            ds = sorted(ds, key=lambda r: -phat[np.array(r) - 1].sum())[:so_shipper]
+        else:
+            nhan = dd["t_nhan_min"].values
+            ds = sorted(ds, key=lambda r: nhan[np.array(r) - 1].min())[:so_shipper]
+    return ds
+
+
+# ---------------------------------------------------------------- phương án so sánh: phân cụm (GMM, K-means) rồi chèn
+
+def _chi_phi_cum(xy: np.ndarray, w: np.ndarray, k: int, cach: str, seed: int) -> np.ndarray:
+    """Ma trận chi phí gán (n x k). GMM: -log mật độ của thành phần; K-means: bình phương khoảng cách tới tâm."""
+    if k == 1:
+        return np.zeros((len(xy), 1))
+    if cach == "gmm":
+        from scipy.stats import multivariate_normal
+        from sklearn.mixture import GaussianMixture
+        lap = np.repeat(xy, w.astype(int), axis=0)  # trọng số theo số đơn: lặp điểm
+        g = GaussianMixture(k, covariance_type="full", init_params="k-means++", reg_covar=0.05,
+                            random_state=seed, max_iter=100).fit(lap)
+        return np.column_stack([-multivariate_normal(g.means_[j], g.covariances_[j], allow_singular=True).logpdf(xy)
+                                for j in range(k)])
+    from sklearn.cluster import KMeans
+    km_ = KMeans(k, n_init=4, random_state=seed).fit(xy, sample_weight=w)
+    return ((xy[:, None, :] - km_.cluster_centers_[None]) ** 2).sum(-1)
+
+
 def _chen_theo_do_gap(C: np.ndarray, k: int, dd: pd.DataFrame, D: np.ndarray, bat_dau: float, ts: ThamSoB):
-    """Bước 3 (đề xuất): xây k chuyến bằng cách chèn lần lượt từng điểm dừng theo thứ tự ưu tiên (dd đã sắp) vào vị
+    """Phương án 'gmm', 'kmeans': xây k chuyến bằng cách chèn lần lượt từng điểm dừng theo thứ tự ưu tiên (dd đã sắp) vào vị
     trí tăng km ít nhất, ưu tiên cụm có chi phí C thấp nhất (cụm "nhà"). Một vị trí hợp lệ khi không vượt Q, H và không
     làm điểm nào đang kịp hạn bị trễ; điểm không thuộc nhóm M còn phải tự kịp hạn. Không chèn được thì dời.
     Trả (danh sách tuyến theo thứ tự chèn, danh sách điểm bị dời)."""
@@ -340,20 +373,48 @@ def _chen_theo_do_gap(C: np.ndarray, k: int, dd: pd.DataFrame, D: np.ndarray, ba
     return [r for r in tuyen if r], bo
 
 
-def _dem_tre_km(r: list[int], D, bat_dau, dd, ts):
-    gio, km, _ = _gio_tuyen(r, D, bat_dau, ts)
-    idx = np.array(r) - 1
-    return int(dd["so_don"].values[idx][gio > dd["h_min"].values[idx]].sum()), km
+def _phan_cum_roi_chen(dd: pd.DataFrame, D: np.ndarray, bat_dau: float, ts: ThamSoB, so_shipper: int,
+                       cach: str) -> list[list[int]]:
+    """Phân cụm trước, tìm đường sau (cach: 'gmm' hoặc 'kmeans'), dùng cùng bước 0–1 và 4–6 với đề xuất.
 
+    Với mỗi k từ cận dưới max(⌈Σ đơn / Q⌉, ⌈số điểm · t_dv / H⌉) đến số shipper ở trạm: phân k cụm rồi chèn từng điểm dừng
+    theo độ gấp. Giữ k có (số đơn trễ + số đơn nhóm M bị dời + λ·km) nhỏ nhất; tăng k hai lần liền không giảm thì dừng."""
+    q, n = dd["so_don"].values, len(dd)
+    xy = _phang(dd["lat"].values, dd["lng"].values, ts.hub)
+    M = dd["co_M"].values.astype(bool)
+    k_max = min(so_shipper, n)
+    can_duoi = max(1, math.ceil(q.sum() / ts.Q), math.ceil(n * ts.t_dv / ts.H))
+    cum, tot, xau = [], None, 0
+    for k in range(min(can_duoi, k_max), k_max + 1):
+        C = _chi_phi_cum(xy, q.astype(float), k, cach, ts.seed)
+        ung, bo = _chen_theo_do_gap(C, k, dd, D, bat_dau, ts)
+        if ts.chon_k == "nho_nhat" and not bo:
+            return ung
+        bo = np.array(bo, int) - 1
+        tre_km = [_dem_tre_km(r, D, bat_dau, dd, ts) for r in ung]
+        gia = sum(t for t, _ in tre_km) + q[bo][M[bo]].sum() + ts.lam * sum(x for _, x in tre_km)
+        if tot is None or gia < tot - 1e-9:
+            cum, tot, xau = ung, gia, 0
+        else:
+            xau += 1
+            if xau >= 2:
+                break
+    return cum
+
+
+# ---------------------------------------------------------------- một đợt, một khu
 
 def chia_mot_dot(don: pd.DataFrame, shipper: list[str], t_w: float, t_sau: float, bat_dau: float, ts: ThamSoB,
                  phuong_an: str = "de_xuat", cot_p: str = "p_o") -> dict:
     """Chia đơn của một khu trong đợt bắt đầu lúc t_w (phút) cho các shipper đang ở trạm.
 
     don: order_id, lat, lng, t_nhan (phút), h (hạn giao, phút), so_lan_bi_doi, và cột p (cot_p).
-    phuong_an: 'de_xuat' (GMM), 'kmeans', 'khong_do_gap', 'xoay_vong', 'clarke_wright'.
+    phuong_an: 'de_xuat' (Clarke–Wright có xét độ gấp), 'khong_do_gap' (Clarke–Wright nguyên bản), 'gmm', 'kmeans'
+    (phân cụm rồi chèn theo độ gấp), 'xoay_vong'.
     Trả dict: chuyen (list KetQuaChuyen), dd (bảng điểm dừng đã chọn), doi (order_id dời đợt), trang_thai, k_w, giay.
     """
+    if phuong_an not in PHUONG_AN:
+        raise ValueError(f"phuong_an không hợp lệ: {phuong_an!r}; chọn một trong {PHUONG_AN}")
     t0 = time.perf_counter()
     trang_thai = "OK"
     xet_do_gap = phuong_an not in ("khong_do_gap", "xoay_vong")
@@ -382,44 +443,19 @@ def chia_mot_dot(don: pd.DataFrame, shipper: list[str], t_w: float, t_sau: float
             nhom[j].append(i); tai[j] += q[i - 1]
             j = (j + 1) % len(shipper)
         cum = [c for c in nhom if c]
-    elif phuong_an == "clarke_wright":
-        cum = _clarke_wright(dd, D, bat_dau, ts, len(shipper))
+    elif phuong_an in ("gmm", "kmeans"):
+        cum = _phan_cum_roi_chen(dd, D, bat_dau, ts, len(shipper), phuong_an)
     else:
-        cach = "kmeans" if phuong_an == "kmeans" else "gmm"
-        xy = _phang(dd["lat"].values, dd["lng"].values, ts.hub)
-        uu = dd["phat"].values if xet_do_gap else -dd["t_nhan_min"].values
-        can_duoi = max(1, math.ceil(q.sum() / ts.Q), math.ceil(n * ts.t_dv / ts.H))
-        cum, tot, bo_chen, xau = None, None, [], 0
-        k_max = min(len(shipper), n)
-        for k in range(min(can_duoi, k_max), k_max + 1):
-            C = _chi_phi_cum(xy, q.astype(float), k, cach, ts.seed)
-            if not xet_do_gap:   # không xét độ gấp: gán có sức chứa thuần tuý, chỉ kiểm tra H
-                gan = gan_co_suc_chua(C, q, ts.Q, uu)
-                cum = [c for c in (list(np.where(gan == j)[0] + 1) for j in range(k)) if c]
-                if all(_kha_thi(c, D, bat_dau, dd, ts, False, nhanh=True)[0] for c in cum):
-                    break
-                continue
-            ung, bo = _chen_theo_do_gap(C, k, dd, D, bat_dau, ts)
-            tre_km = [_dem_tre_km(r, D, bat_dau, dd, ts) for r in ung]
-            M = dd["co_M"].values.astype(bool)
-            gia = (sum(t for t, _ in tre_km) + q[np.array(bo, int) - 1][M[np.array(bo, int) - 1]].sum()
-                   + ts.lam * sum(x for _, x in tre_km))
-            if ts.chon_k == "nho_nhat" and not bo:
-                cum, bo_chen = ung, bo
-                break
-            if tot is None or gia < tot - 1e-9:
-                cum, tot, bo_chen, xau = ung, gia, bo, 0
-            else:
-                xau += 1
-                if xau >= 2:   # tăng k hai lần liền không giảm giá trị mục tiêu: dừng
-                    break
+        cum = _clarke_wright(dd, D, bat_dau, ts, len(shipper), xet_do_gap)
 
     chuyen, bo_all, du_phong = [], [], False
     for s, c in zip(shipper, cum):
         thu_tu, dp = xep_thu_tu(D, c, ts)
         du_phong |= dp
         # Bước 4: giữ thứ tự TSP, trừ khi thứ tự lúc xây tuyến cho ít đơn trễ hơn (cùng quy tắc cho mọi phương án)
-        if len(c) > 2 and _dem_tre_km(c, D, bat_dau, dd, ts) < _dem_tre_km(thu_tu, D, bat_dau, dd, ts):
+        # [AI] Prompt: "Chuyến 2 điểm dừng cũng phải theo quy tắc này (trước đây chỉ xét từ 3 điểm, nên chuyến 2 điểm
+        #              luôn đi điểm gần trước, kể cả khi điểm kia gấp hơn)."
+        if len(c) > 1 and _dem_tre_km(c, D, bat_dau, dd, ts) < _dem_tre_km(thu_tu, D, bat_dau, dd, ts):
             thu_tu = list(c)
         thu_tu, bo = _bot_diem(thu_tu, D, bat_dau, dd, ts, xet_do_gap)
         bo_all += bo
@@ -432,46 +468,3 @@ def chia_mot_dot(don: pd.DataFrame, shipper: list[str], t_w: float, t_sau: float
     doi = [o for l in du["don"] for o in l] + [o for i in nut if i not in da_giao for o in dd["don"].values[i - 1]]
     return dict(chuyen=chuyen, dd=dd, doi=doi, trang_thai=trang_thai, k_w=len(chuyen),
                 giay=time.perf_counter() - t0)
-
-
-def _clarke_wright(dd: pd.DataFrame, D: np.ndarray, bat_dau: float, ts: ThamSoB, so_shipper: int) -> list[list[int]]:
-    """Đối chứng 4: thuật toán tiết kiệm Clarke–Wright (1964) với ràng buộc Q, H và không làm đơn kịp hạn bị trễ."""
-    n = len(dd)
-    q = dd["so_don"].values
-    h = dd["h_min"].values
-    kip = bat_dau + D[0, 1:] * 60 / ts.v + ts.t_dv <= h
-    tuyen = {i: [i] for i in range(1, n + 1)}
-    cua = {i: i for i in range(1, n + 1)}
-    tai = {i: q[i - 1] for i in range(1, n + 1)}
-
-    def hop_le(r):
-        gio, km, ve = thoi_gian_lo_trinh(r, D, bat_dau, ts)
-        if ve - bat_dau > ts.H:
-            return False
-        idx = np.array(r) - 1
-        return bool(np.all(gio[kip[idx]] <= h[idx][kip[idx]]))
-
-    ii, jj = np.triu_indices(n, 1)
-    tk = D[0, ii + 1] + D[0, jj + 1] - D[ii + 1, jj + 1]
-    for t in np.argsort(-tk):
-        i, j = int(ii[t]) + 1, int(jj[t]) + 1
-        a, b = cua[i], cua[j]
-        if a == b or tai[a] + tai[b] > ts.Q:
-            continue
-        ra, rb = tuyen[a], tuyen[b]
-        moi = None
-        for x, y in [(ra, rb), (ra, rb[::-1]), (ra[::-1], rb), (ra[::-1], rb[::-1])]:
-            if x[-1] == i and y[0] == j or x[-1] == j and y[0] == i:
-                moi = x + y
-                break
-        if moi is None or not hop_le(moi):
-            continue
-        tuyen[a] = moi; tai[a] += tai[b]
-        for k in rb:
-            cua[k] = a
-        del tuyen[b], tai[b]
-    ds = list(tuyen.values())
-    if len(ds) > so_shipper:
-        phat = dd["phat"].values
-        ds = sorted(ds, key=lambda r: -phat[np.array(r) - 1].sum())[:so_shipper]
-    return ds
