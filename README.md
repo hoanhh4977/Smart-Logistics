@@ -40,8 +40,8 @@ pip install -r requirements.txt
 ## Dữ liệu
 
 Dữ liệu `vn_lastmile_tanbinh` (tải từ Hugging Face) đặt tại
-`data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv`. Chạy lần lượt các notebook 02 → 03 → 06 → 07 để sinh `data/processed/`.
-Bản đồ đường quận Tân Bình tải từ OpenStreetMap bằng `osmnx` khi chạy lần đầu.
+`data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv`. Chạy lần lượt các notebook 02 → 03 → 06 → 07 → 08 → 09 để sinh `data/processed/`.
+Bản đồ đường quận Tân Bình tải từ OpenStreetMap bằng `osmnx` (`src/osm.py: tai_do_thi`), lưu tại `data/raw/osm/`.
 
 > **Dữ liệu không có trên repo.** Thành viên cần dữ liệu (W1, W2) nhận file `data/processed/` trực tiếp từ TN, đặt đúng thư mục `data/processed/` (đã bị `.gitignore` chặn). Không `git add -f`, không chụp dữ liệu vào PR/issue, không deploy web demo đọc dữ liệu thật lên mạng công khai. Test không được phụ thuộc file thật: dùng dữ liệu tự tạo trong test hoặc `pytest.mark.skipif` khi thiếu file.
 
@@ -56,7 +56,7 @@ streamlit run app/streamlit_app.py                  # web demo (bản đồ OSM,
 pytest                                               # kiểm thử
 ```
 
-Phương án (`--phuong-an`): `thuc_te`, `xoay_vong`, `tiet_kiem` (Clarke–Wright), `khong_do_gap`, `kmeans` (K-means thay GMM), `khong_p_o`, `de_xuat`, `muc_tran`.
+Phương án (`--phuong-an`): `thuc_te`, `xoay_vong`, `clarke_wright`, `khong_do_gap`, `kmeans` (K-means thay GMM), `khong_p_o`, `de_xuat`, `muc_tran`.
 Kịch bản (`--kich-ban`): `KB1`–`KB6`, xem mục 7.2 của đặc tả.
 
 ---
@@ -70,25 +70,24 @@ Smart-Logistics/
 ├── Thông tin đề tài/        #      Tài liệu: đặc tả, phân công, deadline
 ├── data/
 │   ├── vn_lastmile_tanbinh/ #      Dữ liệu gốc (tải từ Hugging Face, không đẩy lên git)
+│   ├── raw/osm/             # TN   Đồ thị đường OSM quận Tân Bình (.graphml, không đẩy lên git)
 │   └── processed/           # TN   Dữ liệu sạch, nhãn trễ, tham số, kết quả (xem Từ điển dữ liệu)
 ├── src/
-│   ├── interfaces.py        # TN, W2  Giao diện 4 hàm cốt lõi (chốt 17/12)
-│   ├── data.py              # TN   Đọc, làm sạch, gắn nhãn trễ, ước lượng tham số
-│   ├── zoning.py            # TN   Bài toán A: phan_vung
-│   ├── forecast.py          # TN   Dự báo: du_bao
-│   ├── dispatch.py          # TN   Bài toán B: chia_don (điểm dừng, GMM, TSP)
-│   ├── road_map.py          # TN   Bản đồ OSM, Dijkstra/A*, ma trận khoảng cách
-│   ├── evaluator.py         # TN   Bộ đánh giá: tinh_gio_giao
-│   └── replay.py            # W2   Khung chạy lại theo đợt, ngoại lệ, nhật ký
+│   ├── interfaces.py        # TN, W2  Giao diện 4 hàm cốt lõi: phan_vung, du_bao, chia_don, tinh_gio_giao
+│   ├── zoning.py            # TN   Bài toán A: chia khu, phân số shipper cho từng khu
+│   ├── forecast.py          # TN   Dự báo nguy cơ trễ p_o: đặc trưng, LR, LightGBM, hiệu chỉnh, K-fold theo thời gian
+│   ├── dispatch.py          # TN   Bài toán B: điểm dừng, GMM, chèn theo độ gấp, TSP; các phương án đối chứng
+│   ├── replay.py            # TN   Bộ đánh giá và khung chạy lại theo đợt (đợt giao, đơn tồn, shipper nghỉ)
+│   └── osm.py               # TN   Bản đồ OSM, Dijkstra/A*, khoảng cách theo đường thật
 ├── app/
 │   └── streamlit_app.py     # W1   Web demo bản đồ, mô phỏng shipper trên OSM
 ├── tests/                   # W2   Ca kiểm thử (TN gửi ca cho phần thuật toán)
 ├── notebooks/               # TN   01 EDA, 02 làm sạch, 03 tham số, 04 phân tích trễ, 05 độ nhạy hạn giao,
-│                            #      06 bài toán A, 07 điểm dừng
-└── outputs/                 #      Kết quả, biểu đồ, nhật ký (không đẩy lên git)
+│                            #      06 bài toán A, 07 điểm dừng, 08 dự báo, 09 bài toán B, 10 kịch bản,
+│                            #      11 bản đồ OSM
+├── figures/                 # TN   Hình dùng cho báo cáo và slide
+└── outputs/                 #      Nhật ký chạy (không đẩy lên git)
 ```
-
-Các file `data.py`, `zoning.py`, `forecast.py`, `dispatch.py`, `evaluator.py` sẽ được tạo khi bắt đầu viết.
 
 ---
 
