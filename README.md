@@ -15,7 +15,6 @@
 - [Phân công nhóm](<Thông tin đề tài/Phan_cong_nhom.md>)
 - [Từ điển dữ liệu](<Thông tin đề tài/Tu_dien_du_lieu.md>)
 - [Deadline từng ngày](<Thông tin đề tài/Deadline.md>) · [File theo dõi Excel](<Thông tin đề tài/Theo_doi_deadline.xlsx>)
-- [Sườn slide Chương 1](<Thông tin đề tài/Suon_slide_Chuong1.md>)
 - [Yêu cầu của thầy](<Thông tin đề tài/Yeu_cau_cua_thay.md>)
 
 ---
@@ -70,7 +69,7 @@ pytest                  # tất cả các ca, kết quả đúng là "54 passed,
 pytest -k B05 -rP       # một ca theo mã, in kết quả thực tế
 ```
 
-`xfailed` là 3 giới hạn đã biết, không phải lỗi mới. Danh sách ca, kết quả và ảnh hưởng của từng giới hạn: [mục 3.5, phần thuật toán](<Thông tin đề tài/Chuong3_3.5_Ca_kiem_thu_thuat_toan.md>).
+`xfailed` là 3 giới hạn đã biết, không phải lỗi mới. Danh sách ca, kết quả và ảnh hưởng của từng giới hạn nằm ở mục 3.5 của báo cáo.
 
 ---
 

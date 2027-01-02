@@ -17,7 +17,7 @@
 - Sơ đồ tổng quan: [đặc tả](De_tai_Smart_Logistics.md), mục 2.4 (hình pipeline cho báo cáo do LT1 vẽ)
 - Lịch và hạn chót: [Deadline.md](Deadline.md)
 - Từ điển dữ liệu: [Tu_dien_du_lieu.md](Tu_dien_du_lieu.md)
-- Sườn slide Chương 1 và góp ý của thầy: [Suon_slide_Chuong1.md](Suon_slide_Chuong1.md)
+- Sườn slide Chương 1 và góp ý của thầy: `Suon_slide_Chuong1.md` (TN giữ, không để trên GitHub)
 - Dữ liệu: `vn_lastmile_tanbinh` (Giao Hàng Nhanh, quận Tân Bình, 03–11/2026), file `data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv`; dữ liệu sạch ở `data/processed/`
 
 **Ba thành phần của đề tài** (chi tiết ở đặc tả):
@@ -100,7 +100,7 @@
 - Đến 04/01 dùng thuật toán giả (chia ngẫu nhiên) để khung chạy được trước; từ 05/01 dùng hàm thật của TN.
 - `main.py`: điểm vào chạy toàn bộ, chọn phương án, trạm và kịch bản bằng tham số.
 - Cung cấp cho W1 một hàm duy nhất trả kết quả một ngày, một đợt, một khu.
-- Tổng hợp **bảng ca kiểm thử**: luồng thường, trường hợp biên, ngoại lệ. Ca cho phần thuật toán đã có trong `tests/`, bảng kết quả ở [Chuong3_3.5_Ca_kiem_thu_thuat_toan.md](Chuong3_3.5_Ca_kiem_thu_thuat_toan.md) (TN); W2 thêm ca cho `main.py`, ghi nhật ký và web demo.
+- Tổng hợp **bảng ca kiểm thử**: luồng thường, trường hợp biên, ngoại lệ. Ca cho phần thuật toán đã có trong `tests/`, bảng kết quả ở `Chuong3_3.5_Ca_kiem_thu_thuat_toan.md` (nhận từ TN); W2 thêm ca cho `main.py`, ghi nhật ký và web demo.
 - Viết **README**: cài đặt (gồm `osmnx`, `networkx`, `scikit-learn` cho K-means và GMM), chuẩn bị dữ liệu `vn_lastmile_tanbinh`, chạy đề xuất và đối chứng, chạy kiểm thử, mở demo.
 - Viết **3.1, 3.2, 3.5**; **ghép Chương 3** (nhận 3.3, 3.4 từ TN).
 
