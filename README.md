@@ -22,42 +22,109 @@
 
 ## Cài đặt
 
-Yêu cầu Python 3.10 trở lên.
+Chạy từ thư mục chứa `main.py` của bản đã tích hợp W2. Dùng Python 3.11 trở lên cho các ví dụ dưới đây. Nếu đã kích hoạt môi trường của dự án, chuyển thẳng đến bước cài thư viện.
 
-```bash
-git clone https://github.com/hoanhh4977/Smart-Logistics.git
-cd Smart-Logistics
+**Windows PowerShell**
 
+```powershell
 python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# macOS, Linux
-source .venv/bin/activate
-
-pip install -r requirements.txt
+.\.venv\Scripts\Activate.ps1
 ```
 
-## Dữ liệu
+**macOS và Linux**
 
-Dữ liệu `vn_lastmile_tanbinh` (tải từ Hugging Face) đặt tại
-`data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv`. Chạy lần lượt các notebook 02 → 03 → 06 → 07 → 08 → 09 để sinh `data/processed/`.
-Bản đồ đường quận Tân Bình tải từ OpenStreetMap bằng `osmnx` (`src/osm.py: tai_do_thi`), lưu tại `data/raw/osm/`.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-> **Dữ liệu không có trên repo.** Thành viên cần dữ liệu (W1, W2) nhận file `data/processed/` trực tiếp từ TN, đặt đúng thư mục `data/processed/` (đã bị `.gitignore` chặn). Không `git add -f`, không chụp dữ liệu vào PR/issue, không deploy web demo đọc dữ liệu thật lên mạng công khai. Test không được phụ thuộc file thật: dùng dữ liệu tự tạo trong test hoặc `pytest.mark.skipif` khi thiếu file.
+**Cài thư viện và kiểm tra điểm vào**
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip install osmnx networkx
+python -X utf8 main.py --help
+```
+
+`requirements.txt` có `scikit-learn` cho GMM và K-means. Cài thêm `osmnx` và `networkx` để đọc đồ thị đường và kiểm thử OSM. Có thể chạy kiểm thử với dữ liệu tự tạo trước khi nhận dữ liệu riêng.
+
+## Chuẩn bị dữ liệu Tân Bình
+
+TN chuẩn bị bộ `vn_lastmile_tanbinh` từ `data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv` theo các notebook 02 → 03 → 06 → 07 → 08 → 09. W1 và W2 nhận các tệp đã xử lý qua kênh riêng. Đặt trực tiếp sáu tệp sau trong `data/processed/` hoặc truyền thư mục chứa chúng qua `--data`.
+
+| Tệp | Nội dung |
+|---|---|
+| `don.parquet` | Đơn hàng, tập dữ liệu, khu gốc và hạn giao sau bốn giờ |
+| `tham_so.json` | Tọa độ trạm TB và tham số từng khu R01–R08 |
+| `tram.csv` | Thông tin trạm để kiểm tra cấu hình |
+| `shipper_ngay.csv` | Số shipper có mặt và số đơn từng ngày |
+| `khu_de_xuat.csv` | Khu đề xuất của từng AOI |
+| `phan_vung.json` | Kết quả phân vùng và phân bổ shipper |
+
+Với `de_xuat` theo lịch trạm, đặt thêm `nguy_co_tre.parquet` (notebook 08) và `tham_so_B.json` (notebook 09) vào cùng thư mục. Khi thiếu dự báo, chương trình dùng lịch sử trễ của AOI rồi đến tỷ lệ của trạm trên tập train. Với tham số B của notebook 09, chương trình đọc H_phut và cấu hình riêng trong so_sanh. Khi thiếu tệp, H mặc định là 360 phút cho đề xuất và 240 phút cho khong_do_gap. Chỉ gmm và kmeans dùng λ, mặc định 0,03. Kiểm tra `co_bang_du_bao`, `co_tham_so_B` và `so_don_dung_lich_su` trong cấu hình trước khi dùng số liệu. Kết quả dùng dữ liệu dự phòng chỉ phục vụ kiểm tra tích hợp.
+
+**Bảo mật dữ liệu.** Giữ dữ liệu, mô hình, bản đồ, bộ nhớ đệm và nhật ký ngoài Git. Không dùng `git add -f` cho các tệp này. Không đăng dữ liệu thật lên PR, issue hoặc trang demo công khai.
 
 ## Chạy chương trình
 
-> Đang xây dựng. Các lệnh dưới đây là đích cần đạt, W2 cập nhật khi hoàn thiện.
+Chương trình dùng một trạm TB. Khi phát triển, luôn ghi rõ `--tap val` (tháng 9). Nếu bỏ tham số này, chương trình dùng `test` (tháng 10), dành cho đánh giá cuối. Ngày trong dữ liệu dùng năm 2000. Khoảng chạy gồm cả hai ngày biên và bắt đầu với tồn bằng 0.
+
+### Đề xuất, đối chứng và shipper nghỉ
+
+Chạy lần lượt ba lệnh sau để so sánh trên cùng hai ngày. Lệnh đầu dùng Clarke–Wright có xét độ gấp và nguy cơ trễ, lệnh thứ hai đọc cách giao thực tế, lệnh thứ ba mô phỏng 10% shipper nghỉ giữa ngày.
 
 ```bash
-python main.py --phuong-an de_xuat --kich-ban KB1   # chạy lại một kịch bản
-python main.py --phuong-an thuc_te --kich-ban KB1   # cách làm thật (đối chứng)
-streamlit run app/streamlit_app.py                  # web demo (bản đồ OSM, mô phỏng shipper)
-pytest                                               # kiểm thử
+python -X utf8 main.py --lich tram --tap val --phuong-an de_xuat --kich-ban KB1 --tu-ngay 2000-09-01 --den-ngay 2000-09-02
+python -X utf8 main.py --lich tram --tap val --phuong-an thuc_te --kich-ban KB1 --tu-ngay 2000-09-01 --den-ngay 2000-09-02
+python -X utf8 main.py --lich tram --tap val --phuong-an de_xuat --kich-ban KB3 --nghi 0.1 --seed 0 --tu-ngay 2000-09-01 --den-ngay 2000-09-02
 ```
 
-Phương án (`--phuong-an`): `de_xuat` (Clarke–Wright có xét độ gấp), `khong_do_gap` (Clarke–Wright nguyên bản), `gmm`, `kmeans` (phân cụm trước rồi chèn), `khong_p_o`, `muc_tran`, `xoay_vong`, `thuc_te`.
-Kịch bản (`--kich-ban`): `KB1`–`KB6`, xem mục 7.2 của đặc tả.
+| Tùy chọn | Cách dùng |
+|---|---|
+| `--kich-ban` | Điểm vào W2 chạy KB1 và KB3. KB2, KB4, KB5, KB6 xuất hiện trong trợ giúp nhưng chưa có nhánh chạy tại đây. |
+| `--nghi`, `--seed` | KB1 không nghỉ. KB3 nhận 0.1 hoặc 0.2, mặc định 0.1. Giữ cùng seed để so sánh. |
+| `--phuong-an` | Lịch trạm hỗ trợ `de_xuat`, `gmm`, `kmeans`, `xoay_vong`, `khong_do_gap`, `khong_p_o`, `muc_tran` và `thuc_te`. Chỉ dùng `muc_tran` làm đối chứng vì có dùng nhãn thật. `thuc_te` chỉ chạy KB1. |
+| `--lich` | Mặc định `tram`. Chọn `khu_goc` để tái hiện khung W2 cũ với `de_xuat` (bộ tiết kiệm thử nghiệm trong tiet_kiem.py). Hai lịch có cách tính trễ khác nhau. |
+| `--h-phut` | Ghi đè thời lượng tối đa của một chuyến, tính bằng phút và loại trừ thời gian chờ trước xuất phát. |
+| `--tsp` | Mặc định `2opt`. Lịch trạm có thêm `ortools`. |
+
+Theo mã nguồn 3c24245, chọn `de_xuat` cho Clarke–Wright có xét độ gấp, `khong_do_gap` cho Clarke–Wright nguyên bản. Tên cũ `clarke_wright` đã bỏ. Để so sánh với phương pháp phân cụm trước rồi chèn, chọn `gmm` hoặc `kmeans`. Không so sánh nhật ký `de_xuat` của phiên bản cũ như thể cùng một thuật toán.
+
+### Chạy với đường bộ OSM
+
+Đặt đồ thị Tân Bình của nhóm tại `data/raw/osm/tanbinh_drive_service.graphml`. Lệnh dưới đây yêu cầu tệp đã có trên máy. Bỏ `--osm` và đường dẫn để chạy đối chứng bằng khoảng cách chim bay. Chỉ dùng OSM cho mô phỏng lịch trạm.
+
+```bash
+python -X utf8 main.py --lich tram --tap val --phuong-an de_xuat --kich-ban KB1 --tu-ngay 2000-09-01 --den-ngay 2000-09-01 --osm data/raw/osm/tanbinh_drive_service.graphml
+```
+
+### Đọc kết quả và nối với W1
+
+Dòng cuối in đường dẫn trong `outputs/logs/`. Chạy lại cùng tên sẽ ghi đè nhật ký. Với mô phỏng lịch trạm, mở `bao_cao.json` để xem cấu hình, chỉ số tổng hợp và từng đợt. Các tệp `don.jsonl`, `chuyen.jsonl`, `dot.jsonl` và `ngoai_le.jsonl` lần lượt ghi đơn, chuyến, đợt và ngoại lệ. Đối chứng `thuc_te` có hai nhóm chỉ số `gio_thuc_te` và `tinh_lai`.
+
+Sau lệnh KB1 đầu tiên với H = 360, lấy đợt 1, khu 0 ngày 01/09 bằng lệnh sau. Nếu tên thư mục khác, thay bằng đường dẫn vừa in.
+
+```bash
+python -X utf8 -c "from src.replay import lay_ket_qua; k=lay_ket_qua('outputs/logs/TB_tram_val_de_xuat_KB1_0pct_seed0_H360_0901-0902','09-01',1,0); print(k['trang_thai'],len(k['phuong_an']),k['chi_so'])"
+```
+
+W1 dùng `don_da_giao` để tránh đếm trùng đơn thu hồi trong KB3. Khi vẽ bản đồ, đọc `duong_osm` và kiểm tra `doan_thieu`. Xem [hướng dẫn replay và giao diện W1](docs/W2_replay.md).
+
+## Kiểm thử
+
+```bash
+python -X utf8 -m pytest -q -rs
+```
+
+Tùy chọn `-rs` liệt kê lý do bỏ qua. Khi thiếu dữ liệu riêng, hai lượt K13 được bỏ qua. K31 dùng đồ thị tự tạo và được bỏ qua nếu thiếu OSMnx. Xem [bảng ca kiểm thử W2](docs/W2_ca_kiem_thu_khung.md).
+
+## Mở demo Streamlit
+
+```bash
+python -m streamlit run app/streamlit_app.py
+```
+
+Mở địa chỉ Local URL trong terminal. Bản nền `3c24245` mới có trang khung của W1. Có thể kiểm tra kết quả từng đợt bằng `lay_ket_qua` độc lập với giao diện web.
 
 ---
 
@@ -77,10 +144,14 @@ Smart-Logistics/
 │   ├── zoning.py            # TN   Bài toán A: chia khu, phân số shipper cho từng khu
 │   ├── forecast.py          # TN   Dự báo nguy cơ trễ p_o: đặc trưng, LR, LightGBM, hiệu chỉnh, K-fold theo thời gian
 │   ├── dispatch.py          # TN   Bài toán B: điểm dừng, ưu tiên, Clarke–Wright, TSP; các phương án so sánh
-│   ├── replay.py            # TN   Bộ đánh giá và khung chạy lại theo đợt (đợt giao, đơn tồn, shipper nghỉ)
+│   ├── replay.py            # TN, W2  Bộ đánh giá, chạy theo đợt, nhật ký và giao diện W1
+│   ├── lich_dot.py          # W2   Kiểm tra đầu vào và lập lịch khu gốc
+│   ├── ngoai_le.py          # W2   Kiểm tra đơn, xử lý ngoại lệ và ghi nhật ký
+│   ├── tiet_kiem.py         # W2   Clarke–Wright của khung khu gốc
 │   └── osm.py               # TN   Bản đồ OSM, Dijkstra/A*, khoảng cách theo đường thật
 ├── app/
 │   └── streamlit_app.py     # W1   Web demo bản đồ, mô phỏng shipper trên OSM
+├── docs/                    # W2   Hướng dẫn replay và bảng ca kiểm thử
 ├── tests/                   # W2   Ca kiểm thử (TN gửi ca cho phần thuật toán)
 ├── notebooks/               # TN   01 EDA, 02 làm sạch, 03 tham số, 04 phân tích trễ, 05 độ nhạy hạn giao,
 │                            #      06 bài toán A, 07 điểm dừng, 08 dự báo, 09 bài toán B, 10 kịch bản,
