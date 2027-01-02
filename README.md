@@ -56,11 +56,21 @@ Bản đồ đường của vùng trạm Tân Bình phục vụ tải từ OpenS
 python main.py --phuong-an de_xuat --kich-ban KB1   # chạy lại một kịch bản
 python main.py --phuong-an thuc_te --kich-ban KB1   # cách làm thật (đối chứng)
 streamlit run app/streamlit_app.py                  # web demo (bản đồ OSM, mô phỏng shipper)
-pytest                                               # kiểm thử (chạy ở thư mục gốc)
 ```
 
 Phương án (`--phuong-an`): `de_xuat` (Clarke–Wright có xét độ gấp), `khong_do_gap` (Clarke–Wright nguyên bản), `gmm`, `kmeans` (phân cụm trước rồi chèn), `khong_p_o`, `muc_tran`, `xoay_vong`, `thuc_te`.
 Kịch bản (`--kich-ban`): `KB1`–`KB6`, xem mục 7.2 của đặc tả.
+
+## Kiểm thử
+
+Chạy ở thư mục gốc, ngay sau khi cài đặt, không cần dữ liệu của trạm (dưới một phút):
+
+```bash
+pytest                  # tất cả các ca, kết quả đúng là "54 passed, 3 xfailed"
+pytest -k B05 -rP       # một ca theo mã, in kết quả thực tế
+```
+
+`xfailed` là 3 giới hạn đã biết, không phải lỗi mới. Danh sách ca, kết quả và ảnh hưởng của từng giới hạn: [mục 3.5, phần thuật toán](<Thông tin đề tài/Chuong3_3.5_Ca_kiem_thu_thuat_toan.md>).
 
 ---
 
@@ -85,7 +95,7 @@ Smart-Logistics/
 │   └── osm.py               # TN   Bản đồ OSM, Dijkstra/A*, khoảng cách theo đường thật
 ├── app/
 │   └── streamlit_app.py     # W1   Web demo bản đồ, mô phỏng shipper trên OSM
-├── tests/                   # W2   Ca kiểm thử (TN gửi ca cho phần thuật toán)
+├── tests/                   # TN, W2  Ca kiểm thử: thuật toán (TN); main.py, nhật ký, demo (W2)
 ├── notebooks/               # TN   01 EDA, 02 làm sạch, 03 tham số, 04 phân tích trễ, 05 độ nhạy hạn giao,
 │                            #      06 bài toán A, 07 điểm dừng, 08 dự báo, 09 bài toán B, 10 kịch bản,
 │                            #      11 bản đồ OSM

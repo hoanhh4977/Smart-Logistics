@@ -11,6 +11,9 @@
 # [AI] Cập nhật 02/01/2027 (Claude Code, mô hình Claude Opus 5.6, người yêu cầu: TN).
 # [AI] Prompt: "Đổi phương pháp chính thành gộp điểm dừng + ưu tiên đơn gấp + Clarke–Wright." Ở file này chỉ sửa
 #              docstring của chia_don: tên các phương án, và lam chỉ còn dùng cho 'gmm', 'kmeans'.
+# [AI] Cập nhật 02/01/2027, sau khi kiểm thử (Claude Code, mô hình Claude Opus 5.6, người yêu cầu: TN).
+# [AI] Prompt: "Báo thiếu năng lực khi thiếu shipper." Ở file này: chia_don ghi cảnh báo khi OR-Tools lỗi, vì trạng thái chỉ
+#              có một giá trị và THIEU_NANG_LUC được ưu tiên; docstring nói rõ thứ tự ưu tiên của các trạng thái.
 """Giao diện 4 hàm cốt lõi (TN và W2 chốt ngày 17/12; tên, tham số, khóa trả về không đổi).
 
 Định dạng đầu ra bám mục 5 của Thông tin đề tài/De_tai_Smart_Logistics.md.
@@ -47,6 +50,7 @@ class KetQuaDot(TypedDict):
     phuong_an: list[dict]   # {shipper, don: [order_id theo thứ tự giao], km, gio_lam, so_don}
     don_doi_dot: list[dict]  # {order_id, do_gap_gio, ly_do}
     chi_so: dict[str, float]  # so_don_tre, tong_km, do_lech_tai_CV
+    canh_bao: list[str]
 
 
 def phan_vung(aoi: pd.DataFrame, Z: int, K: int, beta: float = 0.15) -> KetQuaPhanVung:
@@ -77,7 +81,11 @@ def chia_don(khu: int, dot: int, don: pd.DataFrame, shipper: list[str], tham_so:
     Khóa tuỳ chọn của tham_so: bat_dau_dot (Timestamp t_w; mặc định = bat_dau_dot_sau − H_w), t_cho_phut (0),
     p_mac_dinh (p dùng khi thiếu nguy_co_tre, mặc định 0,2), gioi_han_giay (giới hạn thời gian TSP), tram ('TB'),
     lam (0,1; chỉ 'gmm' và 'kmeans' dùng). H_w tính bằng giờ. Cột tuỳ chọn của don: t_nhan, aoi_lat, aoi_lng (dùng khi
-    thiếu toạ độ)."""
+    thiếu toạ độ).
+
+    trang_thai chỉ có một giá trị, xét theo thứ tự: THIEU_TOA_DO (có đơn thiếu toạ độ), THIEU_NANG_LUC (có đơn phải dời vì
+    quá sức chứa, không đủ shipper hoặc vượt H_w), PHUONG_AN_DU_PHONG (OR-Tools lỗi hoặc hết giờ), OK. Đơn phải dời luôn nằm
+    trong don_doi_dot; việc dùng dự phòng luôn có trong canh_bao."""
     from .dispatch import ThamSoB, chia_mot_dot
     tram = tham_so.get("tram", "TB")
     t_sau = pd.Timestamp(tham_so["bat_dau_dot_sau"])
@@ -113,6 +121,8 @@ def chia_don(khu: int, dot: int, don: pd.DataFrame, shipper: list[str], tham_so:
                       tham_so.get("phuong_an", "de_xuat"))
     if kq["trang_thai"] != "OK" and trang_thai == "OK":
         trang_thai = kq["trang_thai"]
+    if kq["du_phong"]:
+        canh_bao.append("OR-Tools lỗi hoặc hết giờ, dùng 2-opt dự phòng")
     dd = kq["dd"]
     phuong_an, so_tre, tai = [], 0, []
     h = d.set_index("order_id")["h"]

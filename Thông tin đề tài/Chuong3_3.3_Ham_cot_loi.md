@@ -69,9 +69,9 @@ Kết quả dự báo lưu trong `nguy_co_tre.parquet`, hàm `du_bao` đọc t�
 
 - **Đầu vào:** đơn cần giao của khu, gồm cả đơn tồn (toạ độ, hạn giao `h_o`, `p_o`, số lần đã bị dời); danh sách shipper đang ở trạm; `Q`, `H`, `v`, `t_dv`, `t_cho`, giờ bắt đầu đợt này `t_w` và đợt sau `t_{w+1}`.
 - **Đầu ra:** danh sách đơn theo thứ tự giao của từng shipper kèm km, giờ làm; danh sách đơn dời đợt kèm độ gấp và lý do; số đơn trễ, tổng km, CV tải.
-- **Khi đầu vào lỗi hoặc không đủ người:** đơn thiếu toạ độ dùng tâm AOI, không có tâm thì bị loại, trả `THIEU_TOA_DO`. Không có shipper, hoặc số đơn vượt (số shipper × `Q`), thì phần dư dời đợt và trả `THIEU_NANG_LUC`. OR-Tools lỗi hoặc hết giờ thì dùng láng giềng gần nhất + 2-opt và trả `PHUONG_AN_DU_PHONG`. Đơn dời vì lý do khác (bước 3, 5) cũng nằm trong danh sách dời đợt, nhưng trạng thái vẫn là `OK`. Tên phương án sai thì báo lỗi ngay.
+- **Khi đầu vào lỗi hoặc không đủ người:** đơn thiếu toạ độ dùng tâm AOI, không có tâm thì bị loại, trả `THIEU_TOA_DO`. Có đơn phải dời đợt (quá sức chứa, không đủ shipper hoặc vượt `H`) thì trả `THIEU_NANG_LUC`. OR-Tools lỗi hoặc hết giờ thì dùng láng giềng gần nhất + 2-opt kèm cảnh báo; khi không đơn nào phải dời, trạng thái là `PHUONG_AN_DU_PHONG`. Tên phương án sai thì báo lỗi ngay.
 
-**Bước 0–1. Gộp điểm dừng, xếp ưu tiên.** Đơn cùng toạ độ (làm tròn 4 chữ số) thành một điểm dừng. Mức phạt của một đơn cho biết dời nó sang đợt sau tệ đến đâu:
+**Bước 0–1. Gộp điểm dừng, xếp ưu tiên.** Đơn cùng toạ độ (làm tròn 4 chữ số) thành một điểm dừng; chỗ nào quá `Q` đơn thì tách thành nhiều điểm dừng. Mức phạt của một đơn cho biết dời nó sang đợt sau tệ đến đâu:
 
 ```python
 # src/dispatch.py, tinh_phat: h = hạn giao, t_sau = giờ bắt đầu đợt sau

@@ -10,6 +10,10 @@
 #              ca_lam_that, tham số ca của chay_lai; không truyền ca thì kết quả giữ nguyên như cũ); (2) giữ cách chia đơn
 #              thật, chỉ xếp lại thứ tự giao bằng TSP (hàm xep_lai_thuc_te). Tách phần tính chặng của tach_chuyen thành
 #              _tinh_chang để hai nơi dùng chung."
+# [AI] Cập nhật 02/01/2027, sau khi kiểm thử (Claude Code, mô hình Claude Opus 5.6, người yêu cầu: TN).
+# [AI] Prompt: "Sửa giới hạn mà ca kiểm thử C13 tìm ra: đếm đủ đơn tồn cuối ngày." Cụ thể: ton_cuoi_ngay cộng thêm các đơn
+#              nhận sau đợt cuối; nhật ký ghi thêm du_phong và ty_le_du_phong tính từ cột này, vì từ nay trạng thái là
+#              THIEU_NANG_LUC khi vừa phải dời đơn vừa dùng dự phòng. Giờ giao và các chuyến không đổi.
 """Bộ đánh giá và bộ chạy lại theo từng đợt (mục 6.5, 6.7 của đặc tả).
 
 Thời gian bên trong bộ chạy lại là số phút kể từ 00:00 của ngày đầu tiên trong giai đoạn chạy.
@@ -268,13 +272,17 @@ def chay_lai(don: pd.DataFrame, gan_khu: dict, ty_le: dict[int, float], cfg: Cau
                             so += 1
                     nhat_ky.append(dict(ma_chuyen=ma_chuyen, ngay=ngay, dot=j + 1, dot_goc=w_goc, khu=z, shipper=c.shipper,
                                         so_diem=len(c.diem), so_don=so, km=c.km, gio_lam=(c.ve_tram - t_w - cfg.t_cho[w_goc]) / 60,
-                                        trang_thai=kq["trang_thai"], k_w=kq["k_w"], so_san=len(san), giay=kq["giay"]))
+                                        trang_thai=kq["trang_thai"], du_phong=kq["du_phong"], k_w=kq["k_w"],
+                                        so_san=len(san), giay=kq["giay"]))
                 doi = set(kq["doi"])
                 for o in doi:
                     so_lan[o] = so_lan.get(o, 0) + 1
                 cho[z] = hang[hang["order_id"].isin(doi)][cot]
-        for z in khu:  # tồn cuối ngày
-            nhat_ky.append(dict(ngay=ngay, dot=0, khu=z, ton_cuoi_ngay=len(cho[z])))
+        # Tồn cuối ngày: đơn bị dời ở đợt cuối và đơn nhận sau đợt cuối, đều chờ đến đợt đầu của ngày sau
+        sau_dot_cuoi = d.iloc[con_tro:]
+        sau_dot_cuoi = sau_dot_cuoi.loc[sau_dot_cuoi["ngay"] == ngay, "khu"]
+        for z in khu:
+            nhat_ky.append(dict(ngay=ngay, dot=0, khu=z, ton_cuoi_ngay=len(cho[z]) + int((sau_dot_cuoi == z).sum())))
     # Đơn không gán được khu (khu = -1) hoặc còn tồn sau ngày cuối: chưa giao
     ra = d[["order_id", "ngay", "han_giao", "khu"]].copy()
     m = ra["order_id"].map(ket_qua)
@@ -304,7 +312,7 @@ def tong_hop(ra: pd.DataFrame, nk: pd.DataFrame, H_phut: float) -> dict:
                 chuyen_moi_ngay=float(len(ch) / so_ngay), don_moi_chuyen=float(ch["so_don"].mean()),
                 CV_tai_shipper=float(cv.median()), su_dung_H=float((ch["gio_lam"] * 60 / H_phut).mean()),
                 giay_moi_dot=float(ch.groupby(["ngay", "dot", "khu"])["giay"].first().mean()),
-                ty_le_du_phong=float((ch["trang_thai"] == "PHUONG_AN_DU_PHONG").mean()),
+                ty_le_du_phong=float(ch["du_phong"].astype(float).mean()),
                 xao_tron=float(ra["xao_tron"].mean()))
 
 

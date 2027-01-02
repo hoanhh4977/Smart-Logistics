@@ -14,7 +14,7 @@
 **Tài liệu liên quan:**
 - Khung báo cáo của thầy: [Yeu_cau_cua_thay.md](Yeu_cau_cua_thay.md)
 - Đặc tả bài toán: [De_tai_Smart_Logistics.md](De_tai_Smart_Logistics.md)
-- Sơ đồ tổng quan: [So_do_pipeline_tong_quan.png](So_do_pipeline_tong_quan.png)
+- Sơ đồ tổng quan: [đặc tả](De_tai_Smart_Logistics.md), mục 2.4 (hình pipeline cho báo cáo do LT1 vẽ)
 - Lịch và hạn chót: [Deadline.md](Deadline.md)
 - Từ điển dữ liệu: [Tu_dien_du_lieu.md](Tu_dien_du_lieu.md)
 - Sườn slide Chương 1 và góp ý của thầy: [Suon_slide_Chuong1.md](Suon_slide_Chuong1.md)
@@ -26,7 +26,7 @@
 |---|---|---|
 | **Bài toán A** | Chia vùng phục vụ của trạm thành các khu cân bằng tải (K-means có trọng số + MIP), phân số shipper cho từng khu bằng vét cạn (đếm bằng công thức chia kẹo Euler) | Theo tháng |
 | **Dự báo** | Mô hình học máy cho xác suất trễ `p_o` của mỗi đơn khi trạm nhận đơn; đánh giá bằng K-fold theo thời gian | Mỗi đơn |
-| **Bài toán B** | Gộp đơn trùng toạ độ GPS thành điểm dừng; xếp ưu tiên (đơn gấp, nguy cơ cao); ghép chuyến bằng thuật toán tiết kiệm Clarke–Wright, số chuyến `k_w` = số shipper điều trong đợt; xếp thứ tự giao (TSP) theo khoảng cách đường thật trên bản đồ OSM (Dijkstra/A*) | Mỗi đợt giao |
+| **Bài toán B** | Gộp đơn trùng toạ độ GPS thành điểm dừng; xếp ưu tiên (đơn gấp, nguy cơ cao); ghép chuyến bằng thuật toán tiết kiệm Clarke–Wright, số chuyến `k_w` = số shipper điều trong đợt; xếp thứ tự giao (TSP). Kết quả chính tính bằng đường chim bay; khoảng cách đường thật trên bản đồ OSM (Dijkstra/A*) dùng để kiểm tra độ nhạy, vẽ lộ trình và cho web demo | Mỗi đợt giao |
 
 **Dữ liệu:** `vn_lastmile_tanbinh` — dữ liệu thật của Giao Hàng Nhanh (trạm Tân Bình). Tham số vận hành được ước lượng từ dữ liệu. Phần duy nhất không có sẵn trong dữ liệu là **quy tắc hạn giao** (đặc tả mục 4.3).
 
@@ -56,7 +56,7 @@
 **Dữ liệu** (đặc tả mục 4)
 - Đọc `vn_lastmile_tanbinh` (Giao Hàng Nhanh, 1 trạm Tân Bình, 8 khu `khu_goc` R01–R08, 03–11/2026); chuẩn hóa tên cột; làm sạch (notebook 02).
 - Quy tắc hạn giao: **giao trong 4 giờ** kể từ lúc nhận (đặc tả mục 4.3); gắn nhãn trễ; độ nhạy 2/3/4/5 giờ (notebook 05).
-- Ước lượng từ dữ liệu: vị trí trạm, số shipper mỗi ngày, các đợt giao, `v`, `t_dv`, `Q` (đặc tả mục 4.4, notebook 03).
+- Ước lượng từ dữ liệu: vị trí trạm, số shipper mỗi ngày, các đợt giao, `v`, `t_dv`, `Q`, khoảng chờ trước khi xuất phát `t_cho` (đặc tả mục 4.4, notebook 03).
 - **Điểm dừng** (đặc tả mục 4.4): gộp đơn cùng shipper, cùng chuyến, trùng toạ độ GPS (khoảng 11 m); báo tỷ lệ đơn trùng và độ nhạy theo ngưỡng (notebook 07).
 - Thống kê hiện trạng gửi L1: số đơn mỗi ngày, tỷ lệ trễ theo khu, AOI, giờ nhận; tải từng shipper; quan hệ giữa tải và trễ; số liệu cho phần chi phí (số đơn trễ mỗi ngày, ước lượng sơ bộ số shipper cần).
 - Chia train (01/06–31/08), validation (tháng 9), test (tháng 10).
@@ -65,8 +65,8 @@
 
 | Mức | Nội dung |
 |---|---|
-| **Bắt buộc** | **A:** K-means có trọng số + gán cân bằng tải (MIP) + phân bổ shipper bằng **vét cạn mọi cách chia, đếm bằng công thức chia kẹo Euler** `C(K−1, Z−1)` (đặc tả mục 6.3); đối chứng là khu thật (`khu_goc`) của GHN. **Dự báo:** đối chứng theo AOI, Logistic Regression, LightGBM hoặc CatBoost, hiệu chỉnh xác suất, **K-fold theo thời gian** (`TimeSeriesSplit`, không xáo trộn; đặc tả mục 6.4). **B:** gộp điểm dừng; xếp ưu tiên theo hạn giao và `p_o`; **ghép chuyến bằng Clarke–Wright** (phương pháp chính), số chuyến `k_w` = số shipper cần điều trong đợt (không vượt số shipper có mặt); xếp thứ tự giao (TSP) bằng OR-Tools; so sánh với phân cụm GMM và K-means có trọng số; đối chứng là cách chia đơn thật, chia xoay vòng và Clarke–Wright nguyên bản (đặc tả mục 6.5). **Bản đồ:** dựng mạng đường Tân Bình từ **OSM** (`osmnx`), khoảng cách bằng **Dijkstra** và **A***, so sánh hai thuật toán (đặc tả mục 6.8) |
-| **Bắt buộc (thực nghiệm)** | **Kiểm định bộ đánh giá** (tính lại cách làm thật, so với giờ giao thật); chọn phương pháp ghép chuyến và `H` trên validation (`β` giữ 0,15); so sánh các phương án ở mục 6.3 và 6.5 của đặc tả, gồm B có và không có `p_o`, có và không chia khu, Clarke–Wright so với GMM và K-means, và mức trần; độ nhạy theo quy tắc hạn giao, `v`, `t_dv`, `Q`, ngưỡng gộp điểm dừng, khoảng cách đường thật so với chim bay; kịch bản KB1–KB6 (KB6 so sánh giữa các khu). **KB4:** đường cong tỷ lệ trễ theo số shipper, đọc ra **số shipper cần thiết** `X` so với 12 hiện nay (đặc tả mục 7.2) |
+| **Bắt buộc** | **A:** K-means có trọng số + gán cân bằng tải (MIP) + phân bổ shipper bằng **vét cạn mọi cách chia, đếm bằng công thức chia kẹo Euler** `C(K−1, Z−1)` (đặc tả mục 6.3); đối chứng là khu thật (`khu_goc`) của GHN. **Dự báo:** đối chứng theo AOI, Logistic Regression, **LightGBM** (mô hình chọn), thử hiệu chỉnh xác suất, **K-fold theo thời gian** (`TimeSeriesSplit`, không xáo trộn; đặc tả mục 6.4). **B:** gộp điểm dừng; xếp ưu tiên theo hạn giao và `p_o`; **ghép chuyến bằng Clarke–Wright** (phương pháp chính), số chuyến `k_w` = số shipper cần điều trong đợt (không vượt số shipper có mặt); xếp thứ tự giao (TSP) bằng OR-Tools; so sánh với phân cụm GMM và K-means có trọng số; đối chứng là cách chia đơn thật (giữ nguyên, và chỉ xếp lại thứ tự giao), chia xoay vòng và Clarke–Wright nguyên bản (đặc tả mục 6.5). **Bản đồ:** dựng mạng đường của vùng trạm phục vụ từ **OSM** (`osmnx`), khoảng cách bằng **Dijkstra** và **A***, so sánh hai thuật toán (đặc tả mục 6.8) |
+| **Bắt buộc (thực nghiệm)** | **Kiểm định bộ đánh giá** (tính lại cách làm thật, so với giờ giao thật); chọn phương pháp ghép chuyến và `H` trên validation (`β` giữ 0,15); so sánh các phương án ở mục 6.3 và 6.5 của đặc tả, gồm B có và không có `p_o`, dùng nhãn trễ thật thay cho `p_o`, có và không chia khu, Clarke–Wright so với GMM và K-means; độ nhạy theo quy tắc hạn giao, `v`, `t_dv`, `Q`, ngưỡng gộp điểm dừng, khoảng cách đường thật so với chim bay; kịch bản KB1–KB6 (KB6 so sánh giữa các khu). **KB4:** đường cong tỷ lệ trễ theo số shipper, đọc ra **số shipper cần thiết** `X` ở ba mức giờ làm, so với trung bình 11,9 người/ngày hiện nay trên tập test (đặc tả mục 7.2) |
 | **Nếu kịp** | Lập lại vùng khi tải lệch quá `γ`; thời gian di chuyển theo giờ cao điểm trên bản đồ OSM |
 
 **Bàn giao**
@@ -100,7 +100,7 @@
 - Đến 04/01 dùng thuật toán giả (chia ngẫu nhiên) để khung chạy được trước; từ 05/01 dùng hàm thật của TN.
 - `main.py`: điểm vào chạy toàn bộ, chọn phương án, trạm và kịch bản bằng tham số.
 - Cung cấp cho W1 một hàm duy nhất trả kết quả một ngày, một đợt, một khu.
-- Tổng hợp **bảng ca kiểm thử**: luồng thường, trường hợp biên, ngoại lệ. TN gửi ít nhất 3 ca cho phần thuật toán.
+- Tổng hợp **bảng ca kiểm thử**: luồng thường, trường hợp biên, ngoại lệ. Ca cho phần thuật toán đã có trong `tests/`, bảng kết quả ở [Chuong3_3.5_Ca_kiem_thu_thuat_toan.md](Chuong3_3.5_Ca_kiem_thu_thuat_toan.md) (TN); W2 thêm ca cho `main.py`, ghi nhật ký và web demo.
 - Viết **README**: cài đặt (gồm `osmnx`, `networkx`, `scikit-learn` cho K-means và GMM), chuẩn bị dữ liệu `vn_lastmile_tanbinh`, chạy đề xuất và đối chứng, chạy kiểm thử, mở demo.
 - Viết **3.1, 3.2, 3.5**; **ghép Chương 3** (nhận 3.3, 3.4 từ TN).
 
@@ -111,11 +111,11 @@
   - Rò rỉ dữ liệu và chia dữ liệu theo thời gian.
 - **2.1** Đặc tả bài toán A và B: bám mục 3 của [đặc tả](De_tai_Smart_Logistics.md).
 - **2.2** Thiết kế dữ liệu, từ điển dữ liệu `vn_lastmile_tanbinh` (bám [Tu_dien_du_lieu.md](Tu_dien_du_lieu.md); tên trường, ý nghĩa, kiểu, đơn vị, cách xử lý khi thiếu; trường nào lấy thẳng, trường nào ước lượng, trường nào theo quy tắc). Dùng danh sách cột do TN gửi. Nêu rõ định nghĩa **điểm dừng** (đơn trùng toạ độ GPS) và **bản đồ OSM** là dữ liệu bổ sung.
-- **2.4** Phương án đối chứng: khu thật và cách chia đơn thật của GHN, chia xoay vòng, Clarke–Wright nguyên bản (không xét độ gấp), phân cụm trước bằng GMM hoặc K-means có trọng số, đối chứng theo AOI cho dự báo; những điều kiện giữ giống nhau khi so sánh.
-- **4.1** Thiết kế kịch bản KB1–KB6: câu hỏi, dữ liệu, yếu tố thay đổi, chỉ số, điều kiện chấp nhận; KB4 trình bày theo hai cách đọc (cùng số shipper thì trễ giảm bao nhiêu; cùng mức trễ thì cần bao nhiêu shipper). TN chạy.
+- **2.4** Phương án đối chứng: khu thật và cách chia đơn thật của GHN (đối chứng 1, 2), giữ cách chia đơn thật nhưng xếp lại thứ tự giao (đối chứng 2b), chia xoay vòng, Clarke–Wright nguyên bản (không xét độ gấp), phân cụm trước bằng GMM hoặc K-means có trọng số, đối chứng theo AOI cho dự báo; những điều kiện giữ giống nhau khi so sánh.
+- **4.1** Thiết kế kịch bản KB1–KB6: câu hỏi, dữ liệu, yếu tố thay đổi, chỉ số, điều kiện chấp nhận; KB4 trình bày theo hai cách đọc (cùng số shipper thì trễ giảm bao nhiêu; cùng mức trễ thì cần bao nhiêu shipper), ở ba mức giờ làm của shipper (đặc tả mục 7.2). TN chạy.
 - **Kiểm tra điểm mới:** tìm các nghiên cứu về phân vùng và điều phối shipper chặng cuối ở Việt Nam, xác nhận điểm mới của đề tài (kết hợp dự báo trễ vào chia đơn, đánh giá trên dữ liệu thật của một trạm; đặc tả mục 9).
 - **Hình:**
-  - Pipeline tổng thể (chỉnh từ [So_do_pipeline_tong_quan.png](So_do_pipeline_tong_quan.png) cho thống nhất mẫu hình).
+  - Pipeline tổng thể (vẽ theo sơ đồ chữ ở đặc tả mục 2.4, cùng mẫu hình với các hình khác).
   - Hai tầng quyết định: A theo tháng, B theo đợt.
   - Cách chia dữ liệu theo thời gian; thành phần nào dùng dữ liệu nào (đặc tả mục 4.2).
 
@@ -138,12 +138,12 @@
 
 ### LT3: Lý thuyết dự báo, chỉ số, mã giả
 - **Cơ sở lý thuyết:**
-  - Phân loại nhị phân mất cân bằng; Logistic Regression; boosting (LightGBM hoặc CatBoost, chỉ mô hình TN xác nhận có chạy).
-  - Hiệu chỉnh xác suất (Platt, Isotonic, biểu đồ độ tin cậy).
+  - Phân loại nhị phân mất cân bằng; Logistic Regression; boosting (LightGBM; đề tài không chạy CatBoost).
+  - Hiệu chỉnh xác suất (Platt, Isotonic, biểu đồ độ tin cậy): viết ngắn, vì nhóm đã thử và không dùng (Brier không tốt hơn, đặc tả mục 6.4).
   - **K-fold theo thời gian** (rolling-origin, `TimeSeriesSplit`): so với K-fold thường, vì sao không được xáo trộn (rò rỉ dữ liệu tương lai).
-  - Chỉ số dự báo (PR-AUC, Recall, Brier) và chỉ số vận hành (tỷ lệ trễ, tổng giờ trễ, hệ số biến thiên tải tính theo điểm dừng, tổng km theo đường thật, số shipper cần thiết, mức xáo trộn, sai số bộ đánh giá).
+  - Chỉ số dự báo (PR-AUC, Recall, Brier) và chỉ số vận hành (tỷ lệ trễ, tổng giờ trễ, hệ số biến thiên tải tính theo điểm dừng, tổng km, số shipper cần thiết, mức xáo trộn, sai số bộ đánh giá).
   - Cách dùng xác suất trễ làm trọng số ưu tiên (hàm phạt `P(s_o, p_o)`); vì sao không dùng đặc trưng của shipper.
-- **2.5** Mã giả và logic xử lý: bám mục 6.7 của đặc tả (gộp điểm dừng, xếp ưu tiên, ghép chuyến Clarke–Wright, TSP trên khoảng cách OSM) và khớp với code của W2.
+- **2.5** Mã giả và logic xử lý: bám mục 6.7 của đặc tả (gộp điểm dừng, xếp ưu tiên, ghép chuyến Clarke–Wright, TSP) và khớp với code trong `src/`.
 - **Hình:**
   - Lưu đồ xử lý một đợt của bài toán B, gồm nhánh dời đơn và ngoại lệ.
   - Minh họa biểu đồ độ tin cậy.
@@ -155,7 +155,7 @@
   - **Trạm Tân Bình nói riêng:** mô hình giao hàng chặng cuối của GHN: trạm, 8 khu, AOI, shipper phụ trách khu; giao hàng theo đợt; số đơn, số shipper, tỷ lệ trễ (số liệu TN gửi).
   - Ranh giới quy trình: từ lúc trạm nhận hàng đến lúc giao cho khách. Nhóm đóng vai bộ phận điều phối của trạm.
   - Phân biệt rõ thông tin lấy từ dữ liệu, thông tin lấy từ tài liệu và quy tắc nhóm đặt (hạn giao).
-- **1.2** Quy trình AS-IS đo từ dữ liệu (khu giao cố định theo AOI, đơn theo AOI về shipper của AOI) và vấn đề, có bằng chứng từ thống kê TN gửi; nêu rõ **giao nhiều đơn chưa chắc trễ** (tải tính theo điểm dừng và quãng đường). Kết thúc bằng **chi phí của hiện trạng** (đặc tả mục 2.3): chi phí trễ quy đổi, uy tín và mất khách, số shipper cần thiết. Thứ tự theo góp ý của thầy: hiện trạng → vấn đề → chi phí → chọn giải pháp.
+- **1.2** Quy trình AS-IS đo từ dữ liệu (mỗi AOI có một shipper quen, các shipper quen giao 64% số đơn; ranh giới khu không chặt, mỗi shipper đi trung bình 3 trong 8 khu mỗi ngày) và vấn đề, có bằng chứng từ thống kê TN gửi; nêu rõ **giao nhiều đơn chưa chắc trễ** (tải tính theo điểm dừng và quãng đường). Kết thúc bằng **chi phí của hiện trạng** (đặc tả mục 2.3): chi phí trễ quy đổi, uy tín và mất khách, số shipper cần thiết. Thứ tự theo góp ý của thầy: hiện trạng → vấn đề → chi phí → chọn giải pháp.
 - **1.4** Sơ đồ BPMN AS-IS và TO-BE: quản lý trạm, shipper, hệ thống điều phối; nhánh dời đơn và nhánh ngoại lệ.
 - **Tổng quan tài liệu logistics:** giao hàng chặng cuối, phân vùng giao hàng, điều phối shipper, chi phí và tác động của giao trễ.
 - **Ghép Chương 1, 2, 4 và Kết luận**; rà tính nhất quán giữa 4 chương.
@@ -215,7 +215,7 @@
 
 Thầy không quy định số trang. Nhóm chốt **40–80 trang, mục tiêu khoảng 70 trang**, tính từ bìa đến hết tài liệu tham khảo, **không tính phụ lục**. Số trang tính theo định dạng của file Chương 1 hiện tại (A4, Times New Roman, giãn dòng 1,5, lề trái 3 cm, các lề khác 2 cm) và **tính cả hình, bảng**. Không giảm cỡ chữ, giãn dòng hay lề để vừa số trang.
 
-> **Gọn / Mục tiêu / Tối đa:** mức viết ngắn nhất vẫn đủ ý, mức nên nhắm tới và mức không được vượt. **Nháp 02/01:** số trang ước tính của bản nháp ngày 02/01/2027, tính theo số trang Word ghi trong file hoặc theo số chữ (Ndung Chương 1.docx, LT1 PDF, LT2-2.3.docx, LT3_2.5 bản gọn, Chuong3_3.3 và 3.4). Người ghép cập nhật cột này khi ghép.
+> **Gọn / Mục tiêu / Tối đa:** mức viết ngắn nhất vẫn đủ ý, mức nên nhắm tới và mức không được vượt. **Nháp 02/01:** số trang ước tính của bản nháp ngày 02/01/2027, tính theo số trang Word ghi trong file hoặc theo số chữ (Ndung Chương 1.docx, LT1 PDF, LT2-2.3.docx, LT3_2.5 bản gọn, Chuong3_3.3, 3.4 và 3.5). Người ghép cập nhật cột này khi ghép.
 
 | Mục | Người viết | Gọn | Mục tiêu | Tối đa | Nháp 02/01 | Giữ gì, cắt gì |
 |---|---|---|---|---|---|---|
@@ -234,12 +234,12 @@ Thầy không quy định số trang. Nhóm chốt **40–80 trang, mục tiêu 
 | 2.3 Thiết kế phương pháp A, B, dự báo (tham số, kiểm tra, ngoại lệ) | LT2 | 3 | 5,5 | 6 | ≈6 | |
 | 2.4 Phương án đối chứng | LT1 | 1 | 2 | 2,5 | ≈2 | |
 | 2.5 Mã giả | LT3 | 2 | 4 | 4,5 | ≈6 | Giữ luồng chính, A, B, dự báo và ca nhỏ kiểm tra logic; bảng truy vết có thể chuyển ra phụ lục |
-| **Chương 3** | | **8** | **13,5** | **15** | ≈10 (mới có 3.3, 3.4) | |
+| **Chương 3** | | **8** | **13,5** | **15** | ≈10 (chưa có 3.1, 3.2) | |
 | 3.1 Công nghệ, môi trường | W2 | 0,5 | 1 | 1 | | Một bảng thư viện và vai trò |
 | 3.2 Cấu trúc chương trình | W2 | 1 | 1,5 | 2 | | Bảng trách nhiệm, sơ đồ mô-đun `src/`, điểm vào `main.py` |
-| 3.3 Hàm cốt lõi | TN | 3 | 5,5 | 6 | ≈6 | Chỉ trích đoạn code quyết định kết quả; code dài chuyển ra phụ lục |
-| 3.4 Chuẩn bị dữ liệu | TN | 2 | 3,5 | 4 | ≈4 | |
-| 3.5 Kiểm thử, README | W2 | 1,5 | 2 | 2 | | Bảng 8–12 ca tiêu biểu; bảng ca thử đầy đủ chuyển ra phụ lục |
+| 3.3 Hàm cốt lõi | TN | 3 | 5,5 | 6 | ≈4,7 | Chỉ trích đoạn code quyết định kết quả; code dài chuyển ra phụ lục |
+| 3.4 Chuẩn bị dữ liệu | TN | 2 | 3,5 | 4 | ≈3,8 | |
+| 3.5 Kiểm thử, README | W2 | 1,5 | 2 | 2 | ≈1,6 (phần TN) | Bảng 8–12 ca tiêu biểu (TN đã viết 11 ca thuật toán); bảng ca thử đầy đủ chuyển ra phụ lục |
 | **Chương 4** | | **7** | **13,5** | **15** | | |
 | 4.1 Kịch bản đánh giá | LT1 | 1 | 2 | 2,5 | | Một bảng KB1–KB6 |
 | 4.2 Trình diễn | W1 | 1,5 | 2,5 | 3 | | Ảnh một lần xử lý từ đầu đến cuối và một ngoại lệ |
@@ -308,7 +308,7 @@ Xem [Deadline.md](Deadline.md): kế hoạch 4 tuần theo từng ngày, các m�
 - **Mỗi việc chỉ có 1 người chịu trách nhiệm**; người cung cấp đầu vào không cùng viết.
 - **Chỉ TN làm sạch, sửa dữ liệu và chạy thực nghiệm.** Ai cần số liệu thì nhắn TN, không tự chạy riêng.
 - **Không đưa dữ liệu lên repo** (tải từ Hugging Face):
-  - TN gửi riêng cho W1, W2 các file trong `data/processed/` (`don.parquet`, `tham_so.json`, `shipper_ngay.csv`, `tram.csv`, `khu_de_xuat.csv`, `phan_vung.json`) qua thư mục Drive chỉ chia sẻ cho đúng người cần hoặc tin nhắn riêng; không đăng nhóm chung, không để link công khai.
+  - TN gửi riêng cho W1, W2 các file trong `data/processed/` (`don.parquet`, `tham_so.json`, `shipper_ngay.csv`, `tram.csv`, `khu_de_xuat.csv`, `phan_vung.json`, `nguy_co_tre.parquet`, `tham_so_B.json`, `lo_trinh_mau.json`, `lo_trinh_mau_duong.geojson`) qua thư mục Drive chỉ chia sẻ cho đúng người cần hoặc tin nhắn riêng; không đăng nhóm chung, không để link công khai.
   - Đặt file đúng đường dẫn `data/processed/` (đã nằm trong `.gitignore`). Không dùng `git add -f`, không chụp bảng dữ liệu vào PR hoặc issue.
   - Web demo đọc dữ liệu thật chỉ chạy trên máy, không deploy lên mạng công khai.
   - Test trong repo không được đòi file dữ liệu thật: dùng vài dòng dữ liệu tự tạo trong file test (chỉ để kiểm tra code), hoặc bỏ qua bằng `pytest.mark.skipif` khi không có `data/processed/`. Thực nghiệm luôn chạy trên dữ liệu thật.

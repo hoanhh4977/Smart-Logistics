@@ -1,4 +1,4 @@
-# Dữ liệu LaDe: lớn (~2,9 GB) và có giấy phép riêng -> KHÔNG đẩy lên GitHub
+# Dữ liệu vn_lastmile_tanbinh (tải từ Hugging Face) và dữ liệu đã xử lý: KHÔNG đẩy lên GitHub
 data/raw/
 data/processed/
 *.csv

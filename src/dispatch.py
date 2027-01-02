@@ -9,6 +9,11 @@
 #              _clarke_wright; khong_do_gap là Clarke–Wright nguyên bản (bỏ hạn giao và mức ưu tiên); GMM và K-means
 #              chuyển thành phương án so sánh 'gmm', 'kmeans' (hàm _phan_cum_roi_chen); bỏ bước gán có sức chứa bằng MIP
 #              vì không còn phương án nào dùng; tên phương án lạ thì báo lỗi.
+# [AI] Cập nhật 02/01/2027, sau khi kiểm thử (Claude Code, mô hình Claude Opus 5.6, người yêu cầu: TN).
+# [AI] Prompt: "Sửa hai giới hạn mà ca kiểm thử B15, B16 tìm ra: tách điểm dừng có quá nhiều đơn; báo thiếu năng lực khi
+#              thiếu shipper." Cụ thể: gop_diem_dung nhận thêm Q; xoay_vong dời điểm dừng khi không shipper nào còn đủ chỗ
+#              (trước đây vẫn xếp, chuyến vượt Q); trạng thái chỉ đặt sau khi chốt các chuyến; trả thêm khoá du_phong để vẫn
+#              biết OR-Tools lỗi khi cùng lúc phải dời đơn.
 """Bài toán B: chia đơn của một khu trong một đợt cho các shipper đang ở trạm (mục 3.2, 6.5 của đặc tả).
 
 Phương án đề xuất: gộp điểm dừng, chọn điểm dừng theo mức ưu tiên (hạn giao, p_o), ghép chuyến bằng thuật toán tiết kiệm
@@ -158,9 +163,14 @@ def xep_thu_tu(D: np.ndarray, nut: list[int], ts: ThamSoB, nhanh: bool = False) 
 
 # ---------------------------------------------------------------- bước 0–1: điểm dừng, phạt, chọn
 
-def gop_diem_dung(don: pd.DataFrame, so_le: int = 4) -> pd.DataFrame:
-    """Gộp đơn cùng toạ độ (làm tròn so_le chữ số thập phân; 4 ≈ 11 m) thành điểm dừng."""
+def gop_diem_dung(don: pd.DataFrame, so_le: int = 4, Q: int | None = None) -> pd.DataFrame:
+    """Gộp đơn cùng toạ độ (làm tròn so_le chữ số thập phân; 4 ≈ 11 m) thành điểm dừng.
+
+    Có Q: chỗ nào nhiều hơn Q đơn thì tách thành nhiều điểm dừng, mỗi điểm tối đa Q đơn, đơn đến hạn sớm nhất vào điểm đầu."""
     k = don["lat"].round(so_le).astype(str) + "_" + don["lng"].round(so_le).astype(str)
+    if Q is not None and len(don) > Q:
+        phan = (don.groupby(k)["h"].rank(method="first", na_option="bottom") - 1) // Q
+        k = k.where(phan == 0, k + "_" + phan.astype(str))
     g = don.assign(_k=k).groupby("_k", sort=False)
     dd = g.agg(lat=("lat", "mean"), lng=("lng", "mean"), so_don=("order_id", "size"), phat=("phat", "sum"),
                co_M=("co_M", "max"), s_min=("s", "min"), h_min=("h", "min"), t_nhan_min=("t_nhan", "min"),
@@ -411,21 +421,21 @@ def chia_mot_dot(don: pd.DataFrame, shipper: list[str], t_w: float, t_sau: float
     don: order_id, lat, lng, t_nhan (phút), h (hạn giao, phút), so_lan_bi_doi, và cột p (cot_p).
     phuong_an: 'de_xuat' (Clarke–Wright có xét độ gấp), 'khong_do_gap' (Clarke–Wright nguyên bản), 'gmm', 'kmeans'
     (phân cụm rồi chèn theo độ gấp), 'xoay_vong'.
-    Trả dict: chuyen (list KetQuaChuyen), dd (bảng điểm dừng đã chọn), doi (order_id dời đợt), trang_thai, k_w, giay.
+    Trả dict: chuyen (list KetQuaChuyen), dd (bảng điểm dừng đã chọn), doi (order_id dời đợt), trang_thai, du_phong (có
+    chuyến phải xếp thứ tự bằng 2-opt vì OR-Tools lỗi hoặc hết giờ), k_w, giay.
+    trang_thai: THIEU_NANG_LUC nếu có đơn phải dời (quá sức chứa, không đủ shipper hoặc vượt H); không dời đơn nào nhưng
+    du_phong thì PHUONG_AN_DU_PHONG; còn lại OK.
     """
     if phuong_an not in PHUONG_AN:
         raise ValueError(f"phuong_an không hợp lệ: {phuong_an!r}; chọn một trong {PHUONG_AN}")
     t0 = time.perf_counter()
-    trang_thai = "OK"
     xet_do_gap = phuong_an not in ("khong_do_gap", "xoay_vong")
     d = tinh_phat(don, t_w, t_sau, cot_p if xet_do_gap else None)
-    dd_all = gop_diem_dung(d, ts.so_le)
+    dd_all = gop_diem_dung(d, ts.so_le, ts.Q)
     if not len(shipper) or not len(dd_all):
         return dict(chuyen=[], dd=dd_all.iloc[:0], doi=list(d["order_id"]), trang_thai="OK" if not len(dd_all)
-                    else "THIEU_NANG_LUC", k_w=0, giay=time.perf_counter() - t0)
+                    else "THIEU_NANG_LUC", du_phong=False, k_w=0, giay=time.perf_counter() - t0)
     dd, du = chon_diem_dung(dd_all, len(shipper) * ts.Q, xet_do_gap)
-    if len(du):
-        trang_thai = "THIEU_NANG_LUC"
     D = ma_tran_kc(dd["lat"].values, dd["lng"].values, ts)
     q = dd["so_don"].values
     n = len(dd)
@@ -440,6 +450,8 @@ def chia_mot_dot(don: pd.DataFrame, shipper: list[str], t_w: float, t_sau: float
                 if tai[j] + q[i - 1] <= ts.Q:
                     break
                 j = (j + 1) % len(shipper)
+            else:
+                continue                # không shipper nào còn đủ chỗ: dời đợt
             nhom[j].append(i); tai[j] += q[i - 1]
             j = (j + 1) % len(shipper)
         cum = [c for c in nhom if c]
@@ -462,9 +474,8 @@ def chia_mot_dot(don: pd.DataFrame, shipper: list[str], t_w: float, t_sau: float
         if thu_tu:
             gio, km, ve = thoi_gian_lo_trinh(thu_tu, D, bat_dau, ts)
             chuyen.append(KetQuaChuyen(s, thu_tu, gio, km, ve))
-    if du_phong and trang_thai == "OK":
-        trang_thai = "PHUONG_AN_DU_PHONG"
     da_giao = {i for c in chuyen for i in c.diem}
     doi = [o for l in du["don"] for o in l] + [o for i in nut if i not in da_giao for o in dd["don"].values[i - 1]]
-    return dict(chuyen=chuyen, dd=dd, doi=doi, trang_thai=trang_thai, k_w=len(chuyen),
+    trang_thai = "THIEU_NANG_LUC" if doi else "PHUONG_AN_DU_PHONG" if du_phong else "OK"
+    return dict(chuyen=chuyen, dd=dd, doi=doi, trang_thai=trang_thai, du_phong=du_phong, k_w=len(chuyen),
                 giay=time.perf_counter() - t0)
