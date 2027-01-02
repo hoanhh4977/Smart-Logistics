@@ -6,7 +6,7 @@
 **Nhóm:** 8 thành viên (6 IT, 2 Logistics)
 **Trụ cột Smart Logistics:** Tối ưu hóa động (trọng tâm), Dự báo dựa trên AI (đầu vào ưu tiên cho điều phối), kết hợp Tự động hóa (xử lý ngoại lệ, lập lại phương án khi có biến động)
 
-> Sơ đồ tổng quan: [So_do_pipeline_tong_quan.png](So_do_pipeline_tong_quan.png). Phân công: [Phan_cong_nhom.md](Phan_cong_nhom.md).
+> Sơ đồ luồng xử lý: mục 2.4 và mục 6.1. Phân công: [Phan_cong_nhom.md](Phan_cong_nhom.md).
 
 > **Nguyên tắc dữ liệu:** mọi đơn, vị trí, shipper, thời điểm nhận hàng và thời điểm giao đều là **dữ liệu thật** của `vn_lastmile_tanbinh`.
 ---
@@ -18,10 +18,10 @@
 | **Vấn đề** | Ở chặng cuối, đơn có trễ hay không phụ thuộc nhiều vào cách điều phối shipper: khu giao của mỗi shipper rộng hẹp không đều, shipper quá tải, đơn sắp hết hạn không được ưu tiên |
 | **Bài toán A** | **Phân vùng giao hàng và phân bổ shipper:** chia vùng phục vụ của một trạm giao hàng thành các khu cân bằng tải, quyết định mỗi khu cần bao nhiêu shipper (theo tháng) |
 | **Bài toán B** | **Ghép chuyến và chia đơn cho shipper:** mỗi đợt giao trong ngày, trong từng khu, ghép các điểm dừng cần giao thành các chuyến, mỗi chuyến giao cho một shipper, ưu tiên đơn sắp hết hạn và đơn có nguy cơ trễ cao |
-| **Thành phần dự báo** | Mô hình học máy ước lượng **xác suất trễ `p_o`** của mỗi đơn ngay khi trạm nhận đơn, trước khi điều phối. `p_o` dùng để (1) xếp ưu tiên trong bài toán B, (2) dự kiến số đơn nguy cơ cao của đợt sau |
+| **Thành phần dự báo** | Mô hình học máy ước lượng **xác suất trễ `p_o`** của mỗi đơn ngay khi trạm nhận đơn, trước khi điều phối. `p_o` dùng để xếp ưu tiên trong bài toán B |
 | **Phạm vi** | Quận Tân Bình, TP.HCM (`vn_lastmile_tanbinh`), **1 trạm thật duy nhất** (hub Tân Bình). Nhóm đóng vai bộ phận điều phối của trạm giao hàng |
 | **Đầu ra** | A: bản đồ các khu và số shipper mỗi khu. B: danh sách đơn và thứ tự giao của từng shipper trong mỗi đợt, các đơn dời sang đợt sau |
-| **Cách giải** | A: K-means có trọng số nhu cầu kết hợp bài toán gán cân bằng tải (MIP); số shipper mỗi khu chọn bằng **vét cạn** mọi cách chia (đếm bằng công thức chia kẹo Euler). B: gộp đơn cùng địa chỉ thành điểm dừng, xếp ưu tiên theo hạn giao và `p_o`, ghép chuyến bằng **thuật toán tiết kiệm Clarke–Wright** có ràng buộc sức chứa, thời lượng chuyến và hạn giao (số chuyến còn lại = số shipper điều trong đợt), rồi xếp thứ tự giao của từng chuyến (TSP) bằng OR-Tools; so sánh với cách phân cụm trước bằng GMM hoặc K-means. Dự báo: phân loại nhị phân (mô hình cây kết hợp), K-fold theo thời gian, hiệu chỉnh xác suất. Bản đồ giả lập: mạng đường OSM, khoảng cách bằng Dijkstra và A* (mục 6.8). Tóm tắt các bài toán tối ưu: mục 6.1 |
+| **Cách giải** | A: K-means có trọng số nhu cầu kết hợp bài toán gán cân bằng tải (MIP); số shipper mỗi khu chọn bằng **vét cạn** mọi cách chia (đếm bằng công thức chia kẹo Euler). B: gộp đơn cùng địa chỉ thành điểm dừng, xếp ưu tiên theo hạn giao và `p_o`, ghép chuyến bằng **thuật toán tiết kiệm Clarke–Wright** có ràng buộc sức chứa, thời lượng chuyến và hạn giao (số chuyến còn lại = số shipper điều trong đợt), rồi xếp thứ tự giao của từng chuyến (TSP) bằng OR-Tools; so sánh với cách phân cụm trước bằng GMM hoặc K-means. Dự báo: phân loại nhị phân bằng LightGBM, chọn tham số bằng K-fold theo thời gian (mục 6.4). Bản đồ giả lập: mạng đường OSM, khoảng cách bằng Dijkstra và A* (mục 6.8). Tóm tắt các bài toán tối ưu: mục 6.1 |
 | **Đối chứng** | **Cách làm thật** ghi trong dữ liệu: khu giao thật của từng shipper (A) và cách chia đơn, thứ tự giao thật (B). Thêm đối chứng theo quy tắc: chia xoay vòng; và phương pháp định tuyến kinh điển: Clarke–Wright nguyên bản, không xét độ gấp (B) |
 | **Chỉ số chính** | Tỷ lệ đơn giao trễ; chỉ số phụ: tổng km, độ lệch tải giữa các shipper, số đơn tồn |
 | **Dữ liệu** | `vn_lastmile_tanbinh` (Giao Hàng Nhanh, quận Tân Bình, TP.HCM), 9 tháng (03/2026–11/2026), dữ liệu thật đã ẩn danh. File `data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv` |
@@ -34,23 +34,23 @@
 
 Trạm Tân Bình (hub Giao Hàng Nhanh, toạ độ 10,808°N – 106,659°E) phục vụ 8 khu vực địa lý (`khu_goc` R01–R08), cách hub 1,4–6,2 km, chia thành khoảng 450 **AOI** (khu nhà, toà văn phòng, trường học...). Mỗi shipper nhận hàng tại trạm (`accept_time`) rồi đi giao (`delivery_time`); hiện trạng được đo trực tiếp từ dữ liệu.
 
-**Quy mô (tập train 01/06–31/08, 91 ngày):**
+**Quy mô (tập train 01/06–31/08, 92 ngày):**
 
 | Chỉ số | Giá trị |
 |---|---|
 | Tổng đơn | 29.746 |
-| Đơn mỗi ngày (trung bình) | 327 (ít nhất 126, nhiều nhất 620) |
-| Shipper mỗi ngày (trung bình) | 12,3 (6–18) |
+| Đơn mỗi ngày (trung bình) | 323 (ít nhất 220, nhiều nhất 620) |
+| Shipper mỗi ngày (trung bình) | 12,6 (8–17) |
 | Số AOI | 450 |
-| Tỷ lệ trễ (hạn 4 giờ) | 20,7% ≈ **68 đơn trễ mỗi ngày** |
+| Tỷ lệ trễ (hạn 4 giờ) | 20,7% ≈ **67 đơn trễ mỗi ngày** |
 
 **Quy trình điều phối hiện tại:**
 
 | Bước | Ai thực hiện | Cách làm hiện tại (đo từ dữ liệu) | Hạn chế |
 |---|---|---|---|
 | 1. Hàng về trạm | Trạm | Hàng vào theo nhiều lô (đợt 1–6), shipper nhận tại trạm (`accept_time`) | Lượng đơn dao động mạnh theo giờ và ngày |
-| 2. Chia khu | Quản lý trạm | Mỗi shipper giữ một tập AOI (suy ra từ đơn thật) | Tải giữa các shipper lệch nhau; khu rộng làm shipper chạy xa |
-| 3. Chia đơn | Quản lý trạm | Đơn thuộc AOI nào thì giao cho shipper của AOI đó, không cân tải theo ngày | Shipper quá tải thì đơn phải chờ |
+| 2. Chia khu | Quản lý trạm | Mỗi AOI có một shipper quen; các shipper quen này giao 64% tổng số đơn (suy ra từ đơn thật). Ranh giới khu không chặt: mỗi shipper đi trung bình 3 trong 8 khu vực mỗi ngày | Tải giữa các shipper lệch nhau; khu rộng làm shipper chạy xa |
+| 3. Chia đơn | Quản lý trạm | Đơn của một AOI phần lớn giao cho shipper quen của AOI đó; số đơn mỗi shipper trong ngày rất lệch nhau (hệ số biến thiên khoảng 0,5, notebook 06) | Shipper quá tải thì đơn phải chờ |
 | 4. Giao hàng | Shipper | Giao theo thứ tự thuận tiện, không tối ưu lộ trình | Đơn cuối chuyến giao muộn, dễ trễ |
 | 5. Ghi nhận | Hệ thống | `delivery_time` so với hạn giao (mục 4.3) | Chỉ biết trễ **sau khi** đã trễ, không cảnh báo trước |
 
@@ -58,9 +58,9 @@ Trạm Tân Bình (hub Giao Hàng Nhanh, toạ độ 10,808°N – 106,659°E) p
 
 Phân tích tập train (`notebooks/04_phan_tich_tre.ipynb`) cho thấy ba vấn đề, xếp theo mức tác động:
 
-**(1) Tỷ lệ trễ cao và lệch mạnh giữa các khu.** Tỷ lệ trễ chung 20,7% (hạn 4 giờ), nhưng khu R04 (gần trạm) chỉ 12,5% còn khu R06 tới 34,7% — **chênh gần 2,8 lần**. Khách ở R06 và R02 phàn nàn nhiều hơn hẳn.
+**(1) Tỷ lệ trễ cao và lệch mạnh giữa các khu.** Tỷ lệ trễ chung 20,7% (hạn 4 giờ), nhưng khu R04 (gần trạm) chỉ 12,5% còn khu R06 tới 34,7%, **chênh gần 2,8 lần**. Khu cao thứ hai là R02 (24,9%).
 
-**(2) Nguyên nhân chính là thứ tự giao dồn trong chuyến, không phải "nhiều đơn".** Cần phân biệt rõ: **một shipper giao nhiều đơn không có nghĩa là họ giao trễ.** Khu R04 có 21,7% đơn thuộc shipper "quá tải" (nhận hơn 14 đơn/đợt, tức quá số đơn giao kịp trong 4 giờ) nhưng chỉ trễ 13,0%, ngang đơn không quá tải (13,3%), vì các đơn ở gần nhau và gần trạm. Yếu tố quyết định là **đơn đứng thứ mấy trong chuyến**:
+**(2) Nguyên nhân chính là thứ tự giao dồn trong chuyến, không phải "nhiều đơn".** Cần phân biệt rõ: **một shipper giao nhiều đơn không có nghĩa là họ giao trễ.** Ở hai đợt đầu ngày, khu R04 có 21,7% đơn thuộc shipper "quá tải" (nhận hơn 14 đơn/đợt, tức quá số đơn giao kịp trong 4 giờ) nhưng chỉ trễ 13,0%, ngang đơn không quá tải (13,3%), vì các đơn ở gần nhau và gần trạm. Yếu tố quyết định là **đơn đứng thứ mấy trong chuyến**:
 
    | Thứ tự giao trong chuyến (chuyến ≥ 6 đơn) | Tỷ lệ trễ |
    |---|---|
@@ -68,19 +68,19 @@ Phân tích tập train (`notebooks/04_phan_tich_tre.ipynb`) cho thấy ba vấn
    | Đơn thứ 4–6 | 5,3% |
    | Đơn thứ 7–10 | 12,7% |
    | Đơn thứ 11–15 | 33,1% |
-   | Đơn thứ 15 trở đi | 75,5% |
+   | Đơn thứ 16 trở đi | 75,5% |
 
    Một shipper chỉ giao kịp khoảng **14 đơn trong 4 giờ** (mỗi điểm ~9,6 phút dừng giao + ~4,1 phút di chuyển ~1 km, trừ ~37 phút chờ trước khi xuất phát). Chuyến quá dài thì các đơn cuối chắc chắn vượt hạn. Đây chính là phần **bài toán B** (chia đơn + xếp lộ trình) tác động được.
 
-   **Tải phải tính theo điểm dừng, không theo số đơn.** Nhiều đơn giao cùng một địa chỉ (cùng nhà, cùng toà nhà) thì shipper chỉ dừng **một lần**, nên tải thật của shipper là số **điểm dừng** cộng quãng đường giữa các điểm, chứ không phải số đơn. Vì vậy mọi phép đo tải (độ lệch tải, "quá tải") và thời gian giao trong đề tài đều tính theo điểm dừng (định nghĩa ở mục 4.4). *Tỷ lệ đơn trùng điểm dừng: TN tính trong `notebooks/03_tham_so.ipynb`.*
+   **Tải phải tính theo điểm dừng, không theo số đơn.** Nếu nhiều đơn giao cùng một địa chỉ (cùng nhà, cùng toà nhà) thì shipper chỉ dừng **một lần**, nên tải thật của shipper là số **điểm dừng** cộng quãng đường giữa các điểm, chứ không phải số đơn. Vì vậy mọi phép đo tải (độ lệch tải, "quá tải") và thời gian giao trong đề tài đều tính theo điểm dừng (định nghĩa ở mục 4.4). Trên dữ liệu này hai cách tính gần bằng nhau: chỉ 1,9% đơn của tập train trùng điểm dừng với đơn khác, nên số điểm dừng chỉ ít hơn số đơn 1,0% (`notebooks/07_diem_dung.ipynb`).
 
-**(3) Dồn đơn cho một số shipper.** Ở khu R06, 48,6% đơn rơi vào shipper quá tải (trễ 42,7% so với 31,2% ở đơn không quá tải); khu R02 là 26,3% (trễ 36,9% so với 22,6%). Đây là phần **bài toán A** (phân vùng cân tải) tác động được.
+**(3) Dồn đơn cho một số shipper.** Ở hai đợt đầu ngày, khu R06 có 21,7% đơn rơi vào shipper quá tải (trễ 45,5% so với 34,4% ở đơn không quá tải); khu R02 là 11,2% (trễ 36,4% so với 25,1%). Đây là phần **bài toán A** (phân vùng cân tải) tác động được.
 
-**Khoảng cách tới trạm chỉ là yếu tố phụ:** tỷ lệ trễ tăng từ 10,4% (dưới 1 km) lên 26,8% (trên 6 km) — tăng chậm. Khoảng cách và khu vực cùng nhau chỉ giải thích khoảng 4% biến thiên của trễ (pseudo R² ≈ 0,04); phần lớn còn lại đến từ **cách điều phối**, tức phần đề tài cải thiện được. Phân bố giờ giao và tỷ lệ trễ theo giờ: [phan_bo_gio_giao.png](../figures/phan_bo_gio_giao.png).
+**Khoảng cách tới trạm chỉ là yếu tố phụ:** tỷ lệ trễ tăng từ 10,4% (dưới 1 km) lên 26,8% (trên 6 km), tăng chậm. Khoảng cách và khu vực cùng nhau chỉ giải thích khoảng 4% biến thiên của trễ (pseudo R² ≈ 0,04); phần lớn còn lại đến từ **cách điều phối**, tức phần đề tài cải thiện được. Phân bố giờ giao và tỷ lệ trễ theo giờ: [phan_bo_gio_giao.png](../figures/phan_bo_gio_giao.png).
 
 ### 2.3. Chi phí của hiện trạng
 
-Dữ liệu không ghi chi phí. Nhóm chỉ lượng hoá các khoản **thay đổi được nhờ giải pháp**, trên quy mô tập train (trung bình 12,3 shipper và 68 đơn trễ mỗi ngày). Hai khoản **không đổi giữa các phương án** nên không đưa vào:
+Dữ liệu không ghi chi phí. Nhóm chỉ lượng hoá các khoản **thay đổi được nhờ giải pháp**, trên quy mô tập train (trung bình 12,6 shipper và 67 đơn trễ mỗi ngày). Hai khoản **không đổi giữa các phương án** nên không đưa vào:
 
 - **Thu nhập shipper theo đơn:** GHN trả theo sản lượng, tức (số đơn giao thành công + số điểm lấy/trả hàng) × đơn giá phụ cấp của vùng (Glints, 2026). Cùng một lượng đơn thì tổng tiền trả gần như không đổi, dù chia đơn hay xếp lộ trình thế nào.
 - **Nhiên liệu:** shipper tự trả, khoản này đã nằm trong thu nhập. Xe máy tiêu thụ khoảng 2 L/100 km, giá xăng E10 khoảng 20.340 ₫/L (kỳ điều hành 21/12/2026), tức khoảng 400 ₫/km. Quãng đường giảm được báo cáo qua chỉ số tổng km (mục 7.1), không quy ra chi phí của trạm.
@@ -89,9 +89,9 @@ Dữ liệu không ghi chi phí. Nhóm chỉ lượng hoá các khoản **thay �
 
 | | Cách tính | Giá trị |
 |---|---|---|
-| Mỗi ngày | 68 đơn trễ × 21.000 ₫ | ≈ **1,43 triệu ₫** |
-| Mỗi tháng (30 ngày) | | ≈ **42,8 triệu ₫** |
-| Mỗi năm (365 ngày) | | ≈ **521 triệu ₫** |
+| Mỗi ngày | 67 đơn trễ × 21.000 ₫ | ≈ **1,41 triệu ₫** |
+| Mỗi tháng (30 ngày) | | ≈ **42,2 triệu ₫** |
+| Mỗi năm (365 ngày) | | ≈ **514 triệu ₫** |
 
 - **Căn cứ đơn giá:** 21.000 ₫ là cước nội thành TP.HCM cho đơn 0–3 kg của GHN. Theo chính sách bồi thường của GHN (áp dụng cho đơn trước 20/05/2026), đơn phát cho người nhận trễ so với thời gian toàn trình thì GHN **không thu cước** đơn đó.
 - **Hạn chế:** GHN tính trễ theo thời gian toàn trình (khoảng 1 ngày với đơn nội thành), còn đề tài dùng mốc 4 giờ (mục 4.3), chặt hơn nhiều. Bản chính sách bồi thường mới (từ 20/05/2026) cũng không ghi rõ điều khoản cho đơn giao trễ. Vì vậy đây là **ước lượng minh hoạ bậc độ lớn**, không phải chi phí GHN thực chịu.
@@ -108,21 +108,21 @@ Chuỗi tác động: đơn trễ → người nhận phàn nàn, huỷ hoặc t
 | Sendcloud (2025) | Giao trễ làm giảm lòng tin ở 31,9% khách |
 | Bringg (2026) | Giao trễ là nguyên nhân số 1 khiến khách rời bỏ |
 
-**Minh hoạ:** 68 đơn trễ/ngày ≈ 2.040 người nhận gặp đơn trễ mỗi tháng. Nếu 14% bỏ đi như khảo sát Voxware, khoảng **285 người/tháng** có nguy cơ mất. Các khảo sát làm ở Mỹ và Anh, tính trễ theo **ngày** so với ngày hứa, nên chỉ dùng để minh hoạ xu hướng, không quy ra tiền.
+**Minh hoạ:** 67 đơn trễ/ngày ≈ 2.010 người nhận gặp đơn trễ mỗi tháng. Nếu 14% bỏ đi như khảo sát Voxware, khoảng **281 người/tháng** có nguy cơ mất. Các khảo sát làm ở Mỹ và Anh, tính trễ theo **ngày** so với ngày hứa, nên chỉ dùng để minh hoạ xu hướng, không quy ra tiền.
 
 **(3) Số shipper cần thiết**
 
-Mỗi shipper có những khoản chi **cố định theo đầu người**, không phụ thuộc số đơn: tuyển dụng và đào tạo, trang bị (đồng phục, thùng hàng, tài khoản), công quản lý trạm, tuyển bù người nghỉ việc, và lương cứng nếu có. Nếu cùng lượng đơn mà cần ít shipper hơn, trạm **không phải tuyển thêm người**, kể cả khi nhu cầu tăng (tập test đã đông hơn tập train, có ngày lên tới 620 đơn).
+Mỗi shipper có những khoản chi **cố định theo đầu người**, không phụ thuộc số đơn: tuyển dụng và đào tạo, trang bị (đồng phục, thùng hàng, tài khoản), công quản lý trạm, tuyển bù người nghỉ việc, và lương cứng nếu có. Nếu cùng lượng đơn mà cần ít shipper hơn, trạm **không phải tuyển thêm người**, kể cả khi nhu cầu tăng (tập test đã đông hơn tập train: trung bình 337 so với 323 đơn mỗi ngày).
 
 *Ước lượng thô:* mỗi đơn tốn khoảng 13,7 phút, gồm 9,6 phút dừng giao và 4,1 phút di chuyển (mục 2.2). Giải pháp không rút ngắn được phần dừng giao, chỉ rút ngắn phần di chuyển nhờ khu gọn hơn và lộ trình tối ưu hơn:
 
-| Giả sử giảm được quãng đường | Thời gian mỗi đơn | Số shipper cần (hiện 12,3) |
+| Giả sử giảm được quãng đường | Thời gian mỗi đơn | Số shipper cần (hiện 12,6) |
 |---|---|---|
-| 20% | 12,9 phút | ≈ 11,6 |
-| 30% | 12,5 phút | ≈ 11,2 |
-| 40% | 12,1 phút | ≈ 10,8 |
+| 20% | 12,9 phút | ≈ 11,8 |
+| 30% | 12,5 phút | ≈ 11,5 |
+| 40% | 12,1 phút | ≈ 11,1 |
 
-Tức khoảng **từ 12 xuống còn 11 shipper/ngày**. Con số không lớn vì khoảng 70% thời gian là dừng giao. Ước lượng này chỉ tính khối lượng công việc, **chưa** tính lợi ích từ việc ưu tiên đơn gấp và cân tải (phần giảm trễ chính), nên số thật có thể tốt hơn. **Số chính thức lấy từ KB4 (mục 7.2).** Nếu cần quy ra tiền: số shipper không cần tuyển × chi phí cố định mỗi shipper, chạy độ nhạy với vài mức chi phí, vì chưa có số thật của doanh nghiệp.
+Tức bớt được khoảng **1 shipper mỗi ngày**. Con số không lớn vì khoảng 70% thời gian là dừng giao. Ước lượng này chỉ tính khối lượng công việc, **chưa** tính lợi ích từ việc ưu tiên đơn gấp và cân tải (phần giảm trễ chính), nên số thật có thể tốt hơn. **Số chính thức lấy từ KB4 (mục 7.2).** Nếu cần quy ra tiền: số shipper không cần tuyển × chi phí cố định mỗi shipper, chạy độ nhạy với vài mức chi phí, vì chưa có số thật của doanh nghiệp.
 
 *Nguồn mục 2.3:* GHN – Chính sách bồi thường cho đơn trước 20/05/2026 (ghn.vn/pages/chinh-sach-boi-thuong-cua-ghn); GHN – Bảng giá dịch vụ giao hàng (ghn.vn/pages/dich-vu-giao-hang); Glints – Mức lương shipper (glints.com/vn/blog/muc-luong-shipper); Báo Văn Hóa – Giá xăng dầu 21/12/2026; Znews và Spritmonitor – mức tiêu hao xăng xe máy Honda; project44 qua Retail Brew (2024); Voxware qua SupplyChainBrain (2014); Sendcloud (2025); Bringg (2026). *L2 kiểm tra lại các báo cáo gốc trước khi trích dẫn chính thức.*
 
@@ -188,7 +188,7 @@ Thành phần dự báo chạy ngay khi trạm nhận đơn và trả `p_o` cho 
   - Mỗi AOI thuộc đúng một khu: `Σ_z x_uz = 1`. **Không tách AOI** (một AOI là một khu nhà hoặc tòa nhà).
   - Cân bằng tải: `(1 − β) · D/Z ≤ Σ_u d_u · x_uz ≤ (1 + β) · D/Z`, với `D = Σ d_u`, `β` là độ lệch cho phép (mặc định 0,15).
   - Phân bổ shipper: `n_z ≥ 1` nguyên, `Σ_z n_z = K`. Chọn `n_z` sao cho **tải mỗi shipper lớn nhất là nhỏ nhất**: `min max_z (tải_z / n_z)`; nếu hoà, chọn cách gần tỷ lệ tải nhất. `K` là **số shipper thật** của trạm (mục 4.4). Cách giải ở mục 6.3, bước 4.
-- **Điều kiện lập lại vùng:** đầu mỗi tháng, hoặc khi tải thực tế của một khu lệch quá `γ` (mặc định 30%) so với tải thiết kế trong 7 ngày liên tiếp.
+- **Điều kiện lập lại vùng:** đầu mỗi tháng, hoặc khi tải thực tế của một khu lệch quá `γ` (mặc định 30%) so với tải thiết kế trong 7 ngày liên tiếp. Đây là quy tắc cho lúc vận hành lâu dài; phần thực nghiệm chỉ có một tháng test nên dùng một bản đồ khu cố định (mục 10).
 
 **Bảng đặc tả**
 
@@ -245,7 +245,7 @@ Thành phần dự báo chạy ngay khi trạm nhận đơn và trả `p_o` cho 
 ### 4.1. Dữ liệu nguồn: `vn_lastmile_tanbinh`
 
 - **File:** `data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv` (đơn giao hàng, ~97.6 nghìn dòng sau khi bỏ dòng trùng) và `trajectory_2026-10.csv` (quỹ đạo GPS shipper tháng 10, chưa dùng).
-- **Phát hiện quan trọng (notebook 02, mục 0):** `accept_gps_lat/lng` trùng nhau giữa mọi `region_id` (cùng một điểm nhận hàng vật lý) và phần lớn shipper giao ở nhiều `region_id` khác nhau (27/43 shipper giao đủ cả 8 `region_id`) → **chỉ có 1 trạm thật** (hub Tân Bình). `region_id` ở đây chỉ là nhãn khu vực địa lý (phường), đổi tên thành `khu_goc` trong dữ liệu đã xử lý, dùng để xem độ lệch theo khu vực chứ không phải để chọn trạm.
+- **Phát hiện quan trọng (notebook 02, mục 0):** `accept_gps_lat/lng` trùng nhau giữa mọi `region_id` (cùng một điểm nhận hàng vật lý) và phần lớn shipper giao ở nhiều `region_id` khác nhau (tính cả 9 tháng, 27/43 shipper giao đủ cả 8 `region_id`) → **chỉ có 1 trạm thật** (hub Tân Bình). `region_id` ở đây chỉ là nhãn khu vực địa lý (phường), đổi tên thành `khu_goc` trong dữ liệu đã xử lý, dùng để xem độ lệch theo khu vực chứ không phải để chọn trạm.
 - **Chất lượng dữ liệu thô:** có ô trống ở `courier_id` (1.122 dòng), `aoi_id` (4.897 dòng), `accept_time`/`delivery_time`, một số toạ độ `lat`/`lng` bị hoán đổi hoặc bằng 0, và 54 dòng trùng hoàn toàn — đều được loại ở bước làm sạch (notebook 02).
 - **Nguồn:** dữ liệu `vn_lastmile_tanbinh` trên Hugging Face.
 
@@ -260,7 +260,7 @@ Thành phần dự báo chạy ngay khi trạm nhận đơn và trả `p_o` cho 
 | `delivery_time`, `delivery_gps_lng/lat` | Thời điểm và vị trí giao thật | Nhãn trễ; thứ tự giao thật; ước lượng tốc độ |
 | `ds` | Ngày, dạng `MMDD` | Chia dữ liệu theo thời gian |
 
-Thời gian có dạng `MM-DD HH:MM:SS`, **không có năm**, nên không xác định được thứ trong tuần.
+Thời gian có dạng `MM-DD HH:MM:SS`, **không ghi năm**. Bộ dữ liệu là của năm 2026, còn khi đọc nhóm gán năm giả định 2000 cho gọn. Vì vậy đặc trưng "thứ trong tuần" của mô hình dự báo lệch đều 3 ngày so với lịch thật (thứ Hai thật được ghi là thứ Năm). Mỗi nhãn vẫn ứng với đúng một thứ, nên chu kỳ tuần không mất; thử tính lại theo lịch 2026 thì PR-AUC trên test gần như không đổi (0,513 so với 0,515).
 
 **Làm sạch** (notebook 02): bỏ dòng trùng hoàn toàn; bỏ đơn thiếu `courier_id`, `aoi_id`, `accept_time` hoặc `delivery_time`; bỏ đơn có `delivery_time < accept_time`; bỏ tọa độ cách tâm quá 100 km (bắt được cả toạ độ hoán đổi và toạ độ bằng 0).
 
@@ -268,7 +268,7 @@ Thời gian có dạng `MM-DD HH:MM:SS`, **không có năm**, nên không xác �
 
 | Thành phần | Dữ liệu thật dùng | Lấy từ | Phần không lấy trực tiếp từ dữ liệu |
 |---|---|---|---|
-| **Dự báo** | Mọi đơn của thành phố trong 6 tháng | Nhãn: `delivery_time` so với `h_o`. Đặc trưng: `aoi_id`, `aoi_type`, `region_id`, `accept_time`, tọa độ, tải của trạm | **Quy tắc hạn giao** `h_o` (mục 4.3) |
+| **Dự báo** | Mọi đơn của trạm trong 3 tháng train (29.746 đơn) để huấn luyện; tháng 9 và tháng 10 để kiểm tra | Nhãn: `delivery_time` so với `h_o`. Đặc trưng: `aoi_id`, `aoi_type`, `region_id`, `accept_time`, tọa độ, tải của trạm | **Quy tắc hạn giao** `h_o` (mục 4.3) |
 | **Bài toán A** | AOI và số đơn thật mỗi AOI mỗi ngày; khu giao thật của từng shipper làm đối chứng | `aoi_id`, `lng`, `lat`, `ds`, `courier_id` | **Không có** |
 | **Bài toán B** | Đơn thật trong tập test: vị trí, thời điểm về trạm, `p_o`; shipper có mặt thật mỗi ngày | `order_id`, `lng`, `lat`, `accept_time`, `courier_id`, `ds` | **Không có tham số tự đặt**; `v`, `t_dv`, `Q`, `t_cho` ước lượng từ dữ liệu (mục 4.4); `H` chọn trên validation (mục 6.1) |
 
@@ -285,18 +285,18 @@ Dữ liệu **không có trường hạn giao**. Nhóm tự đặt một quy t�
 
 - **Quy tắc: giao trong 4 giờ kể từ lúc trạm nhận đơn**, tức `h_o = accept_time + 4 giờ`.
 - **Đơn trễ:** `delivery_time > h_o`.
-- **Lý do chọn mốc 4 giờ** (số liệu từ `notebooks/02_lam_sach.ipynb`, `notebooks/05_do_nhay_han_giao.ipynb`, 9 tháng): thời gian giao thực tế có trung vị 2,3 giờ nhưng đuôi dài tới hơn 1 ngày (P90 khoảng 6,3 giờ). Mốc 3 giờ cho tỷ lệ trễ 34,4%, vượt ngưỡng hợp lý 30%; mốc 4 giờ cho tỷ lệ trễ trong khoảng hợp lý:
+- **Lý do chọn mốc 4 giờ** (số liệu từ `notebooks/02_lam_sach.ipynb`, `notebooks/05_do_nhay_han_giao.ipynb`): thời gian giao thực tế có trung vị 2,3 giờ nhưng đuôi dài tới hơn 1 ngày (P90 khoảng 6,3 giờ trên cả 9 tháng, 7,0 giờ trên các tháng 6–10 mà đề tài dùng). Mốc 3 giờ cho tỷ lệ trễ 34,4%, vượt ngưỡng hợp lý 30%; mốc 4 giờ cho tỷ lệ trễ trong khoảng hợp lý:
 
   | Quy tắc | Tỷ lệ trễ (tập train) |
   |---|---|
   | Giao trong 2 giờ | 57,3% |
   | Giao trong 3 giờ | 34,4% |
   | **Giao trong 4 giờ (chọn)** | **20,7%** |
-  | Giao trong 5 giờ | thấp hơn, dùng để kiểm tra độ nhạy |
+  | Giao trong 5 giờ | 14,8% |
 
   Với 4 giờ, tỷ lệ trễ chung (22% trên toàn bộ dữ liệu sạch, notebook 02) nằm trong khoảng hợp lý (5–30%) và khác biệt rõ giữa các `khu_goc` (R04 khoảng 12,5%, R06 khoảng 34,7%, tập train).
 - L2 tìm căn cứ cho quy tắc (cam kết giao nhanh trong vài giờ của các hãng giao hàng đô thị, các bài báo về giao hàng trong ngày) và đưa vào mục 1.5.
-- **Phân tích độ nhạy:** chạy lại với 2, 3 và 5 giờ quanh mốc 4 giờ đã chọn (`notebooks/05_do_nhay_han_giao.ipynb`); thứ hạng các `khu_goc` **không hoàn toàn ổn định** giữa các mốc: khu R04 luôn trễ ít nhất, R06 luôn trễ nhiều nhất, các khu còn lại đổi chỗ tuỳ mốc.
+- **Phân tích độ nhạy:** tính lại tỷ lệ trễ của hiện trạng với 2, 3 và 5 giờ quanh mốc 4 giờ đã chọn (`notebooks/05_do_nhay_han_giao.ipynb`) và chạy lại bài toán B với 3 và 5 giờ (`notebooks/10_kich_ban.ipynb`, mục 4); thứ hạng các `khu_goc` **không hoàn toàn ổn định** giữa các mốc: khu R04 luôn trễ ít nhất, R06 luôn trễ nhiều nhất, các khu còn lại đổi chỗ tuỳ mốc.
 
 ### 4.4. Tham số vận hành: ước lượng từ dữ liệu
 
@@ -305,7 +305,7 @@ Dữ liệu **không có trường hạn giao**. Nhóm tự đặt một quy t�
 | Vị trí trạm | hub | Trung vị tọa độ `accept_gps_lng/lat` của các đơn thuộc trạm (shipper nhận hàng tại trạm) |
 | Số shipper mỗi ngày | `K_D` | Số `courier_id` khác nhau có giao đơn trong ngày `D` ở trạm |
 | Số shipper thường trực | `K` | Trung vị của `K_D` trên tập train, dùng cho bài toán A |
-| Điểm dừng | `i` | Các đơn cần giao của khu trong cùng đợt có **toạ độ GPS giao trùng nhau** (làm tròn 4 chữ số thập phân, khoảng 11 m) gộp thành một điểm dừng; khi tính lại cách làm thật thì gộp trong từng chuyến của từng shipper. Không dùng `aoi_id` để gộp vì một AOI có nhiều nhà. TN báo tỷ lệ đơn trùng toạ độ |
+| Điểm dừng | `i` | Các đơn cần giao của khu trong cùng đợt có **toạ độ GPS giao trùng nhau** (làm tròn 4 chữ số thập phân, khoảng 11 m) gộp thành một điểm dừng; khi tính lại cách làm thật thì gộp trong từng chuyến của từng shipper. Không dùng `aoi_id` để gộp vì một AOI có nhiều nhà. Trên tập train, 1,9% đơn trùng điểm dừng với đơn khác (notebook 07) |
 | Tốc độ di chuyển | `v` | Hồi quy trên các cặp **điểm dừng** liên tiếp của cùng shipper: `Δt = t_dv + ρ · khoảng_cách / v` |
 | Thời gian giao mỗi điểm dừng | `t_dv` | Hệ số chặn của hồi quy trên (tính trên điểm dừng, không trên đơn, để đơn cùng địa chỉ không bị tính thời gian dừng hai lần) |
 | Hệ số đường vòng | `ρ` | Trung vị của (khoảng cách theo mạng đường ÷ khoảng cách chim bay) trên các cặp đơn giao liên tiếp thật, khoảng cách mạng đường tính bằng Dijkstra trên bản đồ OSM (mục 6.8). Khi chưa dựng xong bản đồ thì gộp vào `v` |
@@ -314,7 +314,7 @@ Dữ liệu **không có trường hạn giao**. Nhóm tự đặt một quy t�
 | Thời lượng tối đa một chuyến | `H` | Chọn trên validation trong lưới {240, 300, 360} phút (mục 6.1), dựa trên phân phối thời lượng chuyến thật tính bằng bộ đánh giá (trung vị khoảng 170 phút, P90 khoảng 330 phút); hiện `H = 360` phút. Không lấy khoảng cách giữa hai đợt làm giới hạn, vì các đợt buổi sáng quá sát nhau. Trong `tham_so` của hàm `chia_don`, `H` là khóa `H_w`, đơn vị giờ |
 | Khoảng chờ trước khi xuất phát | `t_cho(trạm, w)` | Theo từng trạm và từng đợt, trên tập train: trung vị của (giờ giao đơn đầu tiên của chuyến − giờ nhận muộn nhất của chuyến − thời gian chặng đầu theo mô hình `khoảng_cách / v + t_dv`). Thay cho `t_cb` chung (thời gian chuẩn bị đầu chuyến), không giới hạn trên |
 
-**Vì sao cần `t_cho`:** shipper không đi giao ngay sau khi nhận hàng xong, và khoảng chờ khác nhau theo khu vực và theo giờ. Trên tập train (`notebooks/03_tham_so.ipynb` mục 6b, `notebooks/04_phan_tich_tre.ipynb` mục 6), `t_cho` đợt 1 dao động rất mạnh theo `khu_goc`: từ khoảng 9 phút (R04, đông đơn nhất, gần trạm) đến khoảng 124 phút (R02); các đợt chiều muộn (5–6) đều dưới 20 phút. Dữ liệu không cho biết shipper làm gì trong khoảng này. Nếu bộ đánh giá cho shipper xuất phát ngay đầu đợt với một thời gian chuẩn bị chung, các phương án mới sẽ giảm trễ buổi sáng **chỉ nhờ giả định**. Kiểm chứng trên val: dùng `t_cho` thay `t_cb` chung làm sai số trung vị giờ giao giảm từ +14,2 xuống +0,8 phút, và lệch tỷ lệ trễ theo khu giảm từ 4,9 xuống 4,4 điểm %. Vì vậy `t_cho` được giữ nguyên như thực tế và **áp dụng như nhau cho mọi phương án**, kể cả cách làm thật khi tính lại; đề tài chỉ cải thiện phần chia đơn và xếp lộ trình. TN ước lượng lại `t_cho` trong `notebooks/03_tham_so.ipynb` và lưu vào `tham_so.json`.
+**Vì sao cần `t_cho`:** shipper không đi giao ngay sau khi nhận hàng xong, và khoảng chờ khác nhau theo khu vực và theo giờ. Trên tập train (`notebooks/03_tham_so.ipynb` mục 6b, `notebooks/04_phan_tich_tre.ipynb` mục 6), `t_cho` đợt 1 dao động rất mạnh theo `khu_goc`: từ khoảng 6 phút (R08) và 9 phút (R04, đông đơn nhất, gần trạm) đến khoảng 124 phút (R02); các đợt chiều muộn (5–6) phần lớn dưới 20 phút, trừ đợt 6 của R06 (49 phút) và R02 (21 phút). Dữ liệu không cho biết shipper làm gì trong khoảng này. Nếu bộ đánh giá cho shipper xuất phát ngay đầu đợt với một thời gian chuẩn bị chung, các phương án mới sẽ giảm trễ buổi sáng **chỉ nhờ giả định**. Kiểm chứng trên val: dùng `t_cho` thay `t_cb` chung làm sai số trung vị giờ giao giảm từ +14,2 xuống +0,8 phút, và lệch tỷ lệ trễ theo khu giảm từ 4,9 xuống 4,4 điểm %. Vì vậy `t_cho` được giữ nguyên như thực tế và **áp dụng như nhau cho mọi phương án**, kể cả cách làm thật khi tính lại; đề tài chỉ cải thiện phần chia đơn và xếp lộ trình. Các đợt 1–6 ở đoạn này tính riêng cho từng khu (`notebooks/03_tham_so.ipynb`, lưu trong `tham_so.json`). Bộ chạy lại của bài toán B dùng ba đợt gốc ở mức trạm, nên `t_cho` cũng lấy ở mức trạm: 9,9, 13,0 và 9,1 phút.
 
 Mọi kết luận kèm **phân tích độ nhạy**: thay `v`, `t_dv`, `Q`, `t_cho` ±20%, kiểm tra thứ hạng giữa các phương án có đổi không.
 
@@ -338,20 +338,18 @@ Theo `khu_goc` (8 khu vực địa lý trong vùng phục vụ của trạm, kh�
 | R05 | 4.019 | 24,0% |
 | R06 | 3.810 | 34,7% |
 | R07 | 2.492 | 17,6% |
-| R01 | 1.927 | 18,4%* |
-| R03 | 2.419 | 23,5%* |
-| R08 | 2.222 | 14,9%* |
+| R03 | 2.419 | 23,5% |
+| R08 | 2.222 | 14,9% |
+| R01 | 1.927 | 18,4% |
 
-*\*Số liệu theo `khu_goc` ở notebook 02 (mục ngoài danh sách đọc chính của notebook 04, chỉ dùng tham khảo).*
-
-Các khu có mức trễ trải đều từ khoảng 12% đến khoảng 35%, đủ để xem phương pháp có tác dụng ở cả khu đang làm tốt (R04) lẫn khu đang trễ nhiều (R06, R02). Phần lớn shipper (27/43) giao ở **tất cả 8 khu**, không gắn cố định với một khu, nên mỗi `region_id` chỉ là một khu vực địa lý, không phải một trạm riêng.
+Các khu có mức trễ trải đều từ khoảng 12% đến khoảng 35%, đủ để xem phương pháp có tác dụng ở cả khu đang làm tốt (R04) lẫn khu đang trễ nhiều (R06, R02). Phần lớn shipper (27/43, tính cả 9 tháng) giao ở **tất cả 8 khu**, không gắn cố định với một khu, nên mỗi `region_id` chỉ là một khu vực địa lý, không phải một trạm riêng.
 
 ### 4.6. Ví dụ đầu vào
 
 Bài toán A, một AOI:
 
 ```json
-{ "aoi_id": "aoi_1532", "aoi_type": 1, "lat": 10.8012, "lng": 106.6523, "nhu_cau_ngay": 18.6 }
+{ "aoi_id": "aoi_1532", "aoi_type": 1, "lat": 10.8012, "lng": 106.6523, "nhu_cau_ngay": 6.2 }
 ```
 
 Bài toán B, một đơn cần giao:
@@ -360,18 +358,18 @@ Bài toán B, một đơn cần giao:
 {
   "order_id": "8812031",
   "tram": "TB",
-  "khu": 3,
+  "khu": 1,
   "aoi_id": "aoi_1532",
   "accept_time": "06-14 08:12",
   "han_giao": "06-14 12:12",
-  "do_gap_gio": 1.8,
+  "do_gap_gio": 2.95,
   "nguy_co_tre": 0.27,
   "lat": 10.8019, "lng": 106.6531,
   "so_lan_bi_doi": 0
 }
 ```
 
-*Giá trị minh họa; định dạng thời gian thật theo dữ liệu.*
+*Giá trị minh họa; định dạng thời gian thật theo dữ liệu. Khu đánh số từ 0, hiện có hai khu (0 và 1). Ở đợt 09:15, đơn này còn 2,95 giờ đến hạn.*
 
 ---
 
@@ -384,15 +382,19 @@ Bài toán B, một đơn cần giao:
   "tram": "TB",
   "phien_ban_vung": "train_06_08",
   "trang_thai": "OK",
-  "so_khu": 6,
+  "so_khu": 2,
   "tong_shipper": 13,
   "khu": [
-    { "khu": 3, "tam": [10.801, 106.652], "so_aoi": 14,
-      "tai_thiet_ke": 212.5, "so_shipper": 3 }
+    { "khu": 0, "tam": [10.7966, 106.6897], "so_aoi": 265,
+      "tai_thiet_ke": 165.0, "so_shipper": 7 },
+    { "khu": 1, "tam": [10.7986, 106.6419], "so_aoi": 185,
+      "tai_thiet_ke": 158.4, "so_shipper": 6 }
   ],
-  "chi_so": { "do_lech_tai_CV": 0.08, "khoang_cach_tb_toi_tam_km": 0.9 }
+  "chi_so": { "do_lech_tai_CV": 0.02, "khoang_cach_tb_toi_tam_km": 2.73 }
 }
 ```
+
+*Số của bản đồ khu đang dùng (notebook 06).*
 
 ### 5.2. Bài toán B
 
@@ -401,20 +403,20 @@ Bài toán B, một đơn cần giao:
   "tram": "TB",
   "ngay": "06-14",
   "dot": 1,
-  "khu": 3,
+  "khu": 1,
   "trang_thai": "OK",
   "phuong_an": [
-    { "shipper": "c_1043", "don": ["p12", "p5", "p33"], "km": 14.2,
-      "gio_lam": 3.6, "so_don": 41 }
+    { "shipper": "c_1043", "don": ["p12", "p5", "p33"], "km": 6.4,
+      "gio_lam": 0.91, "so_don": 3 }
   ],
   "don_doi_dot": [
     { "order_id": "91", "do_gap_gio": 2.5, "ly_do": "Vượt thời lượng đợt, còn 2,5 giờ đến hạn" }
   ],
-  "chi_so": { "so_don_tre": 2, "tong_km": 61.8, "do_lech_tai_CV": 0.11 }
+  "chi_so": { "so_don_tre": 0, "tong_km": 6.4, "do_lech_tai_CV": 0.0 }
 }
 ```
 
-*Số liệu trong ví dụ là minh họa, chưa phải kết quả chạy.*
+*Số liệu trong ví dụ này là minh họa, chưa phải kết quả chạy.*
 
 ### 5.3. Ý nghĩa các trường chính
 
@@ -441,7 +443,7 @@ Mỗi kết quả được ghi vào nhật ký (`outputs/logs/`) để truy vế
              ┌─────────────────────────────────────────────────────┘
              ▼
    Nhu cầu AOI (train) ─► [A] Phân vùng + phân bổ shipper ─► Bản đồ khu
-   Đơn train ─► [Dự báo] huấn luyện, hiệu chỉnh xác suất ─► p_o cho mỗi đơn
+   Đơn train ─► [Dự báo] huấn luyện, chọn tham số (K-fold) ─► p_o cho mỗi đơn
                                                                    │
              ┌─────────────────────────────────────────────────────┘
              ▼
@@ -462,17 +464,17 @@ Mỗi kết quả được ghi vào nhật ký (`outputs/logs/`) để truy vế
 | B2. Thứ tự giao | thứ tự các đơn của mỗi shipper | Quãng đường ngắn nhất (TSP) | Xuất phát và về trạm | OR-Tools Routing có giới hạn thời gian; dự phòng láng giềng gần nhất + 2-opt | Gần tối ưu |
 | So sánh cho B1: phân cụm trước | số cụm `k` và cụm của từng điểm dừng | Nhỏ nhất: số đơn trễ + số đơn nhóm M bị dời + `λ` · km | Như B1 | Với mỗi `k`, phân cụm bằng GMM hoặc K-means có trọng số, rồi chèn từng điểm dừng theo mức ưu tiên (mục 6.5) | Heuristic |
 | Khoảng cách hai điểm trên bản đồ | đường đi trên mạng đường OSM | Đường ngắn nhất | | Dijkstra, A* trên bản đồ OSM (mục 6.8) | Tối ưu chắc chắn (cả hai) |
-| Dự báo `p_o` | tham số mô hình | Phân loại trễ tốt nhất | Không dùng thông tin tương lai | LightGBM/CatBoost, chọn tham số bằng K-fold theo thời gian (mục 6.4) | Tốt nhất trong các cấu hình thử |
+| Dự báo `p_o` | tham số mô hình | Phân loại trễ tốt nhất | Không dùng thông tin tương lai | LightGBM, chọn tham số bằng Optuna và K-fold theo thời gian (mục 6.4) | Tốt nhất trong các cấu hình thử |
 | Chọn phương pháp ghép chuyến và tham số `H` | phương pháp, giá trị tham số | Ít đơn trễ nhất trên validation (bằng nhau thì ít km hơn) | `β` giữ 0,15; `Z` lấy từ bài toán A | Tìm kiếm lưới riêng cho từng phương pháp: `H ∈ {240, 300, 360}` phút; GMM và K-means thêm `λ ∈ {0,03; 0,1; 0,3}` (notebook 09). Hiện chọn Clarke–Wright, `H = 360`; `Z = 2` (mục 6.3) | Tốt nhất trong lưới thử |
 
 **Vì sao không giải một bài toán lớn duy nhất:** gộp A, B1, B2 cho mọi đợt thành một mô hình thì quá lớn để giải. Đề tài tách theo tầng quyết định (A theo tháng, B theo đợt) và theo bước (ghép chuyến bằng Clarke–Wright, rồi xếp lại thứ tự giao trong từng chuyến). Mỗi đợt chỉ biết các đơn đã về trạm, đúng với thực tế vận hành. Vì vậy lời giải là gần tối ưu, không chứng minh được là tốt nhất; nhóm đánh giá bằng cách so với cách làm thật và các phương án khác (mục 6.5).
 
-**Độ lớn không gian tìm kiếm** (giải thích vì sao mỗi bài dùng cách giải khác nhau), ví dụ trạm Tân Bình (`K = 13`, 450 AOI, `Z = 5`):
+**Độ lớn không gian tìm kiếm** (giải thích vì sao mỗi bài dùng cách giải khác nhau), ví dụ trạm Tân Bình (`K = 13`, 450 AOI, `Z = 2`):
 
 | Việc cần chia | Thứ được chia | Số cách | Hệ quả |
 |---|---|---|---|
-| Shipper vào khu | Giống nhau, chỉ đếm số lượng | `C(12, 4) = 495` | Thử hết được trong chưa tới 1 giây |
-| AOI vào khu | Khác nhau | khoảng `5^450` | Không thử hết được, dùng MIP |
+| Shipper vào khu | Giống nhau, chỉ đếm số lượng | `C(12, 1) = 12` | Thử hết được ngay (với `Z = 5` cũng chỉ có `C(12, 4) = 495` cách) |
+| AOI vào khu | Khác nhau | khoảng `2^450` | Không thử hết được, dùng MIP |
 | Thứ tự giao 13 đơn | Khác nhau | `13! ≈ 6,2 tỷ` | Dùng OR-Tools và heuristic |
 
 ### 6.2. Chia dữ liệu theo thời gian
@@ -482,10 +484,10 @@ Mỗi kết quả được ghi vào nhật ký (`outputs/logs/`) để truy vế
 | Tập | Khoảng thời gian | Dùng để |
 |---|---|---|
 | Train | 01/06 – 31/08 | Nhu cầu AOI cho bài toán A; ước lượng tham số vận hành; huấn luyện dự báo |
-| Validation | 01/09 – 30/09 | Chọn phương pháp ghép chuyến và `H`; chọn tham số và hiệu chỉnh xác suất của mô hình dự báo; đo sai số bộ đánh giá |
+| Validation | 01/09 – 30/09 | Chọn phương pháp ghép chuyến và `H`; kiểm tra xác suất của mô hình dự báo; đo sai số bộ đánh giá |
 | Test | 01/10 – 31/10 | Đánh giá cuối, không dùng để chọn |
 
-Số đơn tăng dần từ tháng 6 đến tháng 10, nên nhu cầu ở tập test cao hơn tập train; khi báo kết quả cần ghi rõ điều này.
+Số đơn mỗi ngày tăng nhẹ từ tháng 6 (317) đến tháng 10 (337), nên nhu cầu ở tập test cao hơn tập train; khi báo kết quả cần ghi rõ điều này.
 
 **Ghi chú về tập test:** bài toán B đã chạy trên test một lần ngày 01/01/2027, khi GMM còn là phương pháp chính. Kết quả đó cho thấy Clarke–Wright tốt hơn, nên nhóm xem lại lựa chọn. Phương pháp chính hiện tại được chọn trên validation (mục 6.5), rồi chạy lại trên test ngày 02/01/2027 (notebook 09).
 
@@ -498,9 +500,9 @@ Bài toán A chỉ dùng nhu cầu quá khứ; bài toán B mỗi đợt chỉ b
 | 1. Khởi tạo | K-means có trọng số nhu cầu (k-means++) trên tọa độ AOI, `Z` cụm |
 | 2. Cân bằng | Cố định tâm, giải **bài toán gán có ràng buộc cân bằng tải** (MIP, bộ giải HiGHS qua `scipy.optimize.milp`) |
 | 3. Lặp | Cập nhật tâm theo trọng số, lặp bước 2 đến khi gán không đổi hoặc đủ số vòng |
-| 4. Phân bổ shipper | Liệt kê **mọi** cách chia `K` shipper cho `Z` khu với `n_z ≥ 1`. Theo công thức chia kẹo Euler (*stars and bars*) có `C(K−1, Z−1)` cách, ví dụ trạm Tân Bình với `K = 13`, `Z = 5` có 495 cách. Chọn cách có `max_z (tải_z / n_z)` nhỏ nhất, hoà thì chọn cách gần tỷ lệ tải nhất (tổng `|n_z − K · tỷ lệ tải_z|` nhỏ nhất); cài đặt ở `src/zoning.py` (`phan_bo_vet_can`). Kết quả là **tối ưu chắc chắn** theo tiêu chí này. *(Ghi chú: "Euler" ở đây là công thức chia kẹo để đếm số cách chia. Đường đi Euler, tức đi qua mọi cạnh đúng một lần, hợp với bài toán phải đi hết mọi con đường như thu gom rác hay quét đường; giao hàng chỉ cần ghé từng điểm dừng nên tìm đường dùng Dijkstra/A* và TSP.)* Phương pháp phần dư lớn nhất (làm tròn theo tỷ lệ tải) giữ làm phương án so sánh và dự phòng khi `C(K−1, Z−1)` quá lớn (trên 10^6). Mỗi ngày, `K_D` shipper thật được chia theo cùng cách tính |
+| 4. Phân bổ shipper | Liệt kê **mọi** cách chia `K` shipper cho `Z` khu với `n_z ≥ 1`. Theo công thức chia kẹo Euler (*stars and bars*) có `C(K−1, Z−1)` cách, ví dụ trạm Tân Bình với `K = 13`, `Z = 2` có 12 cách. Chọn cách có `max_z (tải_z / n_z)` nhỏ nhất, hoà thì chọn cách gần tỷ lệ tải nhất (tổng `|n_z − K · tỷ lệ tải_z|` nhỏ nhất); cài đặt ở `src/zoning.py` (`phan_bo_vet_can`). Kết quả là **tối ưu chắc chắn** theo tiêu chí này. *(Ghi chú: "Euler" ở đây là công thức chia kẹo để đếm số cách chia. Đường đi Euler, tức đi qua mọi cạnh đúng một lần, hợp với bài toán phải đi hết mọi con đường như thu gom rác hay quét đường; giao hàng chỉ cần ghé từng điểm dừng nên tìm đường dùng Dijkstra/A* và TSP.)* Phương pháp phần dư lớn nhất (làm tròn theo tỷ lệ tải) giữ làm phương án so sánh và dự phòng khi `C(K−1, Z−1)` quá lớn (trên 10^6). Mỗi ngày, `K_D` shipper thật được chia theo cùng cách tính |
 | 5. Kiểm tra | Độ lệch tải, độ gọn; báo các khu không liền mạch để quản lý xem xét |
-| Chọn `Z` | Lấy `Z` có CV tải shipper thấp nhất trên validation (notebook 06), hiện `Z = 2`; bài toán B dùng lại `Z` này. Chia khu có cái giá của nó: trên validation, đề xuất trễ 5,5% khi không chia khu (`Z = 1`), 6,7% khi `Z = 2` và 8,4% khi `Z = 3`. Đổi lại, `Z = 2` cho tải giữa các shipper đều hơn (CV 0,229 so với 0,272 khi không chia). Kết quả báo cáo kèm cả phương án không chia khu (notebook 09) |
+| Chọn `Z` | Lấy `Z` có CV tải shipper thấp nhất trên validation (notebook 06), hiện `Z = 2`; bài toán B dùng lại `Z` này. Chia khu có cái giá của nó: trên validation, đề xuất trễ 5,5% khi không chia khu (`Z = 1`), 6,7% khi `Z = 2` và 8,4% khi `Z = 3`. Đổi lại, `Z = 2` cho tải giữa các shipper đều hơn (CV 0,229 so với 0,272 khi không chia). Trên test, chia khu làm trễ thêm 1,2 điểm % (khoảng 95% theo ngày: 0,6–2,0; notebook 10, mục 5). Kết quả báo cáo kèm cả phương án không chia khu |
 
 | Phương án so sánh | Vai trò |
 |---|---|
@@ -508,19 +510,22 @@ Bài toán A chỉ dùng nhu cầu quá khứ; bài toán B mỗi đợt chỉ b
 | K-means có trọng số, không ràng buộc cân bằng | Đo đóng góp của ràng buộc cân bằng |
 | K-means + gán cân bằng tải (đề xuất) | Phương án chính |
 
+Với `Z = 2` và `Z = 3`, hai cách cho cùng một bản đồ khu: K-means có trọng số đã đủ cân bằng (CV giữa hai khu là 0,02 khi `Z = 2`), nên ràng buộc không phải sửa gì. Ràng buộc chỉ có tác dụng từ `Z = 4` trở lên, ví dụ `Z = 4` giảm CV giữa các khu từ 0,35 xuống 0,15 (notebook 06).
+
 ### 6.4. Thành phần dự báo nguy cơ trễ
 
 | Mục | Nội dung |
 |---|---|
 | Biến đích | `y_o = 1` nếu `delivery_time > h_o` (mục 4.3) |
 | Thời điểm dự báo | Lúc trạm nhận đơn (`accept_time`), chỉ dùng thông tin có đến lúc đó (chống rò rỉ) |
-| Đặc trưng | **Vị trí:** `aoi_id` (mã hóa), `aoi_type`, khoảng cách từ trạm đến AOI. **Thời gian:** giờ nhận, thứ trong tuần, số giờ còn lại đến hạn. **Tải:** số đơn trạm đã nhận trong ngày đến lúc đó, số đơn đang tồn, số shipper có mặt. **Lịch sử:** tỷ lệ trễ của AOI và của trạm, chỉ tính trên đơn đã hoàn tất trước đó |
+| Đặc trưng (16) | **Vị trí:** `khu_goc`, `aoi_type`, khoảng cách từ trạm đến điểm giao. **Thời gian:** giờ nhận, số giờ còn lại đến 21:00, thứ trong tuần (mục 4.1). **Tải lúc nhận đơn:** số đơn đã nhận trong ngày và số đơn đang tồn (của trạm, của khu), số shipper có mặt, số đơn đã nhận trên mỗi shipper. **Lịch sử, chỉ tính các ngày trước:** tỷ lệ trễ và số đơn của AOI, tỷ lệ trễ của khu, tỷ lệ trễ của trạm trong 7 ngày. Không đưa thẳng mã `aoi_id` vào mô hình, chỉ dùng qua tỷ lệ trễ lịch sử của AOI |
 | Không dùng | Đặc trưng của shipper (`courier_id`): bài toán B mới quyết định shipper nào giao, nên dự báo không được biết trước điều này |
-| Mô hình | Đối chứng theo AOI (tỷ lệ trễ lịch sử của AOI), Logistic Regression, LightGBM hoặc CatBoost; xử lý mất cân bằng bằng trọng số lớp; tinh chỉnh bằng Optuna; hiệu chỉnh xác suất bằng Isotonic hoặc Platt trên validation |
-| Đánh giá chéo | **K-fold theo thời gian** (rolling-origin, ví dụ `TimeSeriesSplit` với K = 5) trên tập train: mỗi fold huấn luyện trên các tuần trước và kiểm tra trên tuần ngay sau. **Không xáo trộn** như K-fold thường, vì như vậy mô hình được dùng dữ liệu tương lai để đoán quá khứ (rò rỉ). Báo cáo trung bình và độ lệch chuẩn PR-AUC, Brier qua các fold; tập test tháng 10 chỉ chạy một lần |
-| Dữ liệu | Toàn bộ đơn của trạm Tân Bình trong 6 tháng để có đủ mẫu huấn luyện |
-| Đầu ra | `p_o` đã hiệu chỉnh cho mỗi đơn |
-| Dùng ở đâu | (1) Phạt `P(s_o, p_o)` của bài toán B; (2) dự kiến số đơn nguy cơ cao của đợt sau theo khu, để điều shipper giữa các khu từ trước |
+| Mô hình | Đối chứng theo AOI (tỷ lệ trễ lịch sử của AOI), Logistic Regression có trọng số lớp, và **LightGBM** (mô hình chọn). Tham số LightGBM chọn bằng Optuna trên K-fold của tập train; Optuna chọn không dùng trọng số lớp |
+| Hiệu chỉnh xác suất | Đã thử Isotonic và Platt trên validation (học ở nửa đầu, đo ở nửa sau). Cả hai không làm Brier tốt hơn (0,179 và 0,178, so với 0,175 khi giữ nguyên), nên `p_o` là xác suất gốc của LightGBM |
+| Đánh giá chéo | **K-fold theo thời gian** (rolling-origin, ví dụ `TimeSeriesSplit` với K = 5) trên tập train: mỗi fold huấn luyện trên các ngày trước và kiểm tra trên khoảng 15 ngày ngay sau (4.957 đơn). **Không xáo trộn** như K-fold thường, vì như vậy mô hình được dùng dữ liệu tương lai để đoán quá khứ (rò rỉ). Báo cáo trung bình và độ lệch chuẩn PR-AUC, Brier qua các fold; tập test tháng 10 chỉ chạy một lần |
+| Dữ liệu | Toàn bộ 29.746 đơn của trạm Tân Bình trong 3 tháng train (01/06–31/08) |
+| Đầu ra | `p_o` cho mỗi đơn |
+| Dùng ở đâu | Mức ưu tiên `P(s_o, p_o)` của bài toán B |
 
 ### 6.5. Phương pháp cho bài toán B và cách đánh giá
 
@@ -530,18 +535,21 @@ Bài toán A chỉ dùng nhu cầu quá khứ; bài toán B mỗi đợt chỉ b
 | 1. Chọn đơn trong đợt | Sắp điểm dừng theo thứ tự: nhóm M còn cứu được (`s_o ≥ 0`), rồi nhóm M đã quá hạn, rồi các điểm còn lại theo phạt `P(s_o, p_o)` giảm dần và số lần bị dời giảm dần. Chỉ lấy phần đầu danh sách vừa `(số shipper đang ở trạm) × Q` đơn; phần còn lại dời đợt và trạng thái là `THIEU_NANG_LUC` |
 | 2. Ghép chuyến (Clarke–Wright) | Mỗi điểm dừng bắt đầu là một chuyến riêng: trạm → điểm dừng → trạm. Tính mức tiết kiệm khi ghép hai điểm `i`, `j` vào cùng chuyến: `tk(i, j) = d(trạm, i) + d(trạm, j) − d(i, j)`, sắp các cặp theo `tk` giảm dần. Lần lượt ghép hai chuyến có `i`, `j` ở đầu hoặc cuối chuyến, nếu chuyến mới thoả cả ba điều kiện: không vượt `Q` đơn, không vượt `H` phút, không làm trễ điểm dừng nào vốn kịp hạn nếu đi thẳng từ trạm |
 | 3. Chốt số shipper `k_w` | Số chuyến còn lại là số shipper cần điều. Nếu nhiều hơn số shipper đang ở trạm thì giữ các chuyến có tổng `P(s_o, p_o)` lớn nhất, điểm dừng của các chuyến còn lại dời đợt. Mỗi chuyến giao cho một shipper |
-| 4. Xếp thứ tự giao | Mỗi chuyến là một bài toán người du lịch (TSP) từ trạm trên các điểm dừng, khoảng cách theo đường thật (Dijkstra/A* trên bản đồ OSM, mục 6.8): OR-Tools (`PATH_CHEAPEST_ARC` + tìm kiếm cục bộ), giới hạn 1 giây; nếu thứ tự lúc ghép ở bước 2 cho ít đơn trễ hơn thì giữ thứ tự đó. OR-Tools lỗi hoặc hết giờ thì dùng láng giềng gần nhất + 2-opt, trạng thái `PHUONG_AN_DU_PHONG` |
+| 4. Xếp thứ tự giao | Mỗi chuyến là một bài toán người du lịch (TSP) từ trạm trên các điểm dừng, khoảng cách chim bay, độ vòng của đường đã nằm trong `v` (bản dùng đường thật là phép kiểm tra ở mục 6.8): OR-Tools (`PATH_CHEAPEST_ARC` + tìm kiếm cục bộ), giới hạn 1 giây; nếu thứ tự lúc ghép ở bước 2 cho ít đơn trễ hơn thì giữ thứ tự đó. OR-Tools lỗi hoặc hết giờ thì dùng láng giềng gần nhất + 2-opt, trạng thái `PHUONG_AN_DU_PHONG` |
 | 5. Kiểm tra thời lượng | Nếu `T_k > H`, bỏ dần điểm dừng có độ gấp lớn nhất (`s_o` lớn nhất) của shipper đó sang danh sách dời, tính lại lộ trình |
-| 6. Tính thời điểm giao | Shipper xuất phát lúc `t_w + t_cho(trạm, w)` (mục 4.4); đi theo lộ trình, mỗi điểm dừng cộng thời gian di chuyển (`v`, `ρ`) và `t_dv` **một lần**; mọi đơn của điểm dừng có cùng giờ giao; so với `h_o` để biết trễ |
+| 6. Tính thời điểm giao | Shipper xuất phát lúc `t_w + t_cho(trạm, w)` (mục 4.4); đi theo lộ trình, mỗi điểm dừng cộng thời gian di chuyển (theo `v`) và `t_dv` **một lần**; mọi đơn của điểm dừng có cùng giờ giao; so với `h_o` để biết trễ |
 | 7. Cập nhật | Đơn dời: tăng `so_lan_bi_doi`, đưa vào đơn tồn đợt sau |
 | Biến động trong đợt | Shipper nghỉ đột xuất: đơn chưa giao của shipper đó quay về hàng chờ của khu và được chia lại ở đợt kế tiếp cho các shipper còn lại trong khu (KB3) |
 
 **Kiểm định bộ đánh giá (làm trên validation, trước mọi so sánh):** lấy cách chia đơn và thứ tự giao đo từ dữ liệu, tính lại thời điểm giao bằng bước 6 (có `t_cho`), rồi so với `delivery_time` ghi trong dữ liệu: sai số tuyệt đối trung bình (phút) và chênh lệch tỷ lệ trễ. Sai số này được báo cáo cùng mọi kết quả.
 
+Kết quả kiểm định (validation, notebook 09): tỷ lệ trễ tính lại là 16,4%, thật là 22,7%; nhãn trễ khớp ở 87,2% số đơn; sai số tuyệt đối trung vị của giờ giao là 24 phút. MAE là 141 phút, chủ yếu do 9,4% đơn thật giao sang ngày sau; bỏ các đơn này thì còn 33,5 phút. Bộ đánh giá cho tỷ lệ trễ **thấp hơn thật 6–8 điểm %** (trên test: 17,6% so với 25,2%). Vì vậy mọi phương án mới phải so với đối chứng 2, không so với đối chứng 1.
+
 | Phương án so sánh | Vai trò |
 |---|---|
 | **Đối chứng 1: cách làm thật** (kết quả thật trong dữ liệu) | Mốc thực tế |
 | **Đối chứng 2: cách làm thật, tính lại bằng bộ đánh giá** | So sánh công bằng với các phương án mới |
+| Đối chứng 2b: giữ cách chia đơn thật, chỉ xếp lại thứ tự giao của từng chuyến bằng TSP | Tách phần giảm trễ nhờ xếp thứ tự khỏi phần nhờ chia lại đơn (notebook 10, mục 5) |
 | Đối chứng 3: chia xoay vòng theo thứ tự về trạm, không xét độ gấp | Đối chứng theo quy tắc đơn giản |
 | Đối chứng 4: Clarke–Wright nguyên bản (Clarke & Wright, 1964), chỉ có ràng buộc `Q` và `H`, không xét mức ưu tiên và hạn giao | Phương pháp định tuyến xe kinh điển; đo đóng góp của ưu tiên độ gấp |
 | Phân cụm bằng GMM rồi chèn theo độ gấp | So sánh với cách phân cụm trước, tìm đường sau |
@@ -549,7 +557,7 @@ Bài toán A chỉ dùng nhu cầu quá khứ; bài toán B mỗi đợt chỉ b
 | Đề xuất, không chia khu (`Z = 1`) | Đo ảnh hưởng của bài toán A lên bài toán B |
 | Đề xuất, **không** dùng `p_o` | Đo đóng góp của dự báo |
 | **Clarke–Wright + độ gấp + `p_o` (đề xuất)** | Phương án chính |
-| Như trên nhưng dùng nhãn trễ thật thay cho `p_o` (mức trần) | Kiểm tra dự báo chính xác hơn có giúp thêm không |
+| Như trên nhưng dùng nhãn trễ thật thay cho `p_o` (notebook 09 gọi là "mức trần") | Kiểm tra dự báo chính xác hơn có giúp thêm không. Thực tế không phải mức trần: trên test trễ 6,9%, không tốt hơn khi dùng `p_o` |
 
 Mọi phương án dùng cùng đơn, cùng shipper có mặt, cùng bộ đánh giá và cùng bước xếp thứ tự giao, để chênh lệch chỉ đến từ cách phân vùng và chia đơn.
 
@@ -575,13 +583,15 @@ Mọi phương án dùng cùng đơn, cùng shipper có mặt, cùng bộ đánh
 
 | Tình huống | Cách xử lý | Trạng thái |
 |---|---|---|
-| Đơn thiếu `p_o` (mô hình lỗi, thiếu đặc trưng) | Dùng tỷ lệ trễ lịch sử của AOI thay cho `p_o`, bật cờ | `OK`, kèm cờ |
+| Đơn thiếu `p_o` (mô hình lỗi, thiếu đặc trưng) | Dùng một hằng số bằng tỷ lệ trễ chung của train (0,2) thay cho `p_o`, ghi cảnh báo | `OK`, kèm cảnh báo |
 | Đơn thiếu tọa độ | Dùng tâm AOI của đơn, bật cờ; nếu AOI cũng thiếu thì loại và ghi nhật ký | `THIEU_TOA_DO` |
 | Đơn thuộc AOI mới, chưa có trong bản đồ khu | Gán vào khu có tâm gần nhất, bật cờ để lần lập vùng sau xử lý | `NGOAI_KHU` |
 | Tổng nhu cầu vượt năng lực khu | Giao đơn gấp trước, phần còn lại dời đợt; báo quản lý trạm | `THIEU_NANG_LUC` |
 | Bộ giải MIP hoặc TSP quá thời gian | Dùng phương án tham lam đã tính sẵn | `PHUONG_AN_DU_PHONG` |
 | Bài toán A không cân bằng được với `β` | Nới `β` từng bước 0,05, ghi lại giá trị dùng | `OK`, kèm cảnh báo |
 | `K < Z` | Từ chối, yêu cầu giảm `Z` | `THIEU_NANG_LUC` |
+
+**Tình trạng hiện thực (02/01/2027):** các dòng trên đã có trong `src/interfaces.py` và đã thử ở notebook 09 (KB5), trừ `NGOAI_KHU`: hàm gán khu gần nhất đã có (`gan_khu_gan_nhat` trong `src/zoning.py`), còn bước gọi hàm này và ghi trạng thái nằm ở `main.py`, W2 làm cùng phần ghép hệ thống. Tập test không có AOI lạ nên kết quả không bị ảnh hưởng.
 
 ### 6.7. Mã giả
 
@@ -603,7 +613,7 @@ HÀM phan_vung(aoi, Z, K, beta):
 HÀM dieu_phoi_dot(khu, w, don_moi, don_ton, shipper):
     don ← don_moi ∪ don_ton
     điền tọa độ thiếu bằng tâm AOI (THIEU_TOA_DO); AOI lạ → khu gần nhất (NGOAI_KHU)
-    VỚI MỖI đơn o thiếu p_o: o.p ← ty_le_tre_lich_su(o.aoi), bật cờ
+    VỚI MỖI đơn o thiếu p_o: o.p ← 0,2 (tỷ lệ trễ chung của train), ghi cảnh báo
     VỚI MỖI đơn o:
         o.phat ← M NẾU o.han_giao < bat_dau(w + 1), NGƯỢC LẠI o.p / o.do_gap
     diem ← gop_diem_dung(don)                           # đơn cùng địa chỉ → 1 điểm dừng, phat = tổng phat
@@ -643,6 +653,7 @@ HÀM chay_lai(tap_ngay, phuong_an_A, phuong_an_B):
     vung ← phuong_an_A(nhu_cau_train)
     VỚI MỖI ngày D trong tap_ngay:
         NẾU đầu tháng HOẶC tải lệch > gamma trong 7 ngày: vung ← phuong_an_A(nhu_cau_gan_nhat)
+            # thiết kế cho vận hành lâu dài; thực nghiệm chỉ có một tháng test nên giữ nguyên vung
         shipper_D ← shipper thật có mặt ngày D
         n_z ← vet_can_chia_shipper(vung.ty_le, |shipper_D|)   # cùng cách tính với bài toán A
         VỚI MỖI đợt w (đợt gốc và đợt phụ), MỖI khu: phuong_an_B(khu, w, shipper của khu đã về trạm, ...)
@@ -653,17 +664,17 @@ HÀM chay_lai(tap_ngay, phuong_an_A, phuong_an_B):
 
 ### 6.8. Bản đồ giả lập và khoảng cách theo mạng đường (OSM, Dijkstra, A*)
 
-Bản đồ OSM dùng cho **hai** việc: (1) tính khoảng cách theo đường thật, (2) mô phỏng shipper di chuyển trên bản đồ ở web demo. Đường chim bay (độ vòng gộp vào `v`) là phương án dự phòng khi chưa dựng xong bản đồ.
+Bản đồ OSM dùng cho **hai** việc: (1) kiểm tra độ nhạy, tức chạy lại các phương án với khoảng cách theo đường thật, (2) vẽ lộ trình và mô phỏng shipper di chuyển trên bản đồ ở web demo. Các bảng kết quả chính (notebook 09, 10) dùng đường chim bay với `v` ước lượng trên đường chim bay, nên độ vòng trung bình của đường đã nằm trong `v`.
 
-Bản đồ giả lập là mạng đường thật của quận Tân Bình tải từ **OpenStreetMap (OSM)** qua thư viện `osmnx`, lấy trạm làm gốc:
+Bản đồ giả lập là mạng đường thật của vùng trạm Tân Bình phục vụ (rộng hơn quận Tân Bình), tải từ **OpenStreetMap (OSM)** qua thư viện `osmnx`, lấy trạm làm gốc:
 
 | Bước | Cách làm |
 |---|---|
-| 1. Dựng đồ thị | Tải mạng đường Tân Bình từ OSM (`osmnx`); nút là giao lộ, cạnh là đoạn đường, trọng số là chiều dài (km); xử lý bằng `networkx` |
+| 1. Dựng đồ thị | Tải mạng đường từ OSM (`osmnx`); nút là giao lộ (93.584), cạnh là đoạn đường có hướng (214.336), trọng số là chiều dài (mét); xử lý bằng `networkx` |
 | 2. Gắn điểm | Mỗi đơn và trạm gắn vào nút gần nhất |
 | 3. Đường ngắn nhất | **Dijkstra** và **A*** (heuristic là khoảng cách chim bay đến đích, không bao giờ lớn hơn khoảng cách thật, nên A* cho cùng kết quả với Dijkstra) |
-| 4. Ma trận khoảng cách | Cho mỗi chuyến (trạm và các đơn), lưu đệm để không tính lại |
-| 5. Tính khoảng cách | Ước lượng `ρ` (mục 4.4); chạy lại bộ đánh giá và TSP bằng khoảng cách đường thật |
+| 4. Ma trận khoảng cách | Cho mỗi đợt của mỗi khu (trạm và các điểm dừng), tính bằng Dijkstra một nguồn, lưu đệm để không tính lại |
+| 5. Tính khoảng cách | Ước lượng `ρ` (mục 4.4); chạy lại việc chia đơn, TSP và bộ đánh giá bằng khoảng cách đường thật |
 | 6. Mô phỏng di chuyển | Trên web demo, mỗi shipper chạy theo lộ trình đường phố (chuỗi nút OSM) từ trạm qua các điểm dừng; vị trí tại thời điểm `t` nội suy theo tốc độ `v` và thời gian dừng `t_dv`; điểm dừng đổi màu khi giao xong, đỏ nếu quá hạn. Dùng cùng số liệu với bộ đánh giá, nên mô phỏng khớp kết quả báo cáo |
 
 **So sánh Dijkstra và A*** (so sánh kỹ thuật, không phải so sánh phương án điều phối, vì hai thuật toán cho cùng độ dài):
@@ -675,7 +686,19 @@ Bản đồ giả lập là mạng đường thật của quận Tân Bình tả
 | Thời gian cho **cả ma trận** `n × n` | Dijkstra chạy `n` lần (một nguồn, mọi đích), A* chạy `n(n−1)` lần (từng cặp); với ma trận, Dijkstra có thể nhanh hơn |
 | `ρ` = đường thật ÷ chim bay | Hệ số đường vòng thật, theo trạm |
 
-**Kiểm tra độ nhạy:** chạy lại so sánh các phương án điều phối với khoảng cách đường thật (`v`, `t_dv` ước lượng lại), xem tỷ lệ trễ và thứ hạng giữa các phương án có đổi không.
+Kết quả (notebook 11): hai thuật toán cho cùng độ dài. Với một cặp điểm, A* chỉ phải xét 15,7% số nút so với Dijkstra. Với cả ma trận thì ngược lại, Dijkstra một nguồn nhanh hơn khoảng 2,5 lần (7,6 giây so với 19,5 giây khi `n = 19`; số giây tuỳ máy). `ρ` có trung vị 1,415.
+
+**Kiểm tra độ nhạy** (notebook 11, mục 5): chạy lại cả 31 ngày test với khoảng cách đường thật. Tốc độ đổi thành `v · ρ` để thời gian di chuyển trung bình không đổi, `t_dv` giữ nguyên.
+
+| Phương án | Trễ (chim bay) | Trễ (đường thật) | km/đơn (chim bay) | km/đơn (đường thật) |
+|---|---|---|---|---|
+| Đối chứng 2: cách làm thật, tính lại | 17,6% | 18,7% | 2,27 | 3,21 |
+| **Đề xuất** | **6,7%** | **7,6%** | 1,46 | 2,21 |
+| K-means rồi chèn | 8,4% | 9,7% | 1,64 | 2,45 |
+| GMM rồi chèn | 9,1% | 9,8% | 1,67 | 2,48 |
+| Clarke–Wright nguyên bản | 11,8% | 12,7% | 1,45 | 2,17 |
+
+Tỷ lệ trễ của mọi phương án tăng 0,7–1,3 điểm % nhưng **thứ hạng không đổi**, nên các bảng chính dùng đường chim bay vẫn dùng được.
 
 ## 7. Đánh giá
 
@@ -686,16 +709,16 @@ Bản đồ giả lập là mạng đường thật của quận Tân Bình tả
 | Vận hành (chính) | **Tỷ lệ đơn trễ** | Số đơn giao sau hạn / tổng đơn | Thấp hơn |
 | Vận hành | Tổng giờ trễ | Tổng `(giờ giao − h_o)` của các đơn trễ | Thấp hơn |
 | Vận hành | Số đơn tồn cuối ngày | Đơn chưa giao khi hết đợt cuối | Thấp hơn |
-| Chi phí | Tổng km, km mỗi đơn | Quãng đường của toàn đội (theo đường thật trên bản đồ OSM) | Thấp hơn |
+| Chi phí | Tổng km, km mỗi đơn | Quãng đường của toàn đội (đường chim bay ở các bảng chính; đường thật trên bản đồ OSM ở phép kiểm tra mục 6.8) | Thấp hơn |
 | Năng lực | **Số shipper cần thiết** | Số shipper `k_w` điều trong mỗi đợt; số shipper tối thiểu để giữ tỷ lệ trễ hiện tại (KB4) | Thấp hơn |
 | Cân bằng | Hệ số biến thiên tải | Tải tính theo **số điểm dừng** (và giờ làm), giữa các khu (A), giữa các shipper (B) | Thấp hơn |
 | Năng lực | Mức sử dụng thời lượng chuyến | Giờ làm / `H` | Gần 1 nhưng không vượt |
 | Phân vùng | Độ gọn | Khoảng cách trung bình có trọng số từ đơn tới tâm khu | Thấp hơn |
-| Ổn định | Mức xáo trộn khi lập lại | Tỷ lệ AOI đổi khu (A), tỷ lệ đơn đổi shipper (B) | Thấp hơn |
+| Ổn định | Mức xáo trộn khi lập lại | Tỷ lệ đơn phải chia lại khi có shipper nghỉ giữa ngày (B, KB3). Tỷ lệ AOI đổi khu (A) không đo, vì thực nghiệm không lập lại vùng | Thấp hơn |
 | Kỹ thuật | Thời gian giải | Giây cho mỗi lần chạy A và mỗi đợt của B | Thấp hơn |
 | Kỹ thuật | Sai số bộ đánh giá | MAE (phút) giữa giờ giao tính lại và giờ giao thật của cách làm thật | Thấp hơn |
 | Dự báo | PR-AUC, Recall, Brier score | Chất lượng `p_o` so với đối chứng theo AOI, trên tập test | PR-AUC cao hơn, Brier thấp hơn |
-| Dự báo → vận hành | Tỷ lệ trễ giảm thêm nhờ `p_o` | Chênh lệch giữa B có và không có `p_o`, so với mức trần | Cao hơn |
+| Dự báo → vận hành | Tỷ lệ trễ giảm thêm nhờ `p_o` | Chênh lệch giữa B có và không có `p_o`; thêm trường hợp dùng nhãn trễ thật thay cho `p_o` | Cao hơn |
 
 ### 7.2. Kịch bản thực nghiệm (trên tập test)
 
@@ -704,17 +727,24 @@ Bản đồ giả lập là mạng đường thật của quận Tân Bình tả
 | KB1. Vận hành bình thường | Toàn bộ đơn và shipper thật của tập test | So sánh đề xuất với cách làm thật và các đối chứng, trên mọi chỉ số |
 | KB2. Cao điểm | Các ngày có lượng đơn thật cao nhất (10% ngày đông nhất); thêm trường hợp bớt 20% và 40% shipper | Phương án có giữ tỷ lệ trễ thấp khi năng lực căng không |
 | KB3. Biến động | 10% và 20% shipper nghỉ giữa ngày, chọn ngẫu nhiên trong số shipper thật | Lập lại phương án trong ngày, đo tỷ lệ trễ và mức xáo trộn |
-| KB4. Năng lực | Thay số shipper mỗi ngày `K = 13, 12, 11, 10, 9, 8`, bớt ngẫu nhiên trong số shipper thật có mặt hôm đó; chạy cho cả cách làm thật (tính lại) và phương án đề xuất | Đường cong tỷ lệ trễ theo số shipper. **Số shipper cần thiết** `X` = `K` nhỏ nhất mà phương án đề xuất vẫn giữ tỷ lệ trễ ≤ 20,7% (mức hiện tại, tập train); so với ước lượng thô ≈ 11 ở mục 2.3 |
+| KB4. Năng lực | Đặt số shipper **tối đa** mỗi ngày `K = 13, 12, 11, 10, 9, 8`, bớt ngẫu nhiên trong số shipper thật có mặt hôm đó; ngày có ít hơn `K` người thì giữ nguyên. Chạy cho phương án đề xuất và GMM. Cách làm thật không chạy lại được với ít người hơn, vì cách chia đơn thật gắn với từng shipper; nó chỉ có một điểm để so: đối chứng 2, trễ 17,6% với trung bình 11,9 shipper/ngày | Đường cong tỷ lệ trễ theo số shipper. **Số shipper cần thiết** `X` = `K` nhỏ nhất mà phương án đề xuất trễ không nhiều hơn đối chứng 2 (17,6%); xem thêm mốc 20,7% của tập train. Chạy ở ba mức giờ làm của shipper |
 | KB5. Ngoại lệ | Đơn thiếu tọa độ, AOI mới, `K < Z`, giới hạn thời gian giải rất nhỏ | Trả đúng trạng thái ngoại lệ, không dừng hệ thống |
 | KB6. Khái quát | Dữ liệu chỉ có 1 trạm, nên so sánh kết quả giữa các `khu_goc` (mục 4.5) | Kết luận có giữ ở khu vực địa lý khác trong cùng trạm không |
 
 KB3 và KB4 chọn ngẫu nhiên nên chạy 5 seed, báo cáo trung bình và độ lệch chuẩn. Mọi phương án dùng cùng seed và cùng dữ liệu.
 
 **Cách báo cáo KB4 (trả lời RQ3):**
-1. Vẽ biểu đồ: trục ngang là số shipper `K`, trục dọc là tỷ lệ trễ; hai đường "cách làm thật (tính lại)" và "đề xuất"; một đường ngang ở mức 20,7%.
-2. Đọc ra `X` (số shipper tối thiểu của phương án đề xuất để giữ mức trễ hiện tại) và số tương ứng của cách làm thật.
-3. Kết luận mẫu: "Để giữ mức trễ như hiện tại, giải pháp chỉ cần **X shipper/ngày thay vì 12**; trạm không cần tuyển thêm (12 − X) người, hoặc dùng đội hiện tại để phục vụ thêm khoảng Y% đơn."
-4. Nếu quy ra tiền: (12 − X) × chi phí cố định mỗi shipper (mục 2.3, phần 3), kèm độ nhạy vì đơn giá là giả định.
+1. Vẽ biểu đồ: trục ngang là số shipper tối đa `K`, trục dọc là tỷ lệ trễ; mỗi mức giờ làm của shipper một đường; một đường ngang ở mức trễ của đối chứng 2 (17,6%).
+2. Đọc ra `X` cho từng mức giờ làm. Dữ liệu không ghi giờ làm của shipper, nên `X` là một **khoảng**, không phải một số (notebook 10, mục 3 và 6):
+
+   | Giờ làm của shipper | Trễ khi `K` = 13 | 12 | 11 | 10 | `X` |
+   |---|---|---|---|---|---|
+   | Có mặt từ đợt đầu đến đợt cuối | 7,3% | 8,4% | 10,4% | 15,8% | **10** |
+   | Vào ca theo nhật ký, ở lại đến đợt cuối | 11,7% | 13,7% | 17,0% | 23,9% | **11** |
+   | Vào và ra ca theo nhật ký (mức chặt nhất) | 17,2% | 21,0% | 26,1% | 39,0% | **13** |
+
+3. Kết luận mẫu: "Nếu shipper có mặt cả ngày, đề xuất giữ được mức trễ hiện nay với tối đa **10 shipper/ngày** (trung bình 9,8), thay cho trung bình 11,9 người hiện nay. Nếu chỉ điều được họ trong giờ làm như nhật ký thì cần tối đa 11 đến 13 người (trung bình 10,6 đến 11,5), tức chỉ bớt được khoảng 0,4–1,3 người mỗi ngày. Muốn bớt nhiều hơn, trạm phải sắp lại ca làm cho phủ cả ngày."
+4. Nếu quy ra tiền: số người bớt được × chi phí cố định mỗi shipper (mục 2.3, phần 3). Nêu rõ điều kiện giờ làm đi kèm và độ nhạy, vì đơn giá là giả định.
 
 ---
 
@@ -746,24 +776,30 @@ KB3 và KB4 chọn ngẫu nhiên nên chạy 5 seed, báo cáo trung bình và �
 
 ## 10. Giả định và giới hạn
 
-- **Hạn giao là quy tắc nghiệp vụ**, không có trong dữ liệu (mục 4.3); nhóm phân tích độ nhạy theo quy tắc (2, 3, 4, 5 giờ).
+- **Hạn giao là quy tắc nghiệp vụ**, không có trong dữ liệu (mục 4.3); nhóm phân tích độ nhạy theo quy tắc: tỷ lệ trễ của hiện trạng với 2, 3, 4, 5 giờ (notebook 05), bài toán B với 3, 4, 5 giờ (notebook 10).
 - **Chi phí (mục 2.3) là ước lượng minh hoạ**, không có trong dữ liệu:
   - **Chi phí trễ quy đổi** 21.000 ₫/đơn lấy theo cước nội thành TP.HCM và chính sách không thu cước khi giao trễ của GHN (bản cho đơn trước 20/05/2026). GHN tính trễ theo thời gian toàn trình (khoảng 1 ngày), còn đề tài dùng mốc 4 giờ, nên con số **không phải** chi phí GHN thực chịu.
   - **Thu nhập shipper và nhiên liệu không được tính** vì không đổi giữa các phương án: shipper được trả theo sản lượng và tự trả tiền xăng. Nếu doanh nghiệp có trả lương cứng hoặc phụ cấp xăng thì cần xem lại.
   - **Tác động tới uy tín và mất khách** chỉ phân tích định tính, dựa trên khảo sát ở Mỹ và Anh (tính trễ theo ngày); chưa có số liệu riêng cho Việt Nam và không quy ra tiền.
-  - **Số shipper tiết kiệm được:** ước lượng thô (khoảng 11 thay vì 12) chỉ tính khối lượng công việc; số chính thức lấy từ KB4. Chi phí cố định mỗi shipper (tuyển dụng, đào tạo, trang bị, quản lý) chưa có số thật, nên chạy độ nhạy.
+  - **Số shipper tiết kiệm được:** ước lượng thô (bớt khoảng 1 người mỗi ngày) chỉ tính khối lượng công việc; số chính thức lấy từ KB4. Chi phí cố định mỗi shipper (tuyển dụng, đào tạo, trang bị, quản lý) chưa có số thật, nên chạy độ nhạy.
   - Khi triển khai cần thay bằng số thật của doanh nghiệp.
-- **Kết quả của cách điều phối mới được tính lại** bằng mô hình thời gian di chuyển ước lượng từ dữ liệu, không quan sát được ngoài thực tế. Sai số của mô hình được đo bằng cách tính lại cách làm thật và so với kết quả thật (mục 6.5).
-- **Dự báo chưa giúp giảm đơn trễ trong bài toán B.** Khi đã xét hạn giao, thêm `p_o` vào mức ưu tiên không làm giảm tỷ lệ trễ: 6,7% có `p_o` và 6,2% không có `p_o` trên validation; 6,7% và 6,3% trên test. Dùng nhãn trễ thật thay cho `p_o` cũng không tốt hơn. Lý do có thể là `p_o` dao động mạnh hơn số giờ còn lại `s_o`, nên `p_o / s_o` có lúc đưa đơn ít gấp lên trước đơn gấp hơn.
-- **Chia khu làm tăng tỷ lệ trễ của bài toán B** khoảng 1,1–1,2 điểm % so với để cả trạm một khu (mục 6.3), vì shipper của khu này không giúp được khu kia.
+- **Kết quả của cách điều phối mới được tính lại** bằng mô hình thời gian di chuyển ước lượng từ dữ liệu, không quan sát được ngoài thực tế. Sai số của mô hình được đo bằng cách tính lại cách làm thật và so với kết quả thật (mục 6.5). Với cách làm thật, mô hình cho tỷ lệ trễ thấp hơn thật 6–8 điểm %. Các phương án mới có thể cũng bị lệch như vậy, nên 6,7% là số để so sánh với đối chứng 2, **không** phải tỷ lệ trễ sẽ thấy ngoài thực tế.
+- **Dự báo chưa giúp giảm đơn trễ trong bài toán B.** Khi đã xét hạn giao, thêm `p_o` vào mức ưu tiên không làm giảm tỷ lệ trễ: 6,7% có `p_o` và 6,2% không có `p_o` trên validation; 6,7% và 6,3% trên test. Tính theo từng ngày của test, chênh lệch là 0,3 điểm % (khoảng 95%: −0,04 đến 0,69), nên chưa đủ chắc để nói `p_o` làm kết quả tệ đi, nhưng cũng không có dấu hiệu giúp ích (notebook 10, mục 5). Dùng nhãn trễ thật thay cho `p_o` cũng không tốt hơn. Lý do có thể là `p_o` dao động mạnh hơn số giờ còn lại `s_o`, nên `p_o / s_o` có lúc đưa đơn ít gấp lên trước đơn gấp hơn.
+- **Chia khu làm tăng tỷ lệ trễ của bài toán B** khoảng 1,2 điểm % so với để cả trạm một khu (mục 6.3), vì shipper của khu này không giúp được khu kia. Khi shipper chỉ có mặt trong giờ làm như nhật ký, cái giá còn lớn hơn: trễ 13,4% khi chia khu, 8,2% khi không chia, vì về cuối ngày có lúc một khu không còn ai trong ca. Cho shipper giúp chéo khu khi khu mình hết việc là một hướng phát triển.
 - **Tổng giờ trễ của đề xuất không so trực tiếp được với cách làm thật được tính lại (đối chứng 2).** Trên test, đề xuất có 2.661 giờ trễ, đối chứng 2 có 2.186 giờ, còn dữ liệu thật là 21.353 giờ. Trong bộ chạy lại, đơn nhận sau đợt cuối (20:45) phải đợi đến 08:00 hôm sau, gần như thực tế (119 đơn nhận sau 20:45 thật sự được giao sang ngày sau). Còn đối chứng 2 cho mỗi chuyến xuất phát ngay sau lần nhận hàng cuối, kể cả buổi tối, nên chỉ còn 50 đơn giao sang ngày sau, trong khi thật là 981 đơn. Chỉ tính đơn giao trong ngày thì đề xuất trễ 1.267 giờ, đối chứng 2 trễ 2.077 giờ (notebook 09, mục 3).
 - **Khoảng chờ trước khi xuất phát** (mục 4.4) là đặc điểm vận hành của trạm mà dữ liệu không giải thích được (có thể shipper đi lấy hàng hoặc làm việc khác ở trạm). Đề tài giữ nguyên khoảng chờ như thực tế cho mọi phương án và **không** tính phần giảm trễ nhờ rút ngắn khoảng chờ. Phần đơn trễ do khoảng chờ nằm ngoài tầm của điều phối; báo cáo tách riêng phần này khi phân tích kết quả.
 - Tọa độ giao hàng đã được **ẩn danh** để bảo mật; đủ cho phân vùng theo AOI và ước lượng quãng đường.
-- **Điểm dừng được suy ra** từ toạ độ GPS trùng nhau (mục 4.4), vì dữ liệu không có địa chỉ đầy đủ. Ngưỡng làm tròn (khoảng 11 m) là lựa chọn của nhóm; kiểm tra độ nhạy theo ngưỡng.
+- **Điểm dừng được suy ra** từ toạ độ GPS trùng nhau (mục 4.4), vì dữ liệu không có địa chỉ đầy đủ. Ngưỡng làm tròn (khoảng 11 m) là lựa chọn của nhóm. Tỷ lệ đơn trùng điểm dừng (1,9%) có thể thấp hơn thực tế, vì toạ độ đã ẩn danh nên hai đơn cùng nhà có thể cách nhau hơn 11 m. Nếu gộp thô hơn (khoảng 110 m), đề xuất trễ 3,9% thay vì 6,7% (notebook 10, mục 4).
 - Dữ liệu **không có cân nặng, kích thước** kiện hàng, nên sức chứa chỉ tính theo số đơn.
 - Shipper thường **vừa giao vừa lấy hàng**; dữ liệu chỉ có phần giao. Thời gian lấy hàng nằm ẩn trong khoảng cách giữa các lần giao thật, nên đã được tính gộp vào `t_dv`, `v` và `t_cho` ước lượng.
 - Giả thuyết **mỗi `region_id` là vùng phục vụ của một trạm** đã được kiểm tra và **không đúng** trên dữ liệu VN (mục 4.1): `accept_gps` của mọi `region_id` trùng nhau, nên nhóm định nghĩa trạm theo cụm vị trí `accept_gps` (ra đúng 1 trạm) thay vì theo `region_id`, và đổi `region_id` thành `khu_goc` (nhãn tham khảo).
 - Bối cảnh là Việt Nam (quận Tân Bình, TP.HCM); kết luận chỉ có giá trị cho 1 trạm này — chưa kiểm tra khái quát sang trạm hay thành phố khác (KB6 chỉ so sánh giữa các khu, mục 7.2).
+- **Giờ làm của shipper không có trong dữ liệu.** Các kết quả chính cho mọi shipper của ngày có mặt từ đợt đầu đến đợt cuối, tức có lợi cho phương án đề xuất. Theo nhật ký, 14,9% lượt shipper-ngày nhận hàng lần đầu sau 09:15 và 46,3% giao xong đơn cuối trước 18:00. Chạy lại với giờ làm này (notebook 10, mục 6):
+  - Chỉ giữ giờ vào ca: đề xuất trễ 9,3%. Giữ cả giờ ra ca, mức chặt nhất: 13,4%. Cả hai vẫn thấp hơn đối chứng 2 (17,6%), lần lượt 8,2 điểm % (khoảng 95% theo ngày: 5,6–10,4) và 4,1 điểm % (1,4–6,5). Ở mức chặt nhất, K-means trễ 15,9%, Clarke–Wright nguyên bản 16,8%, GMM 16,9%, đều cao hơn đề xuất.
+  - Ở mức chặt nhất, đề xuất **không còn hơn** đối chứng 2b (12,2%): chênh lệch có khoảng 95% từ −1,3 đến 4,1 điểm %. Khi đó phần giảm trễ so với cách làm thật đến từ việc xếp lại thứ tự giao, không phải từ việc chia lại đơn. Riêng bản không chia khu (8,2%) vẫn thấp hơn đối chứng 2b.
+  - Ngược lại, đối chứng 2 và 2b cũng được lợi một phần, vì hai chuyến của cùng một shipper có thể chồng giờ nhau. Nếu buộc chuyến sau chờ chuyến trước về trạm, đối chứng 2 trễ 22,2% và đối chứng 2b trễ 12,7%.
+- **KB3 (shipper nghỉ giữa ngày) là kết quả lạc quan:** bộ chạy lại coi đơn chưa giao của người nghỉ quay về trạm ngay. Ngoài thực tế hàng đang ở trên xe, phải mang về hoặc bàn giao cho người khác nên mất thêm thời gian.
+- **Phần có trong thiết kế nhưng chưa làm trong thực nghiệm:** lập lại vùng khi tải lệch quá `γ` (mục 3.1), và dùng `p_o` để đoán trước số đơn nguy cơ cao của đợt sau rồi điều shipper giữa các khu. Hai phần này là hướng phát triển.
 - Dữ liệu `vn_lastmile_tanbinh` trên Hugging Face.
 
 ---
@@ -785,7 +821,7 @@ KB3 và KB4 chọn ngẫu nhiên nên chạy 5 seed, báo cáo trung bình và �
    Phụ lục gồm từ điển dữ liệu đầy đủ, bảng ca thử đầy đủ, code dài, bảng độ nhạy chi tiết, link repo và ảnh demo. Số trang từng mục con, người viết và phần cần cắt: [Phan_cong_nhom.md](Phan_cong_nhom.md), mục 4.
 2. Mã nguồn có điểm vào `main.py`, chạy lại được toàn bộ theo README.
 3. Bộ chạy lại theo từng đợt, chạy được cả phương án đề xuất, cách làm thật và đối chứng.
-4. Mô hình dự báo nguy cơ trễ, đã hiệu chỉnh xác suất.
+4. Mô hình dự báo nguy cơ trễ (LightGBM), kèm kiểm tra hiệu chỉnh xác suất.
 5. Bộ ca kiểm thử và kết quả.
 6. Web demo:
    - Bản đồ trạm với khu đề xuất và khu giao thật, tải và số shipper mỗi khu.
@@ -828,6 +864,7 @@ Chi tiết phân công và tiến độ: xem [Phan_cong_nhom.md](Phan_cong_nhom.
 
 ## 13. Tài liệu tham khảo
 
+- `vn_lastmile_tanbinh`: dữ liệu giao hàng chặng cuối của Giao Hàng Nhanh tại quận Tân Bình, TP.HCM, 01/03–30/11/2026 (đã ẩn danh). Hugging Face. *(TN bổ sung đường dẫn và ngày truy cập khi đưa vào báo cáo.)*
 - Wu, L., Wen, H., Hu, H., et al. (2023). LaDe: The First Comprehensive Last-mile Delivery Dataset from Industry. arXiv:2306.10675. Dữ liệu: https://huggingface.co/datasets/Cainiao-AI/LaDe
 - Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. *Numerische Mathematik*, 1, 269–271.
 - Hart, P. E., Nilsson, N. J., & Raphael, B. (1968). A formal basis for the heuristic determination of minimum cost paths. *IEEE Transactions on Systems Science and Cybernetics*, 4(2), 100–107.
@@ -836,6 +873,9 @@ Chi tiết phân công và tiến độ: xem [Phan_cong_nhom.md](Phan_cong_nhom.
 - Kalcsics, J., & Ríos-Mercado, R. Z. (2019). Districting Problems. In G. Laporte, S. Nickel, & F. Saldanha da Gama (Eds.), *Location Science* (2nd ed.). Springer.
 - Merchán, D., Arora, J., Pachon, J., Konduri, K., Winkenbach, M., Parks, S., & Noszek, J. (2024). 2021 Amazon Last Mile Routing Research Challenge: Data Set. *Transportation Science*, 58(1).
 - Salari, N., Liu, S., & Shen, Z.-J. M. (2022). Real-Time Delivery Time Forecasting and Promising in Online Retailing: When Will Your Package Arrive? *Manufacturing & Service Operations Management*, 24(3), 1421–1436.
+- Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., & Liu, T.-Y. (2017). LightGBM: A Highly Efficient Gradient Boosting Decision Tree. *Advances in Neural Information Processing Systems*, 30.
+- Akiba, T., Sano, S., Yanase, T., Ohta, T., & Koyama, M. (2019). Optuna: A Next-generation Hyperparameter Optimization Framework. *Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining*, 2623–2631.
+- Boeing, G. (2017). OSMnx: New methods for acquiring, constructing, analyzing, and visualizing complex street networks. *Computers, Environment and Urban Systems*, 65, 126–139.
 - Google OR-Tools. https://developers.google.com/optimization
 
 *Nhóm kiểm tra lại thông tin trích dẫn (tác giả, tập, số, trang; nơi công bố chính thức của LaDe) trước khi đưa vào báo cáo.*

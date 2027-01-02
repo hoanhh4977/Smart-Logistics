@@ -1,6 +1,6 @@
 # TỪ ĐIỂN DỮ LIỆU
 
-> Mô tả các file trong `data/processed/`, sinh từ dữ liệu gốc `vn_lastmile_tanbinh` (`data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv`, Giao Hàng Nhanh, quận Tân Bình, TP.HCM, 97.630 đơn, 03–11/2026) bởi các notebook 02, 03, 06, 07. Dùng cho Chương 2 (mục từ điển dữ liệu) và cho mọi thành phần đọc dữ liệu: dự báo, bài toán A, bài toán B, bộ chạy lại, web demo.
+> Mô tả các file trong `data/processed/`, sinh từ dữ liệu gốc `vn_lastmile_tanbinh` (`data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv`, Giao Hàng Nhanh, quận Tân Bình, TP.HCM, 97.630 đơn, 03–11/2026) bởi các notebook 02, 03, 06–09 và 11. Dùng cho Chương 2 (mục từ điển dữ liệu) và cho mọi thành phần đọc dữ liệu: dự báo, bài toán A, bài toán B, bộ chạy lại, web demo.
 >
 > Phạm vi: **1 trạm** (`tram = "TB"`), 8 khu vực địa lý `khu_goc` R01–R08. Train 01/06–31/08, validation tháng 9, test tháng 10 (đặc tả mục 6.2).
 
@@ -12,7 +12,7 @@
 | **Biết lúc nào** | Thời điểm giá trị đã có trong thực tế. Đây là cột quan trọng nhất để **chống rò rỉ dữ liệu**: mô hình dự báo `p_o` chạy lúc trạm nhận đơn, nên **chỉ được dùng cột "biết lúc nhận đơn" hoặc sớm hơn** |
 | **Thiếu / sai** | Cách xử lý khi giá trị thiếu hoặc sai (đặc tả mục 6.6) |
 
-Thời gian gốc có dạng `MM-DD HH:MM:SS`, **không có năm**. Nhóm gán năm giả định 2000 để tính toán; không suy ra thứ trong tuần.
+Thời gian gốc có dạng `MM-DD HH:MM:SS`, **không có năm**. Khi đọc, nhóm gán năm giả định 2000. Mọi phép tính khoảng cách thời gian không bị ảnh hưởng. Riêng **thứ trong tuần** lệch đều 3 ngày so với lịch thật của năm 2026: thứ Hai thật được ghi là thứ Năm. Đặc trưng `thu` của mô hình dự báo dùng nhãn này, chu kỳ 7 ngày vẫn đúng; khi trình bày thì phải quy về thứ thật.
 
 ---
 
@@ -43,12 +43,26 @@ Thời gian gốc có dạng `MM-DD HH:MM:SS`, **không có năm**. Nhóm gán n
 | `tre` | **Nhãn trễ**: 1 nếu `t_giao > han_giao` | số nguyên | 0/1 | Tính | Tỷ lệ 1: train 20,7%, val 22,7%, test 25,2% | **Sau khi giao** | Là **nhãn** của mô hình dự báo, không phải đặc trưng |
 | `tap` | Tập dữ liệu | phân loại | – | Tính theo `ngay` | `train`, `val`, `test` | – | Test **chỉ dùng cho đánh giá cuối** |
 
-### Gợi ý đặc trưng cho mô hình `p_o` (chỉ dùng thông tin biết lúc nhận đơn)
+### Đặc trưng của mô hình `p_o` (16 cột, tính từ `don.parquet` bằng `src/forecast.py: tao_dac_trung`)
 
-- Trực tiếp: `khu_goc`, `aoi_id`, `aoi_type`, `lng`, `lat`, `gio_nhan`, khoảng cách từ trạm đến đơn.
-- Tính thêm được, **nếu chỉ dùng đơn đã nhận trước thời điểm đó**: số đơn trạm đã nhận từ đầu ngày, số đơn đang chờ giao, số shipper đã có mặt.
-- Tính từ tập train rồi giữ cố định: tỷ lệ trễ lịch sử theo AOI, theo khu, theo giờ.
-- **Không dùng**: `courier_id`, `delivery_*`, `t_giao`, `gio_giao`, `tre`, và mọi đại lượng tính trên cả ngày (ví dụ "tổng số đơn của shipper trong ngày"), vì chỉ biết được khi ngày đã kết thúc.
+Các cột này không lưu thành file, notebook 08 tính lại mỗi lần chạy. Mọi cột chỉ dùng thông tin đã có lúc nhận đơn.
+
+| Tên cột | Ý nghĩa nghiệp vụ | Đơn vị | Cách tính, thời điểm có |
+|---|---|---|---|
+| `km_tram` | Khoảng cách chim bay từ trạm đến điểm giao | km | Từ `lat`, `lng` và vị trí trạm |
+| `khu_goc`, `aoi_type` | Khu vực địa lý, loại AOI | nhãn | Lấy thẳng từ đơn |
+| `gio` | Giờ nhận đơn | giờ (số lẻ) | Từ `t_nhan` |
+| `gio_con_lai` | Thời gian còn lại đến 21:00 | giờ | `21 − gio`; âm nếu nhận sau 21:00 |
+| `thu` | Nhãn thứ trong tuần | 0–6 | Theo lịch năm giả định 2000 (mục 0) |
+| `don_den_nay_tram`, `don_den_nay_khu` | Số đơn trạm, khu đã nhận từ đầu ngày | đơn | Chỉ đếm đơn nhận **trước** đơn đang xét |
+| `ton_tram`, `ton_khu` | Số đơn đã nhận trong ngày mà chưa giao | đơn | Như trên, trừ đơn đã giao trước lúc đó |
+| `K_D` | Số shipper đi làm trong ngày | người | Từ `shipper_ngay.csv`; giả định biết từ đầu ca (điểm danh) |
+| `don_moi_shipper` | Số đơn đã nhận trên mỗi shipper | đơn/người | `don_den_nay_tram / K_D` |
+| `tre_aoi_lich_su`, `so_don_aoi_lich_su` | Tỷ lệ trễ và số đơn của AOI trong các ngày trước | tỷ lệ, đơn | Cộng dồn các ngày **trước** ngày của đơn; tỷ lệ được làm mượt về tỷ lệ của khu (20 đơn giả) |
+| `tre_khu_lich_su` | Tỷ lệ trễ của khu trong các ngày trước | tỷ lệ | Như trên |
+| `tre_tram_7ngay` | Tỷ lệ trễ của trạm trong 7 ngày gần nhất | tỷ lệ | Không gồm hôm nay |
+
+**Không dùng**: `courier_id`, `delivery_*`, `t_giao`, `gio_giao`, `tre` của chính đơn đó, và các đại lượng chỉ biết khi ngày đã kết thúc (ví dụ tổng số đơn của shipper trong ngày).
 
 ---
 
@@ -87,8 +101,8 @@ Học trên **train**, kiểm chứng trên **validation**; cách ước lượn
 |---|---|---|---|
 | `tram.TB.hub_lat`, `hub_lng` | Vị trí trạm, điểm xuất phát mọi chuyến | độ | Như `tram.csv` |
 | `tram.TB.K` | Số shipper thường trực | người | Như `tram.csv` |
-| `khu_goc.<khu>.v_kmh` | Tốc độ di chuyển, đã gộp đường vòng | km/h | Hồi quy trên các cặp đơn giao liên tiếp |
-| `khu_goc.<khu>.t_dv_phut` | Thời gian giao mỗi điểm dừng | phút | Hệ số chặn của hồi quy trên |
+| `khu_goc.<khu>.v_kmh` | Tốc độ di chuyển, đã gộp đường vòng | km/h | Hồi quy trên các cặp đơn giao liên tiếp; 14,8 cho mọi khu (biến thể chung) |
+| `khu_goc.<khu>.t_dv_phut` | Thời gian giao mỗi điểm dừng | phút | Hệ số chặn của hồi quy trên; 9,6 cho mọi khu |
 | `khu_goc.<khu>.t_cb_phut` | Thời gian chuẩn bị đầu chuyến (bản chung) | phút | Dùng `t_cho_phut` theo đợt khi tính giờ giao |
 | `khu_goc.<khu>.Q` | Số đơn tối đa một chuyến | đơn | Phân vị 95 số đơn mỗi chuyến; 7–17 tuỳ khu |
 | `khu_goc.<khu>.dot[]` | Các đợt giao trong ngày | – | 6 đợt mỗi khu |
@@ -96,6 +110,8 @@ Học trên **train**, kiểm chứng trên **validation**; cách ước lượn
 | `dot[].H_w` | Độ dài đợt | giờ | `ket_thuc − bat_dau` |
 | `dot[].t_cho_phut` | Khoảng chờ trước khi xuất phát của đợt | phút | Áp dụng như nhau cho mọi phương án (đặc tả mục 4.4) |
 | `bien_the`, `kiem_chung_val`, `kiem_chung_val_co_t_cho` | Cách ước lượng được chọn và sai số bộ tính giờ giao trên validation | – | Đưa vào báo cáo cùng mọi kết quả |
+
+Các đợt và `Q` ở đây tính riêng cho từng `khu_goc`. Bài toán B chạy trên các khu của bài toán A nên **không** dùng chúng, mà dùng đợt và `Q` ở mức trạm trong `tham_so_B.json` (mục 8).
 
 ## 5. Kết quả bài toán A (notebook 06)
 
@@ -120,7 +136,52 @@ Học trên **train**, kiểm chứng trên **validation**; cách ước lượn
 
 ---
 
-## 7. Vấn đề chất lượng dữ liệu đã ghi nhận
+## 7. Kết quả dự báo (notebook 08)
+
+`nguy_co_tre.parquet`: mỗi dòng một đơn, đủ 49.766 đơn. Bài toán B đọc file này qua `interfaces.du_bao`.
+
+| Tên cột | Ý nghĩa | Kiểu | Ghi chú |
+|---|---|---|---|
+| `order_id` | Mã đơn | số nguyên | Khoá nối với `don.parquet` |
+| `p_o` | Nguy cơ trễ dự báo lúc nhận đơn | số thực 0–1 | Từ 0,03 đến 0,93, trung bình 0,20. Với tập train là dự báo **ngoài lát** của kiểm định chéo theo thời gian; lát đầu chưa có mô hình nên dùng tỷ lệ trễ lịch sử của AOI |
+| `tap` | Tập dữ liệu | chuỗi | `train`, `val`, `test` |
+
+`mo_hinh_du_bao.pkl`: mô hình đã học, lưu bằng `joblib`, là một `dict` có `mo_hinh` (LightGBM), `hieu_chinh` (bộ hiệu chỉnh xác suất; LightGBM để nguyên xác suất), `tham_so` (siêu tham số Optuna chọn), `dac_trung` (tên 16 cột). Dùng khi cần tính `p_o` cho đơn mới.
+
+## 8. Bài toán B (notebook 09)
+
+`tham_so_B.json`: tham số dùng cho mọi lần chạy lại, chọn trên validation.
+
+| Khoá | Ý nghĩa nghiệp vụ | Đơn vị | Giá trị |
+|---|---|---|---|
+| `phuong_an` | Phương án chính | – | `de_xuat` |
+| `H_phut` | Thời lượng tối đa một chuyến | phút | 360 |
+| `Z` | Số khu, giữ theo bài toán A | khu | 2 |
+| `Q` | Sức chứa một chuyến (phân vị 95 số đơn mỗi chuyến thật) | đơn | 22 |
+| `v_kmh`, `t_dv_phut` | Tốc độ, thời gian phục vụ mỗi điểm dừng | km/h, phút | 14,806; 9,562 |
+| `dot_goc` | Giờ bắt đầu các đợt gốc ở mức trạm | `HH:MM` | 08:00, 09:15, 14:45 |
+| `t_cho_phut` | Khoảng chờ trước khi xuất phát, theo đợt gốc | phút | 9,9; 13,0; 9,1 |
+| `buoc_dot_phu_phut` | Khoảng cách giữa các đợt phụ trong một đợt gốc | phút | 60 |
+| `hub` | Vị trí trạm | độ | Như `tram.csv` |
+| `so_sanh` | Tham số riêng của phương án so sánh | – | `gmm`, `kmeans`: `H_phut` 360, `lam` 0,03; `khong_do_gap`: `H_phut` 240 |
+| `ghi_chu` | Cách chọn tham số | – | – |
+
+`lo_trinh_mau.json`: lộ trình mẫu cho web demo, ngày đông đơn nhất của test (10/10), 48 chuyến, 579 đơn. Cấu trúc: `ngay`, `tram` và danh sách `chuyen`. Mỗi chuyến có `shipper`, `khu`, `dot` và `diem`, là danh sách đơn theo thứ tự giao, mỗi đơn có `order_id`, `lat`, `lng`, `gio_giao` (giờ giao mô phỏng), `han_giao`, `tre` (`true` nếu trễ).
+
+## 9. Lộ trình theo đường phố (notebook 11)
+
+`lo_trinh_mau_duong.geojson`: cùng 48 chuyến của `lo_trinh_mau.json`, vẽ theo đường OSM (EPSG:4326, toạ độ theo thứ tự kinh độ, vĩ độ).
+
+| Loại đối tượng | Thuộc tính |
+|---|---|
+| `LineString`, mỗi chuyến một đường | `shipper`, `khu`, `dot`, `km_duong` (km theo đường phố), `so_diem` (số đơn trong chuyến), `nut_osm` (chuỗi nút OSM đi qua) |
+| `Point`, mỗi đơn một điểm | `order_id`, `gio_giao`, `han_giao`, `tre`, `shipper` |
+
+Mạng đường gốc nằm ở `data/raw/osm/`, tải bằng `osmnx`, không đẩy lên git.
+
+---
+
+## 10. Vấn đề chất lượng dữ liệu đã ghi nhận
 
 | Vấn đề | Số dòng (dữ liệu gốc) | Xử lý |
 |---|---|---|
@@ -132,5 +193,5 @@ Học trên **train**, kiểm chứng trên **validation**; cách ước lượn
 | Dòng trùng hoàn toàn | 54 | Loại khi làm sạch |
 | Thiếu GPS lúc nhận hàng | 21.201 (sau làm sạch) | Giữ đơn; vị trí trạm ước lượng từ các đơn có GPS |
 | Thời gian giao trên 24 giờ | 2.715 (sau làm sạch) | Giữ; đều được gắn nhãn trễ |
-| Không có năm trong thời gian | Toàn bộ | Gán năm 2000; không dùng thứ trong tuần |
-| Tháng 3–5 và 11 | – | Chưa dùng (đặc tả mục 6.2) |
+| Không có năm trong thời gian | Toàn bộ | Gán năm 2000; thứ trong tuần lệch đều 3 ngày so với lịch 2026 (mục 0) |
+| Tháng 3–5 và 11 | – | Chỉ dùng cho phân tích khám phá (notebook 01), không dùng để huấn luyện hay đánh giá (đặc tả mục 6.2) |

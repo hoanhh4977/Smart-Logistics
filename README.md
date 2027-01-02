@@ -5,8 +5,8 @@
 | Thành phần | Làm gì | Tần suất |
 |---|---|---|
 | **Bài toán A** | Chia vùng phục vụ của trạm thành các khu cân bằng tải (K-means có trọng số + MIP), phân số shipper cho từng khu (vét cạn, đếm bằng công thức chia kẹo Euler) | Theo tháng |
-| **Dự báo** | Ước lượng xác suất trễ `p_o` của mỗi đơn ngay khi trạm nhận đơn (LightGBM/CatBoost, K-fold theo thời gian) | Mỗi đơn |
-| **Bài toán B** | Mỗi đợt giao: gộp đơn trùng toạ độ GPS thành điểm dừng, xếp ưu tiên (đơn gấp, đơn nguy cơ cao), ghép chuyến bằng thuật toán tiết kiệm Clarke–Wright (số chuyến = số shipper cần điều), xếp thứ tự giao (TSP, OR-Tools) theo khoảng cách đường thật trên bản đồ OSM (Dijkstra/A*) | Mỗi đợt giao |
+| **Dự báo** | Ước lượng xác suất trễ `p_o` của mỗi đơn ngay khi trạm nhận đơn (LightGBM, K-fold theo thời gian) | Mỗi đơn |
+| **Bài toán B** | Mỗi đợt giao: gộp đơn trùng toạ độ GPS thành điểm dừng, xếp ưu tiên (đơn gấp, đơn nguy cơ cao), ghép chuyến bằng thuật toán tiết kiệm Clarke–Wright (số chuyến = số shipper cần điều), xếp thứ tự giao (TSP, OR-Tools). Kết quả chính tính bằng đường chim bay; khoảng cách đường thật trên bản đồ OSM (Dijkstra/A*) dùng để kiểm tra độ nhạy và vẽ lộ trình | Mỗi đợt giao |
 
 Đối chứng là cách làm hiện tại ghi trong dữ liệu (khu giao, cách chia đơn).
 
@@ -22,7 +22,7 @@
 
 ## Cài đặt
 
-Yêu cầu Python 3.10 trở lên.
+Yêu cầu Python 3.10 trở lên. Muốn ra đúng số trong báo cáo thì dùng Python 3.10–3.12: notebook 08 cần `numpy` 1.26.4, bản này không có cho Python 3.13.
 
 ```bash
 git clone https://github.com/hoanhh4977/Smart-Logistics.git
@@ -40,8 +40,11 @@ pip install -r requirements.txt
 ## Dữ liệu
 
 Dữ liệu `vn_lastmile_tanbinh` (tải từ Hugging Face) đặt tại
-`data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv`. Chạy lần lượt các notebook 02 → 03 → 06 → 07 → 08 → 09 để sinh `data/processed/`.
-Bản đồ đường quận Tân Bình tải từ OpenStreetMap bằng `osmnx` (`src/osm.py: tai_do_thi`), lưu tại `data/raw/osm/`.
+`data/vn_lastmile_tanbinh/vn_lastmile_tanbinh/orders_delivery.csv`. Chạy lần lượt các notebook 02 → 03 → 06 → 07 → 08 → 09 → 10 → 11 để sinh `data/processed/` và các hình: notebook 10 cần `tham_so_B.json`, notebook 11 cần thêm `lo_trinh_mau.json`, cả hai do notebook 09 lưu. Notebook 01, 04 và 05 chỉ phân tích, chạy lúc nào cũng được (04, 05 chạy sau 03).
+
+Thời gian chạy trên máy của TN (16 luồng, 4 tiến trình song song): notebook 01–08 mỗi cái dưới 2 phút, notebook 09 khoảng 5 phút, notebook 10 khoảng 35 phút, notebook 11 khoảng 8 phút. Notebook 09, 10, 11 ghi tiến độ vào `outputs/tien_do_*.log`.
+
+Bản đồ đường của vùng trạm Tân Bình phục vụ tải từ OpenStreetMap bằng `osmnx` (`src/osm.py: tai_do_thi`), lưu tại `data/raw/osm/`.
 
 > **Dữ liệu không có trên repo.** Thành viên cần dữ liệu (W1, W2) nhận file `data/processed/` trực tiếp từ TN, đặt đúng thư mục `data/processed/` (đã bị `.gitignore` chặn). Không `git add -f`, không chụp dữ liệu vào PR/issue, không deploy web demo đọc dữ liệu thật lên mạng công khai. Test không được phụ thuộc file thật: dùng dữ liệu tự tạo trong test hoặc `pytest.mark.skipif` khi thiếu file.
 
@@ -53,7 +56,7 @@ Bản đồ đường quận Tân Bình tải từ OpenStreetMap bằng `osmnx` 
 python main.py --phuong-an de_xuat --kich-ban KB1   # chạy lại một kịch bản
 python main.py --phuong-an thuc_te --kich-ban KB1   # cách làm thật (đối chứng)
 streamlit run app/streamlit_app.py                  # web demo (bản đồ OSM, mô phỏng shipper)
-pytest                                               # kiểm thử
+pytest                                               # kiểm thử (chạy ở thư mục gốc)
 ```
 
 Phương án (`--phuong-an`): `de_xuat` (Clarke–Wright có xét độ gấp), `khong_do_gap` (Clarke–Wright nguyên bản), `gmm`, `kmeans` (phân cụm trước rồi chèn), `khong_p_o`, `muc_tran`, `xoay_vong`, `thuc_te`.
@@ -67,10 +70,11 @@ Kịch bản (`--kich-ban`): `KB1`–`KB6`, xem mục 7.2 của đặc tả.
 Smart-Logistics/
 ├── main.py                  # W2   Điểm vào chạy toàn bộ
 ├── requirements.txt
+├── pytest.ini               #      Cấu hình kiểm thử
 ├── Thông tin đề tài/        #      Tài liệu: đặc tả, phân công, deadline
 ├── data/
 │   ├── vn_lastmile_tanbinh/ #      Dữ liệu gốc (tải từ Hugging Face, không đẩy lên git)
-│   ├── raw/osm/             # TN   Đồ thị đường OSM quận Tân Bình (.graphml, không đẩy lên git)
+│   ├── raw/osm/             # TN   Đồ thị đường OSM vùng trạm phục vụ (.graphml, không đẩy lên git)
 │   └── processed/           # TN   Dữ liệu sạch, nhãn trễ, tham số, kết quả (xem Từ điển dữ liệu)
 ├── src/
 │   ├── interfaces.py        # TN, W2  Giao diện 4 hàm cốt lõi: phan_vung, du_bao, chia_don, tinh_gio_giao
@@ -94,7 +98,7 @@ Smart-Logistics/
 ## Quy ước chung
 
 ### Giao diện hàm
-Bốn hàm cốt lõi khai báo trong [src/interfaces.py](src/interfaces.py): `phan_vung`, `du_bao`, `chia_don`, `tinh_gio_giao`. Sau khi TN và W2 chốt, **không đổi tên, tham số hay khóa trả về** nếu chưa báo cả tổ IT. Mọi kết quả trả về có khóa `trang_thai` thuộc: `OK`, `THIEU_TOA_DO`, `NGOAI_KHU`, `THIEU_NANG_LUC`, `PHUONG_AN_DU_PHONG`.
+Bốn hàm cốt lõi khai báo trong [src/interfaces.py](src/interfaces.py): `phan_vung`, `du_bao`, `chia_don`, `tinh_gio_giao`. Sau khi TN và W2 chốt, **không đổi tên, tham số hay khóa trả về** nếu chưa báo cả tổ IT. `phan_vung` và `chia_don` trả về `dict` có khóa `trang_thai` thuộc: `OK`, `THIEU_TOA_DO`, `NGOAI_KHU`, `THIEU_NANG_LUC`, `PHUONG_AN_DU_PHONG`; `du_bao` và `tinh_gio_giao` trả về một dãy giá trị theo mã đơn.
 
 ### Dữ liệu
 - **Chỉ TN làm sạch, sửa dữ liệu và chạy thực nghiệm.** Cần số liệu thì nhắn TN.
