@@ -14,7 +14,7 @@
 """Giao diện 4 hàm cốt lõi (TN và W2 chốt ngày 17/12; tên, tham số, khóa trả về không đổi).
 
 Định dạng đầu ra bám mục 5 của Thông tin đề tài/De_tai_Smart_Logistics.md.
-Mọi hàm trả về dict có khóa "trang_thai" thuộc:
+phan_vung và chia_don trả về dict có khóa "trang_thai" thuộc:
     OK, THIEU_TOA_DO, NGOAI_KHU, THIEU_NANG_LUC, PHUONG_AN_DU_PHONG
 """
 from __future__ import annotations
@@ -59,7 +59,7 @@ def du_bao(don: pd.DataFrame) -> pd.Series:
     """Dự báo (TN). don: đơn tại thời điểm accept_time. Trả p_o (0..1) theo order_id; NaN nếu không tính được.
 
     Đọc bảng p_o mà notebook 08 đã tính cho mọi đơn của dữ liệu (data/processed/nguy_co_tre.parquet).
-    Đơn không có trong bảng trả NaN; chia_don khi đó dùng tỷ lệ trễ lịch sử của AOI (mục 6.6)."""
+    Đơn không có trong bảng trả NaN; chia_don khi đó dùng hằng số p_mac_dinh = 0,2 (tỷ lệ trễ chung của train, mục 6.6)."""
     from .forecast import doc_nguy_co
     try:
         p = doc_nguy_co(str(GOC / "data/processed/nguy_co_tre.parquet"))

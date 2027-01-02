@@ -5,6 +5,11 @@
 #              dừng), kiểm định bộ đánh giá trên val; hàm chay_lai mô phỏng từng ngày, từng đợt, từng khu: shipper chỉ
 #              được điều khi đã về trạm, đơn dời sang đợt sau, đơn tồn cuối ngày chuyển sang ngày sau; hỗ trợ giảm số
 #              shipper (KB4), shipper nghỉ giữa ngày (KB3); hàm tong_hop tính các chỉ số mục 7.1."
+# [AI] Cập nhật 02/01/2027 (Claude Code, mô hình Claude Opus 5.6, người yêu cầu: TN).
+# [AI] Prompt: "Thêm hai phép thử cho notebook 10: (1) shipper chỉ được điều trong giờ làm thấy được trong dữ liệu (hàm
+#              ca_lam_that, tham số ca của chay_lai; không truyền ca thì kết quả giữ nguyên như cũ); (2) giữ cách chia đơn
+#              thật, chỉ xếp lại thứ tự giao bằng TSP (hàm xep_lai_thuc_te). Tách phần tính chặng của tach_chuyen thành
+#              _tinh_chang để hai nơi dùng chung."
 """Bộ đánh giá và bộ chạy lại theo từng đợt (mục 6.5, 6.7 của đặc tả).
 
 Thời gian bên trong bộ chạy lại là số phút kể từ 00:00 của ngày đầu tiên trong giai đoạn chạy.
@@ -17,10 +22,11 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 import pandas as pd
 
-from .dispatch import ThamSoB, chia_mot_dot, km_chim_bay
+from .dispatch import ThamSoB, chia_mot_dot, km_chim_bay, ma_tran_kc, xep_thu_tu
 from .zoning import phan_bo_shipper
 
 NGHI_CHUYEN = 30  # phút: hai lần nhận hàng cách nhau hơn mức này là hai chuyến khác nhau (như notebook 03)
+KHOA_CHUYEN = ["courier_id", "ngay", "chuyen"]
 
 
 # ---------------------------------------------------------------- các đợt
@@ -55,6 +61,19 @@ def _phut(t: pd.Series) -> pd.Series:
     return (t - t.dt.normalize()).dt.total_seconds() / 60
 
 
+def _tinh_chang(d: pd.DataFrame, hub: tuple[float, float]) -> pd.DataFrame:
+    """d đã sắp theo chuyến rồi theo thứ tự giao. Ghi thu_tu (từ 0), moi_diem (1 nếu đơn mở một điểm dừng mới so với đơn
+    trước trong chuyến) và khoang_cach (km chim bay từ đơn trước, đơn đầu thì từ trạm)."""
+    g = d.groupby(KHOA_CHUYEN)
+    d["thu_tu"] = g.cumcount()
+    d["moi_diem"] = ((d["thu_tu"] == 0) | (g["diem"].shift() != d["diem"])).astype(int)
+    d["khoang_cach"] = km_chim_bay(g["lat"].shift(), g["lng"].shift(), d["lat"], d["lng"])
+    dau = d["thu_tu"] == 0
+    d.loc[dau, "khoang_cach"] = km_chim_bay(hub[0], hub[1], d.loc[dau, "lat"], d.loc[dau, "lng"])
+    d["khoang_cach"] = d["khoang_cach"].fillna(0)
+    return d
+
+
 def tach_chuyen(d: pd.DataFrame, hub: tuple[float, float]) -> pd.DataFrame:
     """Như notebook 03: chuyến = chuỗi lần nhận hàng cách nhau không quá NGHI_CHUYEN phút của một shipper trong ngày;
     xuất phát = lần nhận muộn nhất; thứ tự giao = thứ tự delivery_time thật. Thêm cột diem (điểm dừng) và moi_diem
@@ -62,18 +81,12 @@ def tach_chuyen(d: pd.DataFrame, hub: tuple[float, float]) -> pd.DataFrame:
     d = d.sort_values(["courier_id", "ngay", "t_nhan", "order_id"]).copy()
     cach = d.groupby(["courier_id", "ngay"])["t_nhan"].diff().dt.total_seconds() / 60
     d["chuyen"] = (cach.isna() | (cach > NGHI_CHUYEN)).astype(int).groupby([d["courier_id"], d["ngay"]]).cumsum()
-    khoa = ["courier_id", "ngay", "chuyen"]
-    d["xuat_phat"] = d.groupby(khoa)["t_nhan"].transform("max")
-    d = d.sort_values(khoa + ["t_giao", "order_id"])
-    g = d.groupby(khoa)
-    d["thu_tu"] = g.cumcount()
+    d["xuat_phat"] = d.groupby(KHOA_CHUYEN)["t_nhan"].transform("max")
+    d = d.sort_values(KHOA_CHUYEN + ["t_giao", "order_id"])
     d["diem"] = d["lat"].round(4).astype(str) + "_" + d["lng"].round(4).astype(str)
-    d["moi_diem"] = ((d["thu_tu"] == 0) | (g["diem"].shift() != d["diem"])).astype(int)
-    d["khoang_cach"] = km_chim_bay(g["lat"].shift(), g["lng"].shift(), d["lat"], d["lng"])
+    d = _tinh_chang(d, hub)
     dau = d["thu_tu"] == 0
-    d.loc[dau, "khoang_cach"] = km_chim_bay(hub[0], hub[1], d.loc[dau, "lat"], d.loc[dau, "lng"])
-    d["khoang_cach"] = d["khoang_cach"].fillna(0)
-    d["phut"] = g["t_giao"].diff().dt.total_seconds() / 60
+    d["phut"] = d.groupby(KHOA_CHUYEN)["t_giao"].diff().dt.total_seconds() / 60
     d.loc[dau, "phut"] = ((d["t_giao"] - d["xuat_phat"]).dt.total_seconds() / 60)[dau]
     return d
 
@@ -105,12 +118,43 @@ def tinh_lai_thuc_te(tr: pd.DataFrame, v: float, t_dv: float, t_cho: dict[int, f
     return r
 
 
+# [AI] Prompt (02/01/2027): "Viết xep_lai_thuc_te: giữ nguyên shipper, chuyến, giờ xuất phát và các đơn của từng chuyến
+#              thật, chỉ gộp đơn cùng điểm dừng và xếp lại thứ tự giao bằng TSP; trả bảng cùng dạng với tach_chuyen để
+#              đưa vào tinh_lai_thuc_te."
+def xep_lai_thuc_te(tr: pd.DataFrame, ts: ThamSoB) -> pd.DataFrame:
+    """Giữ cách chia đơn thật, chỉ xếp lại thứ tự giao của từng chuyến bằng TSP trên các điểm dừng. Cho biết riêng bước xếp
+    lộ trình giảm được bao nhiêu trễ và km, khi cách chia đơn không đổi."""
+    phan = []
+    for _, y in tr.groupby(KHOA_CHUYEN, sort=False):
+        dd = y.groupby("diem", sort=False)[["lat", "lng"]].mean()
+        thu_tu, _ = xep_thu_tu(ma_tran_kc(dd["lat"].values, dd["lng"].values, ts), list(range(1, len(dd) + 1)), ts)
+        vi_tri = pd.Series(range(len(dd)), index=dd.index[np.array(thu_tu) - 1])
+        phan.append(y.assign(vi_tri=y["diem"].map(vi_tri)))
+    d = pd.concat(phan).sort_values(KHOA_CHUYEN + ["vi_tri", "order_id"]).drop(columns="vi_tri")
+    return _tinh_chang(d, ts.hub)
+
+
 def kiem_dinh_bo_danh_gia(r: pd.DataFrame) -> dict:
     sai = (r["t_tinh"] - r["t_giao"]).dt.total_seconds() / 60
     return dict(MAE_phut=float(sai.abs().mean()), sai_so_tuyet_doi_trung_vi=float(sai.abs().median()),
                 sai_so_trung_vi=float(sai.median()), tre_that=float(r["tre"].mean()),
                 tre_tinh_lai=float(r["tre_tinh"].mean()), chenh_lech_tre=float(r["tre_tinh"].mean() - r["tre"].mean()),
                 khop_nhan=float((r["tre_tinh"] == r["tre"]).mean()))
+
+
+# [AI] Prompt (02/01/2027): "Viết ca_lam_that: dữ liệu không ghi giờ làm của shipper, nên lấy giờ làm thấy được: vào ca là lần
+#              nhận hàng đầu tiên trong ngày (trước đợt gốc thứ hai thì coi như có mặt từ đợt đầu), ra ca là lần giao cuối
+#              cùng trong ngày; ra_ca=False thì ở lại đến hết đợt cuối."
+def ca_lam_that(don: pd.DataFrame, bat_dau_goc: list[str], ra_ca: bool = True) -> dict:
+    """Giờ làm của từng shipper mỗi ngày, suy từ dữ liệu. Trả (ngày, courier_id) -> (phút vào ca, phút ra ca), tính từ 00:00.
+    Đơn giao sang ngày sau không cho biết giờ ra ca của ngày nhận nên bỏ qua; nhận hàng sau lần giao cuối thì lấy giờ nhận."""
+    giao = (don["t_giao"] - don["ngay"]).dt.total_seconds() / 60
+    d = pd.DataFrame(dict(ngay=don["ngay"], s=don["courier_id"].astype(str), nhan=_phut(don["t_nhan"]),
+                          giao=giao.where(giao < 1440)))
+    g = d.groupby(["ngay", "s"]).agg(vao=("nhan", "min"), nhan_cuoi=("nhan", "max"), giao_cuoi=("giao", "max"))
+    vao = g["vao"].where(g["vao"] >= hhmm_sang_phut(bat_dau_goc[1]), 0.0)
+    ra = g[["nhan_cuoi", "giao_cuoi"]].max(axis=1) if ra_ca else pd.Series(1440.0, index=g.index)
+    return {(pd.Timestamp(n), s): (float(a), float(b)) for (n, s), a, b in zip(g.index, vao, ra)}
 
 
 # ---------------------------------------------------------------- bộ chạy lại
@@ -127,7 +171,8 @@ class CauHinh:
 
 
 def chay_lai(don: pd.DataFrame, gan_khu: dict, ty_le: dict[int, float], cfg: CauHinh, K: int | None = None,
-             seed: int = 0, nghi_giua_ngay: float = 0.0, gio_nghi: str = "12:00", bot_ty_le: float = 0.0) -> tuple[pd.DataFrame, pd.DataFrame]:
+             seed: int = 0, nghi_giua_ngay: float = 0.0, gio_nghi: str = "12:00", bot_ty_le: float = 0.0,
+             ca: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Chạy lại một giai đoạn (val hoặc test).
 
     don: order_id, courier_id, aoi_id, lat, lng, t_nhan, han_giao, ngay và cột p (cfg.cot_p).
@@ -135,6 +180,8 @@ def chay_lai(don: pd.DataFrame, gan_khu: dict, ty_le: dict[int, float], cfg: Cau
     K: nếu có, mỗi ngày chỉ giữ min(K, số shipper thật) shipper, chọn ngẫu nhiên (KB4).
     bot_ty_le: bớt ngẫu nhiên tỷ lệ này số shipper mỗi ngày (KB2).
     nghi_giua_ngay: tỷ lệ shipper nghỉ đột xuất lúc gio_nghi (KB3); đơn họ chưa giao quay về hàng chờ.
+    ca: (ngày, courier_id) -> (phút vào ca, phút ra ca), xem ca_lam_that; shipper chỉ được điều ở các đợt bắt đầu trong
+    khoảng này. Không truyền: mọi shipper của ngày có mặt từ đợt đầu đến đợt cuối.
     Trả (bảng đơn: order_id, t_giao_sim, shipper, ma_chuyen, khu, so_lan_bi_doi, xao_tron), (nhật ký chuyến).
     """
     rng = np.random.default_rng(seed)
@@ -179,6 +226,11 @@ def chay_lai(don: pd.DataFrame, gan_khu: dict, ty_le: dict[int, float], cfg: Cau
             nghi = set(rng.choice(shipper, max(1, int(round(nghi_giua_ngay * len(shipper)))), replace=False))
         t_nghi = goc + hhmm_sang_phut(gio_nghi)
         ranh = {s: goc + dot[0][0] for s in shipper}
+        ra_ca = {s: math.inf for s in shipper}
+        if ca is not None:
+            for s in shipper:
+                vao, ra_luc = ca[(pd.Timestamp(ngay), s)]
+                ranh[s], ra_ca[s] = max(ranh[s], goc + vao), goc + ra_luc
         dang_cho_giao = {}  # order_id -> (giờ giao dự kiến, shipper, khu) cho đơn của shipper có thể nghỉ
         da_xu_ly_nghi = False
         for j, (bd, w_goc) in enumerate(dot):
@@ -202,7 +254,7 @@ def chay_lai(don: pd.DataFrame, gan_khu: dict, ty_le: dict[int, float], cfg: Cau
                 if not len(hang):
                     continue
                 hang = hang.assign(so_lan_bi_doi=hang["order_id"].map(so_lan).fillna(0).astype(int))
-                san = [s for s in ship_khu[z] if ranh[s] <= t_w + 1e-9]
+                san = [s for s in ship_khu[z] if ranh[s] <= t_w + 1e-9 and t_w <= ra_ca[s]]
                 kq = chia_mot_dot(hang, san, t_w, t_sau, t_w + cfg.t_cho[w_goc], cfg.ts, cfg.phuong_an, cfg.cot_p)
                 dd = kq["dd"]
                 for c in kq["chuyen"]:

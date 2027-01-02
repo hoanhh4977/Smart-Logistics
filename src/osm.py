@@ -3,6 +3,10 @@
 #              nhất, tự cài Dijkstra và A* (heuristic là khoảng cách chim bay) bằng heapq có đếm số nút phải xét, lớp
 #              KhoangCachDuong tính ma trận km theo đường thật có lưu đệm (Dijkstra một nguồn), dùng được làm ham_kc cho
 #              bài toán B, và hàm dựng chuỗi nút / toạ độ của một lộ trình để vẽ trên bản đồ."
+# [AI] Cập nhật 02/01/2027 (Claude Code, mô hình Claude Opus 5.6, người yêu cầu: TN).
+# [AI] Prompt: "Để notebook 11 chạy được cả 31 ngày test song song: KhoangCachDuong không giữ đồ thị networkx và chỉ dựng cây
+#              tìm nút gần nhất một lần (cùng cách osmnx.nearest_nodes: BallTree, khoảng cách haversine); mỗi lần gọi
+#              Dijkstra không quá 100 nút để bộ nhớ không phình. Kết quả phải giữ nguyên."
 """Bản đồ giả lập trên mạng đường OSM: Dijkstra, A*, khoảng cách đường thật (mục 6.8 của đặc tả)."""
 from __future__ import annotations
 
@@ -129,12 +133,16 @@ class KhoangCachDuong:
     # [AI] Prompt: "KhoangCachDuong chạy quá chậm vì mỗi đợt có nút mới là Dijkstra lại từ mọi nút. Đổi lưu đệm sang
     #              theo hàng/cột: nút mới chỉ cần Dijkstra xuôi (hàng mới) và Dijkstra ngược trên đồ thị đảo chiều
     #              (thêm cột cho các hàng cũ). Giữ nguyên giao diện nut(), __call__(), cap()."
+    LO = 100   # số nút nguồn tối đa của một lần gọi Dijkstra (mỗi nút cần một hàng dài bằng số nút của đồ thị)
+
     def __init__(self, G, rho_du_phong: float = 1.4, cat_m: float = 25000.0):
-        import osmnx as ox
         from scipy.sparse import csr_matrix
-        self.G, self._ox, self.rho, self.cat = G, ox, rho_du_phong, cat_m
+        from sklearn.neighbors import BallTree
+        self.rho, self.cat = rho_du_phong, cat_m
         self._nut = {}
         ds = list(G.nodes)
+        self._ds = ds
+        self._cay = BallTree(np.deg2rad([[G.nodes[u]["y"], G.nodes[u]["x"]] for u in ds]), metric="haversine")
         self._i = {u: k for k, u in enumerate(ds)}
         ke = _ke(G)
         r, c, w = [], [], []
@@ -151,20 +159,23 @@ class KhoangCachDuong:
         k = list(zip(np.round(lat, 6), np.round(lng, 6)))
         thieu = [i for i, x in enumerate(k) if x not in self._nut]
         if thieu:
-            n = self._ox.distance.nearest_nodes(self.G, lng[thieu], lat[thieu])
-            for i, v in zip(thieu, np.atleast_1d(n)):
-                self._nut[k[i]] = v
+            vi_tri = self._cay.query(np.deg2rad(np.c_[lat[thieu], lng[thieu]]), k=1, return_distance=False)[:, 0]
+            for i, j in zip(thieu, vi_tri):
+                self._nut[k[i]] = self._ds[j]
         return np.array([self._nut[x] for x in k], dtype=object)
 
     def _dien(self, nguon: list, dich: list):
         """Bảo đảm có khoảng cách từ mọi nút nguồn tới mọi nút đích."""
         from scipy.sparse.csgraph import dijkstra as sp_dijkstra
+        def chay(csr, nut, lay):   # khoảng cách từ từng nút trong nut tới các vị trí lay, chạy theo lô
+            return np.vstack([sp_dijkstra(csr, directed=True, indices=[self._i[u] for u in nut[k:k + self.LO]],
+                                          limit=self.cat)[:, lay].astype(np.float32) for k in range(0, len(nut), self.LO)])
         cot_moi = [v for v in dict.fromkeys(dich) if v not in self._cot]
         if cot_moi and self._hang:
             # Dijkstra ngược từ các cột mới: khoảng cách từ mọi nút tới nút đích mới -> nối thêm vào các hàng cũ
-            R = sp_dijkstra(self._csr_nguoc, directed=True, indices=[self._i[v] for v in cot_moi], limit=self.cat)
-            for u in self._hang:
-                self._hang[u] = np.concatenate([self._hang[u], R[:, self._i[u]].astype(np.float32)])
+            R = chay(self._csr_nguoc, cot_moi, [self._i[u] for u in self._hang])
+            for a, u in enumerate(self._hang):
+                self._hang[u] = np.concatenate([self._hang[u], R[:, a]])
         for v in cot_moi:
             self._cot[v] = len(self._cot)
         hang_moi = [u for u in dict.fromkeys(nguon) if u not in self._hang]
@@ -172,9 +183,9 @@ class KhoangCachDuong:
             jd = np.empty(len(self._cot), dtype=int)
             for v, k in self._cot.items():
                 jd[k] = self._i[v]
-            D = sp_dijkstra(self._csr, directed=True, indices=[self._i[u] for u in hang_moi], limit=self.cat)
+            D = chay(self._csr, hang_moi, jd)
             for a, u in enumerate(hang_moi):
-                self._hang[u] = D[a, jd].astype(np.float32)
+                self._hang[u] = D[a]
 
     def _m(self, u, v) -> float:
         return 0.0 if u == v else float(self._hang[u][self._cot[v]])
